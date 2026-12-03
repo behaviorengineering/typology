@@ -16,6 +16,7 @@ const (
 	CodeNotFound           Code = "not_found"
 	CodeFailedPrecondition Code = "failed_precondition"
 	CodeUnavailable        Code = "unavailable"
+	CodeCanceled           Code = "canceled"
 	CodeInternal           Code = "internal"
 )
 

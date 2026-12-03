@@ -259,7 +259,7 @@ func walkPythonStmts(
 			if isPublicPythonName(n.Name) {
 				exportedFuncs[n.Name] = struct{}{}
 				*exportedBodies = append(*exportedBodies, SymbolBody{Name: n.Name, Kind: "func", Source: snippetAround(src, n.P)})
-				collectPythonRoleFuncName(n.Name, ev)
+				collectRoleFuncName(n.Name, ev)
 			}
 			inspectDecorators(n.DecoratorList, ev)
 			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
@@ -267,7 +267,7 @@ func walkPythonStmts(
 			if isPublicPythonName(n.Name) {
 				exportedFuncs[n.Name] = struct{}{}
 				*exportedBodies = append(*exportedBodies, SymbolBody{Name: n.Name, Kind: "func", Source: snippetAround(src, n.P)})
-				collectPythonRoleFuncName(n.Name, ev)
+				collectRoleFuncName(n.Name, ev)
 			}
 			inspectDecorators(n.DecoratorList, ev)
 			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
@@ -301,12 +301,12 @@ func walkPythonStmts(
 				if fn, ok := bodyStmt.(*parser2.FunctionDef); ok && isPublicPythonName(fn.Name) {
 					exportedMethods[n.Name+"."+fn.Name] = struct{}{}
 					methods[fn.Name] = true
-					collectPythonRoleFuncName(fn.Name, ev)
+					collectRoleFuncName(fn.Name, ev)
 				}
 				if fn, ok := bodyStmt.(*parser2.AsyncFunctionDef); ok && isPublicPythonName(fn.Name) {
 					exportedMethods[n.Name+"."+fn.Name] = struct{}{}
 					methods[fn.Name] = true
-					collectPythonRoleFuncName(fn.Name, ev)
+					collectRoleFuncName(fn.Name, ev)
 				}
 			}
 			if methods["Kind"] && methods["Validate"] && methods["Run"] {
@@ -487,7 +487,7 @@ func isDunderMainGuard(test parser2.Expr) bool {
 	return ok && s == "__main__"
 }
 
-func collectPythonRoleFuncName(name string, ev *PackageEvidence) {
+func collectRoleFuncName(name string, ev *PackageEvidence) {
 	switch name {
 	case "enqueue", "submit", "delay":
 		ev.JobEnqueueExport = true
@@ -663,4 +663,3 @@ func extractPythonDocstring(mod *parser2.Module) string {
 	}
 	return compactPackageDoc(str)
 }
-

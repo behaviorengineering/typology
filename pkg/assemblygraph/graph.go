@@ -4,6 +4,7 @@
 package assemblygraph
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -11,10 +12,10 @@ import (
 	"sort"
 	"strings"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/discover"
 	"github.com/behaviorengineering/typology/internal/evidence"
 	"github.com/behaviorengineering/typology/internal/sourceindex"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 // DefaultRel is the default JSON path under a repo root (next to other
@@ -109,6 +110,7 @@ func Build(opts BuildOptions) (Graph, error) {
 		RepoRoot: absRepo,
 		Modules:  opts.Modules,
 		Module:   strings.TrimSpace(opts.Module),
+		Context:  context.Background(),
 	})
 	if err != nil {
 		return Graph{}, terrors.Wrap(err, terrors.CodeUnavailable, "assemblygraph.Build", "harvest").
@@ -152,15 +154,28 @@ func DefaultPath(repoRoot string) string {
 func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, idx sourceindex.Index) Graph {
 	roleByPath := map[string]sourceindex.RoleNode{}
 	for _, n := range topo.Packages {
-		roleByPath[normPath(n.Path)] = n
+		for _, k := range pathAliases(n.Path, n.Language) {
+			roleByPath[k] = n
+		}
 	}
 	evByPath := map[string]sourceindex.PackageEvidence{}
 	for p, ev := range idx.Packages {
-		evByPath[normPath(p)] = ev
+		for _, k := range pathAliases(p, ev.Language) {
+			evByPath[k] = ev
+		}
+		for _, k := range pathAliases(ev.Path, ev.Language) {
+			evByPath[k] = ev
+		}
 	}
 	kindByPair := map[string]string{}
 	for _, e := range topo.Edges {
-		kindByPair[normPath(e.From)+"->"+normPath(e.To)] = e.Kind
+		froms := pathAliases(e.From, "")
+		tos := pathAliases(e.To, "")
+		for _, from := range froms {
+			for _, to := range tos {
+				kindByPair[from+"->"+to] = e.Kind
+			}
+		}
 	}
 
 	paths := make([]string, 0, len(summary.Nodes))
@@ -175,9 +190,15 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 	for _, p := range paths {
 		n := summary.Nodes[p]
 		id := NormalizeID(p)
-		path := normPath(p)
-		role := roleByPath[path]
-		ev := evByPath[path]
+		path := folderPath(p)
+		role := roleByPath[normPath(p)]
+		if role.Path == "" {
+			role = roleByPath[path]
+		}
+		ev := evByPath[normPath(p)]
+		if ev.Path == "" {
+			ev = evByPath[path]
+		}
 		roleName := strings.TrimSpace(role.Role)
 		if roleName == "" {
 			roleName = sourceindex.RoleUnknown
@@ -209,7 +230,10 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 	for _, n := range nodes {
 		for _, dest := range n.Imports {
 			tgtID := NormalizeID(dest)
-			kind := kindByPair[n.Path+"->"+normPath(dest)]
+			kind := kindByPair[n.Path+"->"+folderPath(dest)]
+			if kind == "" {
+				kind = kindByPair[n.Path+"->"+normPath(dest)]
+			}
 			ww, reason := wrongWay(roleByID[n.ID], layerByID[n.ID], roleByID[tgtID], layerByID[tgtID])
 			edges = append(edges, Edge{
 				ID:             n.ID + "__" + tgtID,
@@ -270,6 +294,44 @@ func normPath(path string) string {
 	return filepath.ToSlash(strings.TrimPrefix(strings.TrimSpace(path), "./"))
 }
 
+func folderPath(path string) string {
+	path = normPath(path)
+	if _, folder := sourceindex.SplitPackageKey(path); folder != "" {
+		return folder
+	}
+	return path
+}
+
+func pathAliases(path, language string) []string {
+	path = normPath(path)
+	out := []string{path}
+	seen := map[string]struct{}{path: {}}
+	add := func(s string) {
+		s = normPath(s)
+		if s == "" {
+			return
+		}
+		if _, ok := seen[s]; ok {
+			return
+		}
+		seen[s] = struct{}{}
+		out = append(out, s)
+	}
+	lang, folder := sourceindex.SplitPackageKey(path)
+	if folder != "" {
+		add(folder)
+	}
+	if language == "" {
+		language = lang
+	}
+	if language != "" && folder != "" {
+		add(language + ":" + folder)
+	} else if language != "" && path != "" && !strings.Contains(path, ":") {
+		add(language + ":" + path)
+	}
+	return out
+}
+
 func normalizeList(paths []string) []string {
 	out := make([]string, 0, len(paths))
 	for _, p := range paths {
@@ -296,4 +358,3 @@ func truncateList(items []string, limit int) []string {
 	copy(res, items[:limit])
 	return res
 }
-

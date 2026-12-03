@@ -98,7 +98,7 @@ func FormatPackageRLMContextForPath(repoRoot, pkgPath string, importGraph map[st
 	if importGraph != nil {
 		topo = sourceindex.BuildRoleTopology(idx, importGraph)
 	}
-	return sourceindex.FormatPackageRLMContextForPath(idx, topo, pkgPath), nil
+	return sourceindex.FormatPackageRLMContextForPathFromRepo(idx, topo, pkgPath, repoRoot), nil
 }
 
 func toInternal(topo Topology) sourceindex.RoleTopology {

@@ -10,10 +10,10 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/behaviorengineering/typology/pkg/catalog"
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/discover"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	"github.com/behaviorengineering/typology/pkg/catalog"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/pkg/validate"
 )
 

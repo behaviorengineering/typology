@@ -462,16 +462,16 @@ func ExportName(s string) string { return s }
 
 func pickPackageForCase(idx sourceindex.Index, caseName string) string {
 	prefer := map[string]string{
-		"driver_client_adapter":        "neo",
-		"http_client_still_adapter":    "httpcli",
-		"server_beats_client_field":    "api",
+		"driver_client_adapter":            "neo",
+		"http_client_still_adapter":        "httpcli",
+		"server_beats_client_field":        "api",
 		"plain_new_without_driver_unknown": "plain",
-		"pipeline_register_modules":    "clients",
-		"pipeline_job_runner":          "runner",
-		"view_builder":                 "chronview",
-		"json_only_still_dto":          "shapes",
-		"locator_root_finders":         "reporoot",
-		"locator_path_matchers":        "pathmatch",
+		"pipeline_register_modules":        "clients",
+		"pipeline_job_runner":              "runner",
+		"view_builder":                     "chronview",
+		"json_only_still_dto":              "shapes",
+		"locator_root_finders":             "reporoot",
+		"locator_path_matchers":            "pathmatch",
 	}
 	if want, ok := prefer[caseName]; ok {
 		for p := range idx.Packages {
@@ -1117,5 +1117,3 @@ func New(ctx context.Context) (*Container, error) {
 		})
 	}
 }
-
-

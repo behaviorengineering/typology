@@ -87,6 +87,66 @@ func TestHarvest_typescriptTinyWritesLanguage(t *testing.T) {
 	if !strings.Contains(text, "role: server") {
 		t.Fatalf("expected server:\n%s", text)
 	}
+	rlm, err := os.ReadFile(filepath.Join(dir, "package_rlm_context.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(rlm), "### Exported bodies") {
+		t.Fatalf("index RLM must not embed bodies:\n%s", rlm)
+	}
+	detail := sourceindex.FormatPackageRLMContextForPathFromRepo(h.Index, h.Topo, "src/appserver", repo)
+	if !strings.Contains(detail, "function serve(): express.Express") {
+		t.Fatalf("inspect should load full serve body:\n%s", detail)
+	}
+	if _, ok := h.Index.Packages["typescript:src/appboard"]; !ok {
+		t.Fatalf("harvest keys should include language, got %v", h.Index.Packages)
+	}
+}
+
+func TestBuildTypeScript_mapGetIsNotHTTP(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "package.json"), `{"name":"util"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "src", "kv", "map.ts"), "export function read(m: Map<string, string>, k: string): string | undefined {\n  return m.get(k)\n}\n")
+	idx, _, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ev := idx.Packages["src/kv"]
+	if ev.ImportsNetHTTP || ev.HTTPRouteRegister {
+		t.Fatalf("Map.get must not be HTTP: %+v", ev)
+	}
+	topo := sourceindex.BuildRoleTopology(idx, nil)
+	for _, n := range topo.Packages {
+		if n.Path == "src/kv" && n.Role == sourceindex.RoleHTTPSurface {
+			t.Fatalf("src/kv role=server")
+		}
+	}
+}
+
+func TestBuildTypeScript_resolvesNPMPackageName(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "packages", "core", "package.json"), `{"name":"@theia/core"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "packages", "core", "src", "index.ts"), "export const token = 1\n")
+	mustWriteTS(t, filepath.Join(root, "packages", "app", "package.json"), `{"name":"@theia/app"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "packages", "app", "src", "index.ts"), "import { token } from \"@theia/core/lib/common\"\nexport function boot(): number { return token }\n")
+	idx, graph, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := idx.Packages["packages/app/src"]; !ok {
+		t.Fatalf("packages=%v", idx.Packages)
+	}
+	found := false
+	for _, to := range graph["packages/app/src"] {
+		if to == "packages/core/src" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("expected app/src -> core/src via @theia/core, graph=%v", graph)
+	}
 }
 
 func TestBuildTypeScript_emptyRoot(t *testing.T) {

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/behaviorengineering/typology/pkg/catalog"
 	"github.com/behaviorengineering/typology/internal/cli"
+	"github.com/behaviorengineering/typology/pkg/catalog"
 )
 
 func TestCLI_validate_ok(t *testing.T) {

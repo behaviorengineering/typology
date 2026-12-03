@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/behaviorengineering/typology/pkg/catalog"
 	"github.com/behaviorengineering/typology/internal/emit"
+	"github.com/behaviorengineering/typology/pkg/catalog"
 )
 
 func TestEmit_agentsPointer(t *testing.T) {

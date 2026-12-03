@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/behaviorengineering/typology/pkg/assemblygraph"
 	"github.com/behaviorengineering/typology/internal/evidence"
 	"github.com/behaviorengineering/typology/internal/sourceindex"
+	"github.com/behaviorengineering/typology/pkg/assemblygraph"
 )
 
 func TestBuild_tinyModule(t *testing.T) {

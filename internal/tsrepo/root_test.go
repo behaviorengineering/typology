@@ -56,6 +56,38 @@ func TestFindRoots_emptyRoot(t *testing.T) {
 	}
 }
 
+func TestFindRootsContext_nilContext(t *testing.T) {
+	t.Parallel()
+	_, err := tsrepo.FindRootsContext(nil, t.TempDir()) //nolint:staticcheck // nil is the case under test.
+	if err == nil {
+		t.Fatal("expected error")
+	}
+	code, ok := terrors.CodeOf(err)
+	if !ok || code != terrors.CodeInvalid {
+		t.Fatalf("code=%v ok=%v err=%v", code, ok, err)
+	}
+}
+
+func TestOutermostRoots_dropsNested(t *testing.T) {
+	t.Parallel()
+	roots := []tsrepo.Root{
+		{Rel: "apps/web", Dir: "/tmp/apps/web"},
+		{Rel: "apps/web/pkg", Dir: "/tmp/apps/web/pkg"},
+		{Rel: "tools", Dir: "/tmp/tools"},
+	}
+	got := tsrepo.OutermostRoots(roots)
+	rels := map[string]struct{}{}
+	for _, r := range got {
+		rels[r.Rel] = struct{}{}
+	}
+	if _, ok := rels["apps/web/pkg"]; ok {
+		t.Fatalf("nested root kept: %+v", got)
+	}
+	if _, ok := rels["apps/web"]; !ok {
+		t.Fatalf("parent dropped: %+v", got)
+	}
+}
+
 func TestHasTypeScriptRoot(t *testing.T) {
 	t.Parallel()
 	tiny, err := filepath.Abs(filepath.Join("..", "..", "testdata", "typescript_tiny"))

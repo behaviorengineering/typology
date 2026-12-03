@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 // ToolPackage is the command package declared by consumers as a Go tool.
