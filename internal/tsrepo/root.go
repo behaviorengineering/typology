@@ -2,6 +2,7 @@
 package tsrepo
 
 import (
+	"context"
 	"io/fs"
 	"path/filepath"
 	"sort"
@@ -22,6 +23,14 @@ type Root struct {
 // FindRoots walks repoRoot for TypeScript project markers.
 // Markers: package.json, tsconfig.json. Nested .git / node_modules / dist skipped.
 func FindRoots(repoRoot string) ([]Root, error) {
+	return FindRootsContext(context.Background(), repoRoot)
+}
+
+// FindRootsContext walks repoRoot for TypeScript project markers.
+func FindRootsContext(ctx context.Context, repoRoot string) ([]Root, error) {
+	if ctx == nil {
+		return nil, terrors.New(terrors.CodeInvalid, "tsrepo.FindRootsContext", "context is required")
+	}
 	repo := strings.TrimSpace(repoRoot)
 	if repo == "" {
 		return nil, terrors.New(terrors.CodeInvalid, "tsrepo.FindRoots", "repo root empty")
@@ -38,8 +47,12 @@ func FindRoots(repoRoot string) ([]Root, error) {
 	seen := map[string]struct{}{}
 	var roots []Root
 	err = filepath.WalkDir(absRepo, func(path string, d fs.DirEntry, walkErr error) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if walkErr != nil {
-			return walkErr
+			return terrors.Wrap(walkErr, terrors.CodeUnavailable, "tsrepo.FindRoots", "walk").
+				With("path", path)
 		}
 		if d.IsDir() {
 			if SkipDir(d.Name()) && path != absRepo {
@@ -66,10 +79,51 @@ func FindRoots(repoRoot string) ([]Root, error) {
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		if ctx.Err() != nil {
+			return nil, terrors.Wrap(err, terrors.CodeCanceled, "tsrepo.FindRoots", "canceled").
+				With("repo", absRepo)
+		}
+		if _, ok := terrors.CodeOf(err); ok {
+			return nil, err
+		}
+		return nil, terrors.Wrap(err, terrors.CodeUnavailable, "tsrepo.FindRoots", "walk repo").
+			With("repo", absRepo)
 	}
 	sort.Slice(roots, func(i, j int) bool { return roots[i].Rel < roots[j].Rel })
 	return roots, nil
+}
+
+// OutermostRoots drops roots nested under another discovered root.
+func OutermostRoots(roots []Root) []Root {
+	if len(roots) < 2 {
+		return roots
+	}
+	sorted := append([]Root(nil), roots...)
+	sort.Slice(sorted, func(i, j int) bool {
+		if len(sorted[i].Rel) != len(sorted[j].Rel) {
+			return len(sorted[i].Rel) < len(sorted[j].Rel)
+		}
+		return sorted[i].Rel < sorted[j].Rel
+	})
+	var out []Root
+	for _, r := range sorted {
+		covered := false
+		rel := r.Rel
+		if rel == "." {
+			out = []Root{r}
+			break
+		}
+		for _, parent := range out {
+			if parent.Rel == "." || strings.HasPrefix(rel, parent.Rel+"/") {
+				covered = true
+				break
+			}
+		}
+		if !covered {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 // HasTypeScriptRoot reports whether FindRoots would return at least one root.

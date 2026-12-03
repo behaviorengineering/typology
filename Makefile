@@ -1,4 +1,4 @@
-.PHONY: help build test vet smoke cable-board-sample cable-board-slices cable-board-dist cable-board-dev hooks-install
+.PHONY: help build test vet lint format smoke cable-board-sample cable-board-slices cable-board-dist cable-board-dev hooks-install
 
 .DEFAULT_GOAL := help
 
@@ -16,6 +16,8 @@ help:
 	@echo "  make build               Build $(BINARY)"
 	@echo "  make test                go test ./..."
 	@echo "  make vet                 go vet ./..."
+	@echo "  make lint                Run golangci-lint (or: go tool task lint)"
+	@echo "  make format              Format with gofumpt (or: go tool task format)"
 	@echo "  make smoke               Build + read-only CLI checks on $(SMOKE_REPO)"
 	@echo "  make hooks-install       Install Lefthook git hooks (once per clone)"
 	@echo "  make cable-board-dist    Build Vite SPA into $(VIEWER_DIST) for embed"
@@ -30,8 +32,14 @@ build:
 test:
 	go test ./...
 
-vet:
+vet: ## Run go vet
 	go vet ./...
+
+lint: ## Run golangci-lint
+	go tool golangci-lint run --timeout 5m ./cmd/... ./internal/... ./pkg/...
+
+format: ## Format with gofumpt
+	go tool gofumpt -w ./cmd ./internal ./pkg
 
 # Production SPA for typology boards serve (go:embed). Requires Node/npm.
 cable-board-dist:

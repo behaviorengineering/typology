@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 // FormatPackageContractsMarkdown renders a compact public-contract summary for LLMs.
@@ -23,6 +23,9 @@ func FormatPackageContractsMarkdownWithRoles(idx Index, topo RoleTopology) strin
 	roleByPath := map[string]RoleNode{}
 	for _, n := range topo.Packages {
 		roleByPath[normalizePath(n.Path)] = n
+		if strings.TrimSpace(n.Language) != "" {
+			roleByPath[n.Language+":"+normalizePath(n.Path)] = n
+		}
 	}
 
 	paths := make([]string, 0, len(idx.Packages))

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/behaviorengineering/typology/internal/boardsviewer"
 	"github.com/behaviorengineering/typology/pkg/assemblygraph"
 	"github.com/behaviorengineering/typology/pkg/boardregistry"
 	"github.com/behaviorengineering/typology/pkg/catalog"
-	"github.com/behaviorengineering/typology/internal/boardsviewer"
 )
 
 func runBoards(args []string, stdout, stderr io.Writer) int {
@@ -650,4 +650,3 @@ func runBoardsServe(args []string, stdout, stderr io.Writer) int {
 	}
 	return 0
 }
-

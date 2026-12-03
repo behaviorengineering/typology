@@ -10,10 +10,6 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/behaviorengineering/typology/pkg/architecture"
-	"github.com/behaviorengineering/typology/pkg/assemblygraph"
-	"github.com/behaviorengineering/typology/pkg/catalog"
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/bootstrap"
 	"github.com/behaviorengineering/typology/internal/discover"
 	"github.com/behaviorengineering/typology/internal/emit"
@@ -21,6 +17,10 @@ import (
 	"github.com/behaviorengineering/typology/internal/gorepo"
 	"github.com/behaviorengineering/typology/internal/remediate"
 	"github.com/behaviorengineering/typology/internal/sourceindex"
+	"github.com/behaviorengineering/typology/pkg/architecture"
+	"github.com/behaviorengineering/typology/pkg/assemblygraph"
+	"github.com/behaviorengineering/typology/pkg/catalog"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/pkg/validate"
 )
 
@@ -304,6 +304,7 @@ func writePackageEvidence(repo, module, contractsOut, rolesOut string) error {
 		RepoRoot: repo,
 		Modules:  loadCatalogModules(repo, ""),
 		Module:   module,
+		Context:  context.Background(),
 	})
 	if err != nil {
 		return err

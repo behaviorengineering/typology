@@ -1,9 +1,11 @@
 package sourceindex
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/behaviorengineering/typology/internal/tsrepo"
@@ -13,10 +15,13 @@ import (
 	"github.com/odvcencio/gotreesitter/grammars/typescript"
 )
 
+const maxTypeScriptFileBytes int64 = 8 << 20
+
 type typescriptPkg struct {
 	RelPath string
 	AbsDir  string
 	Name    string
+	NPMName string
 	Files   []string
 	Imports []string
 }
@@ -25,6 +30,14 @@ type typescriptPkg struct {
 // plus first-party import graph. Parsing uses pinned gotreesitter TypeScript
 // and TSX grammars only (no CGO, no full grammar catalog).
 func BuildTypeScript(repoRoot string) (Index, map[string][]string, error) {
+	return BuildTypeScriptContext(context.Background(), repoRoot, nil)
+}
+
+// BuildTypeScriptContext scans TypeScript packages. Roots may be nil to discover.
+func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo.Root) (Index, map[string][]string, error) {
+	if ctx == nil {
+		return Index{}, nil, terrors.New(terrors.CodeInvalid, "sourceindex.BuildTypeScriptContext", "context is required")
+	}
 	repo := strings.TrimSpace(repoRoot)
 	if repo == "" {
 		return Index{}, nil, terrors.New(terrors.CodeInvalid, "sourceindex.BuildTypeScript", "repo root empty")
@@ -37,10 +50,13 @@ func BuildTypeScript(repoRoot string) (Index, map[string][]string, error) {
 	if resolved, err := filepath.EvalSymlinks(absRepo); err == nil {
 		absRepo = resolved
 	}
-	roots, err := tsrepo.FindRoots(absRepo)
-	if err != nil {
-		return Index{}, nil, err
+	if roots == nil {
+		roots, err = tsrepo.FindRootsContext(ctx, absRepo)
+		if err != nil {
+			return Index{}, nil, err
+		}
 	}
+	roots = tsrepo.OutermostRoots(roots)
 	if len(roots) == 0 {
 		return Index{Packages: map[string]PackageEvidence{}}, map[string][]string{}, nil
 	}
@@ -54,12 +70,16 @@ func BuildTypeScript(repoRoot string) (Index, map[string][]string, error) {
 	pkgsByPath := map[string]typescriptPkg{}
 	nameToPath := map[string]string{}
 	for _, root := range roots {
-		pkgs, err := listTypeScriptPackages(absRepo, root.Dir)
+		if err := ctx.Err(); err != nil {
+			return Index{}, nil, terrors.Wrap(err, terrors.CodeCanceled, "sourceindex.BuildTypeScriptContext", "walk").
+				With("repo", absRepo)
+		}
+		pkgs, err := listTypeScriptPackages(ctx, absRepo, root.Dir)
 		if err != nil {
 			return Index{}, nil, err
 		}
 		for _, pkg := range pkgs {
-			ev, imports, err := scanTypeScriptPackage(absRepo, pkg, tsLang, tsxLang, tsParser, tsxParser)
+			ev, imports, err := scanTypeScriptPackage(ctx, absRepo, pkg, tsLang, tsxLang, tsParser, tsxParser, false, maxTypeScriptFileBytes)
 			if err != nil {
 				return Index{}, nil, err
 			}
@@ -72,6 +92,9 @@ func BuildTypeScript(repoRoot string) (Index, map[string][]string, error) {
 					nameToPath[pkg.Name] = key
 				}
 			}
+			if pkg.NPMName != "" {
+				nameToPath[pkg.NPMName] = key
+			}
 			nameToPath[key] = key
 		}
 	}
@@ -80,12 +103,16 @@ func BuildTypeScript(repoRoot string) (Index, map[string][]string, error) {
 	return index, graph, nil
 }
 
-func listTypeScriptPackages(absRepo, projectRoot string) ([]typescriptPkg, error) {
+func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([]typescriptPkg, error) {
 	var out []typescriptPkg
 	seen := map[string]struct{}{}
 	err := filepath.WalkDir(projectRoot, func(path string, d os.DirEntry, walkErr error) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if walkErr != nil {
-			return walkErr
+			return terrors.Wrap(walkErr, terrors.CodeUnavailable, "sourceindex.listTypeScriptPackages", "walk").
+				With("path", path)
 		}
 		if !d.IsDir() {
 			return nil
@@ -101,7 +128,8 @@ func listTypeScriptPackages(absRepo, projectRoot string) ([]typescriptPkg, error
 		}
 		entries, err := os.ReadDir(path)
 		if err != nil {
-			return err
+			return terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.listTypeScriptPackages", "readdir").
+				With("path", path)
 		}
 		var tsFiles []string
 		for _, e := range entries {
@@ -127,26 +155,40 @@ func listTypeScriptPackages(absRepo, projectRoot string) ([]typescriptPkg, error
 		}
 		seen[relSlash] = struct{}{}
 		sort.Strings(tsFiles)
+		npmName, err := ReadNPMPackageNameUp(path, projectRoot)
+		if err != nil {
+			return err
+		}
 		out = append(out, typescriptPkg{
 			RelPath: relSlash,
 			AbsDir:  path,
 			Name:    filepath.Base(path),
+			NPMName: npmName,
 			Files:   tsFiles,
 		})
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		if ctx.Err() != nil {
+			return nil, terrors.Wrap(err, terrors.CodeCanceled, "sourceindex.listTypeScriptPackages", "canceled")
+		}
+		if _, ok := terrors.CodeOf(err); ok {
+			return nil, err
+		}
+		return nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.listTypeScriptPackages", "walk")
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].RelPath < out[j].RelPath })
 	return out, nil
 }
 
 func scanTypeScriptPackage(
+	ctx context.Context,
 	absRepo string,
 	pkg typescriptPkg,
 	tsLang, tsxLang *gts.Language,
 	tsParser, tsxParser *gts.Parser,
+	includeBodies bool,
+	fileBudget int64,
 ) (PackageEvidence, []string, error) {
 	ev := PackageEvidence{
 		Path:     pkg.RelPath,
@@ -158,10 +200,18 @@ func scanTypeScriptPackage(
 	exportedFuncs := map[string]struct{}{}
 	exportedMethods := map[string]struct{}{}
 	var exportedBodies []SymbolBody
+	var bodies *[]SymbolBody
+	if includeBodies {
+		bodies = &exportedBodies
+	}
 	var imports []string
 	seenImport := map[string]struct{}{}
 
 	for _, file := range pkg.Files {
+		if err := ctx.Err(); err != nil {
+			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeCanceled, "sourceindex.scanTypeScriptPackage", "canceled").
+				With("file", file)
+		}
 		abs := filepath.Join(pkg.AbsDir, file)
 		rel, err := filepath.Rel(absRepo, abs)
 		if err != nil {
@@ -169,6 +219,15 @@ func scanTypeScriptPackage(
 				With("file", abs)
 		}
 		ev.Files = append(ev.Files, normalizePath(rel))
+		info, err := os.Stat(abs)
+		if err != nil {
+			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanTypeScriptPackage", "stat file").
+				With("file", abs)
+		}
+		if fileBudget > 0 && info.Size() > fileBudget {
+			return PackageEvidence{}, nil, terrors.New(terrors.CodeFailedPrecondition, "sourceindex.scanTypeScriptPackage", "TypeScript file exceeds harvest size budget").
+				With("file", abs).With("limit_bytes", strconv.FormatInt(fileBudget, 10))
+		}
 		raw, err := os.ReadFile(abs)
 		if err != nil {
 			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanTypeScriptPackage", "read file").
@@ -180,16 +239,20 @@ func scanTypeScriptPackage(
 		}
 		tree, err := parser.Parse(raw)
 		if err != nil {
+			// Fail-closed on parse: skip file but keep inventory (syntax errors should not invent roles).
 			continue
 		}
-		root := tree.RootNode()
-		walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, &exportedBodies, &imports, seenImport)
-		tree.Release()
+		func() {
+			defer tree.Release()
+			walkTSNode(tree.RootNode(), lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
+		}()
 	}
 	ev.ExportedDecls = sortedKeys(exportedDecls)
 	ev.ExportedFuncs = sortedKeys(exportedFuncs)
 	ev.ExportedMethods = sortedKeys(exportedMethods)
-	ev.ExportedBodies = exportedBodies
+	if includeBodies {
+		ev.ExportedBodies = exportedBodies
+	}
 	if ev.HasMain {
 		ev.DeliveryHint = DeliveryCLI
 	} else if looksLikeHTTPServer(ev, false) {
@@ -199,6 +262,39 @@ func scanTypeScriptPackage(
 	}
 	sort.Strings(imports)
 	return ev, imports, nil
+}
+
+// LoadTypeScriptPackageBodies re-parses a harvested package and returns full exported bodies.
+func LoadTypeScriptPackageBodies(repoRoot string, ev PackageEvidence) (PackageEvidence, error) {
+	absRepo, err := filepath.Abs(repoRoot)
+	if err != nil {
+		return ev, terrors.Wrap(err, terrors.CodeInvalid, "sourceindex.LoadTypeScriptPackageBodies", "abs repo")
+	}
+	pkg := typescriptPkg{RelPath: ev.Path, Name: ev.Name, Files: make([]string, 0, len(ev.Files))}
+	for _, rel := range ev.Files {
+		pkg.Files = append(pkg.Files, filepath.Base(rel))
+		if pkg.AbsDir == "" {
+			pkg.AbsDir = filepath.Join(absRepo, filepath.Dir(rel))
+		}
+	}
+	tsLang := typescript.Language()
+	tsxLang := tsx.Language()
+	loaded, _, err := scanTypeScriptPackage(
+		context.Background(),
+		absRepo,
+		pkg,
+		tsLang,
+		tsxLang,
+		gts.NewParser(tsLang),
+		gts.NewParser(tsxLang),
+		true,
+		maxTypeScriptFileBytes,
+	)
+	if err != nil {
+		return ev, err
+	}
+	ev.ExportedBodies = loaded.ExportedBodies
+	return ev, nil
 }
 
 func walkTSNode(
@@ -216,8 +312,28 @@ func walkTSNode(
 	if n == nil {
 		return
 	}
-	typ := n.Type(lang)
-	switch typ {
+	if walkTSContainer(n, lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport) {
+		return
+	}
+	recordTSShape(n, lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
+	for i := 0; i < n.NamedChildCount(); i++ {
+		walkTSNode(n.NamedChild(i), lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
+	}
+}
+
+func walkTSContainer(
+	n *gts.Node,
+	lang *gts.Language,
+	src []byte,
+	exported bool,
+	className string,
+	ev *PackageEvidence,
+	exportedDecls, exportedFuncs, exportedMethods map[string]struct{},
+	exportedBodies *[]SymbolBody,
+	imports *[]string,
+	seenImport map[string]struct{},
+) bool {
+	switch n.Type(lang) {
 	case "export_statement":
 		if srcNode := n.ChildByFieldName("source", lang); srcNode != nil {
 			recordTSImport(srcNode.Text(src), imports, seenImport)
@@ -225,24 +341,13 @@ func walkTSNode(
 		for i := 0; i < n.NamedChildCount(); i++ {
 			walkTSNode(n.NamedChild(i), lang, src, true, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
 		}
-		return
+		return true
 	case "import_statement":
 		if srcNode := n.ChildByFieldName("source", lang); srcNode != nil {
 			recordTSImport(srcNode.Text(src), imports, seenImport)
 			markTypeScriptImport(ev, unquoteTSString(srcNode.Text(src)))
 		}
-		return
-	case "call_expression":
-		inspectTSCall(n, lang, src, ev, imports, seenImport)
-	case "interface_declaration", "type_alias_declaration", "enum_declaration":
-		name := tsFieldName(n, lang, src)
-		if exported && name != "" {
-			exportedDecls[name] = struct{}{}
-			*exportedBodies = append(*exportedBodies, SymbolBody{Name: name, Kind: "type", Source: tsSnippet(src, n)})
-		}
-		if typ == "interface_declaration" || typ == "type_alias_declaration" {
-			ev.JSONTags = true
-		}
+		return true
 	case "class_declaration", "abstract_class_declaration":
 		name := tsFieldName(n, lang, src)
 		nextClass := className
@@ -250,7 +355,7 @@ func walkTSNode(
 			nextClass = name
 			if exported {
 				exportedDecls[name] = struct{}{}
-				*exportedBodies = append(*exportedBodies, SymbolBody{Name: name, Kind: "type", Source: tsSnippet(src, n)})
+				appendTSBody(exportedBodies, name, "type", src, n)
 			}
 			if name == "Client" || strings.HasSuffix(name, "Client") {
 				ev.ClientConstructor = true
@@ -259,19 +364,50 @@ func walkTSNode(
 		for i := 0; i < n.NamedChildCount(); i++ {
 			walkTSNode(n.NamedChild(i), lang, src, exported, nextClass, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
 		}
-		return
+		return true
+	default:
+		return false
+	}
+}
+
+func recordTSShape(
+	n *gts.Node,
+	lang *gts.Language,
+	src []byte,
+	exported bool,
+	className string,
+	ev *PackageEvidence,
+	exportedDecls, exportedFuncs, exportedMethods map[string]struct{},
+	exportedBodies *[]SymbolBody,
+	imports *[]string,
+	seenImport map[string]struct{},
+) {
+	typ := n.Type(lang)
+	switch typ {
+	case "call_expression":
+		inspectTSCall(n, lang, src, ev, imports, seenImport)
+	case "interface_declaration", "type_alias_declaration", "enum_declaration":
+		name := tsFieldName(n, lang, src)
+		if exported && name != "" {
+			exportedDecls[name] = struct{}{}
+			appendTSBody(exportedBodies, name, "type", src, n)
+		}
+		if (typ == "interface_declaration" || typ == "type_alias_declaration") &&
+			TypeScriptInterfaceLooksLikeData(n, lang) {
+			ev.JSONTags = true
+		}
 	case "function_declaration", "generator_function_declaration":
 		name := tsFieldName(n, lang, src)
 		if exported && name != "" {
 			exportedFuncs[name] = struct{}{}
-			*exportedBodies = append(*exportedBodies, SymbolBody{Name: name, Kind: "func", Source: tsSnippet(src, n)})
-			collectPythonRoleFuncName(name, ev)
+			appendTSBody(exportedBodies, name, "func", src, n)
+			collectRoleFuncName(name, ev)
 		}
 	case "method_definition", "public_field_definition", "abstract_method_signature":
 		name := tsFieldName(n, lang, src)
 		if exported && className != "" && name != "" {
 			exportedMethods[className+"."+name] = struct{}{}
-			collectPythonRoleFuncName(name, ev)
+			collectRoleFuncName(name, ev)
 		}
 		if name == "main" && className == "" {
 			ev.HasMain = true
@@ -285,13 +421,8 @@ func walkTSNode(
 		if strings.Contains(text, "get(") || strings.Contains(text, "post(") ||
 			strings.Contains(text, "controller(") || strings.Contains(text, "put(") ||
 			strings.Contains(text, "patch(") || strings.Contains(text, "delete(") {
-			ev.HTTPSurfaceIdent = true
-			ev.ImportsNetHTTP = true
-			ev.HTTPFrameworkRoute = true
+			ApplyTypeScriptHTTPCall(ev, "get")
 		}
-	}
-	for i := 0; i < n.NamedChildCount(); i++ {
-		walkTSNode(n.NamedChild(i), lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
 	}
 }
 
@@ -324,7 +455,7 @@ func collectTSExportedBindings(
 		} else {
 			exportedDecls[name] = struct{}{}
 		}
-		*exportedBodies = append(*exportedBodies, SymbolBody{Name: name, Kind: kind, Source: tsSnippet(src, child)})
+		appendTSBody(exportedBodies, name, kind, src, child)
 	}
 }
 
@@ -355,14 +486,7 @@ func inspectTSCall(
 		}
 		return
 	}
-	name := tsMemberTail(fn, lang, src)
-	switch name {
-	case "get", "post", "put", "patch", "delete", "use", "listen", "all":
-		ev.HTTPRouteRegister = true
-		ev.HTTPFrameworkRoute = true
-		ev.HTTPSurfaceIdent = true
-		ev.ImportsNetHTTP = true
-	}
+	ApplyTypeScriptHTTPCall(ev, tsMemberTail(fn, lang, src))
 }
 
 func firstTSStringArg(call *gts.Node, lang *gts.Language, src []byte) string {
@@ -408,15 +532,18 @@ func tsFieldName(n *gts.Node, lang *gts.Language, src []byte) string {
 	return ""
 }
 
-func tsSnippet(src []byte, n *gts.Node) string {
+func appendTSBody(dst *[]SymbolBody, name, kind string, src []byte, n *gts.Node) {
+	if dst == nil || name == "" {
+		return
+	}
+	*dst = append(*dst, SymbolBody{Name: name, Kind: kind, Source: tsBodySource(src, n)})
+}
+
+func tsBodySource(src []byte, n *gts.Node) string {
 	if n == nil {
 		return ""
 	}
-	text := n.Text(src)
-	if len(text) > 400 {
-		return text[:400]
-	}
-	return text
+	return n.Text(src)
 }
 
 func recordTSImport(raw string, imports *[]string, seen map[string]struct{}) {
@@ -449,16 +576,7 @@ func markTypeScriptImport(ev *PackageEvidence, spec string) {
 	if spec == "" || strings.HasPrefix(spec, ".") {
 		return
 	}
-	top := spec
-	if i := strings.Index(spec, "/"); i >= 0 {
-		if strings.HasPrefix(spec, "@") {
-			if j := strings.Index(spec[1:], "/"); j >= 0 {
-				top = spec[:j+2]
-			}
-		} else {
-			top = spec[:i]
-		}
-	}
+	top := NPMImportTop(spec)
 	switch top {
 	case "express", "fastify", "koa", "hono", "next", "http", "https", "node:http", "node:https":
 		ev.ImportsNetHTTP = true
@@ -531,12 +649,10 @@ func resolveTypeScriptImport(
 	if p, ok := nameToPath[spec]; ok {
 		return p
 	}
-	top := spec
-	if i := strings.Index(spec, "/"); i >= 0 && !strings.HasPrefix(spec, "@") {
-		top = spec[:i]
-	}
-	if p, ok := nameToPath[top]; ok {
-		return p
+	if top := NPMImportTop(spec); top != "" {
+		if p, ok := nameToPath[top]; ok {
+			return p
+		}
 	}
 	return ""
 }

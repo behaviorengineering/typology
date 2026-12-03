@@ -37,6 +37,9 @@ func BuildMechanicalGrouping(topo RoleTopology) MechanicalGrouping {
 	byPath := map[string]RoleNode{}
 	for _, n := range topo.Packages {
 		byPath[normalizePath(n.Path)] = n
+		if strings.TrimSpace(n.Language) != "" {
+			byPath[n.Language+":"+normalizePath(n.Path)] = n
+		}
 	}
 	out := MechanicalGrouping{
 		LibraryByRole: map[string][]string{},

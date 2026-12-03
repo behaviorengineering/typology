@@ -7,18 +7,20 @@ import (
 	"sort"
 	"strings"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
-const maxPackageRLMContextBytes = 48000
-
-// FormatPackageRLMContextMarkdown renders AST-shaped progressive context for RLM.
-// Folder/path basename words are never presented as evidence.
+// FormatPackageRLMContextMarkdown renders an orientation index for RLM.
+// Folder/path basename words are never presented as evidence. Exported bodies
+// stay on disk until a package is inspected.
 func FormatPackageRLMContextMarkdown(idx Index, topo RoleTopology) string {
 	roleByPath := map[string]RoleNode{}
 	for _, n := range topo.Packages {
 		roleByPath[normalizePath(n.Path)] = n
+		if strings.TrimSpace(n.Language) != "" {
+			roleByPath[n.Language+":"+normalizePath(n.Path)] = n
+		}
 	}
 	paths := make([]string, 0, len(idx.Packages))
 	for p := range idx.Packages {
@@ -29,20 +31,21 @@ func FormatPackageRLMContextMarkdown(idx Index, topo RoleTopology) string {
 	var b strings.Builder
 	b.WriteString("# Package RLM context index\n\n")
 	b.WriteString("AST-derived package context for recursive exploration.\n")
-	b.WriteString("Classify from symbols, imports, and bodies. Directory basename is not evidence.\n\n")
+	b.WriteString("Classify from symbols, imports, and names. Directory basename is not evidence.\n")
+	b.WriteString("Inspect a package to load full exported bodies from source.\n\n")
 	for _, p := range paths {
 		ev := idx.Packages[p]
-		writeOnePackageRLMContext(&b, ev, roleByPath[normalizePath(ev.Path)])
+		writeOnePackageRLMContext(&b, ev, roleForEvidence(roleByPath, ev), false)
 	}
-	out := b.String()
-	if len(out) <= maxPackageRLMContextBytes*len(paths)+1024 || len(paths) == 0 {
-		return out
-	}
-	// Whole-file soft cap: keep header + as many full packages as fit.
-	return out
+	return b.String()
 }
 
 func FormatPackageRLMContextForPath(idx Index, topo RoleTopology, pkgPath string) string {
+	return FormatPackageRLMContextForPathFromRepo(idx, topo, pkgPath, "")
+}
+
+// FormatPackageRLMContextForPathFromRepo loads full TypeScript bodies from repoRoot when set.
+func FormatPackageRLMContextForPathFromRepo(idx Index, topo RoleTopology, pkgPath, repoRoot string) string {
 	want := normalizePath(pkgPath)
 	ev, ok := idx.Packages[want]
 	if !ok {
@@ -60,15 +63,30 @@ func FormatPackageRLMContextForPath(idx Index, topo RoleTopology, pkgPath string
 	roleByPath := map[string]RoleNode{}
 	for _, n := range topo.Packages {
 		roleByPath[normalizePath(n.Path)] = n
+		if strings.TrimSpace(n.Language) != "" {
+			roleByPath[n.Language+":"+normalizePath(n.Path)] = n
+		}
+	}
+	if ev.Language == LangTypeScript && strings.TrimSpace(repoRoot) != "" {
+		if loaded, err := LoadTypeScriptPackageBodies(repoRoot, ev); err == nil {
+			ev = loaded
+		}
 	}
 	var b strings.Builder
 	b.WriteString("# Package RLM context\n\n")
 	b.WriteString("AST-derived package context. Directory basename is not evidence.\n\n")
-	writeOnePackageRLMContext(&b, ev, roleByPath[normalizePath(ev.Path)])
+	writeOnePackageRLMContext(&b, ev, roleForEvidence(roleByPath, ev), true)
 	return b.String()
 }
 
-func writeOnePackageRLMContext(b *strings.Builder, ev PackageEvidence, role RoleNode) {
+func roleForEvidence(roleByPath map[string]RoleNode, ev PackageEvidence) RoleNode {
+	if n, ok := roleByPath[PackageKey(ev)]; ok {
+		return n
+	}
+	return roleByPath[normalizePath(ev.Path)]
+}
+
+func writeOnePackageRLMContext(b *strings.Builder, ev PackageEvidence, role RoleNode, includeBodies bool) {
 	display := "./" + strings.TrimPrefix(filepath.ToSlash(ev.Path), "./")
 	fmt.Fprintf(b, "## %s\n", display)
 	fmt.Fprintf(b, "- package: `%s`\n", ev.Name)
@@ -107,14 +125,14 @@ func writeOnePackageRLMContext(b *strings.Builder, ev PackageEvidence, role Role
 	if len(ev.Files) > 0 {
 		fmt.Fprintf(b, "- files: %s\n", strings.Join(ev.Files, ", "))
 	}
-	if len(ev.ExportedBodies) > 0 {
+	if includeBodies && len(ev.ExportedBodies) > 0 {
 		b.WriteString("\n### Exported bodies\n\n")
 		fence := bodyFence(ev.Language)
 		for _, body := range ev.ExportedBodies {
 			fmt.Fprintf(b, "#### %s (%s)\n\n```%s\n%s\n```\n\n", body.Name, body.Kind, fence, body.Source)
 		}
 	}
-	if len(ev.PrivateOneHopBodies) > 0 {
+	if includeBodies && len(ev.PrivateOneHopBodies) > 0 {
 		b.WriteString("### Private one-hop bodies\n\n")
 		fence := bodyFence(ev.Language)
 		for _, body := range ev.PrivateOneHopBodies {

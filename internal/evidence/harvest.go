@@ -2,6 +2,7 @@
 package evidence
 
 import (
+	"context"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -16,12 +17,13 @@ import (
 
 // Result is a language-merged package index and role topology.
 type Result struct {
-	Index sourceindex.Index
-	Topo  sourceindex.RoleTopology
-	Graph map[string][]string
-	HasGo bool
-	HasPy bool
-	HasTS bool
+	Index    sourceindex.Index
+	Topo     sourceindex.RoleTopology
+	Graph    map[string][]string
+	HasGo    bool
+	HasPy    bool
+	HasTS    bool
+	RepoRoot string
 }
 
 // HarvestOptions configures multi-language package harvest.
@@ -31,6 +33,9 @@ type HarvestOptions struct {
 	Modules []string
 	// Module is an optional single-module override (--module).
 	Module string
+	// Context cancels a long harvest walk. The CLI and other entrypoints
+	// should pass a non-nil context. Nil still means context.Background.
+	Context context.Context
 }
 
 // Harvest builds evidence for all supported languages under RepoRoot.
@@ -47,6 +52,13 @@ func Harvest(opts HarvestOptions) (Result, error) {
 		return Result{}, terrors.Wrap(err, terrors.CodeInvalid, "evidence.Harvest", "abs repo").
 			With("repo", repo)
 	}
+	ctx := opts.Context
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return Result{}, terrors.Wrap(err, terrors.CodeCanceled, "evidence.Harvest", "canceled")
+	}
 
 	listed, listErr := gorepo.Modules(absRepo)
 	goModules, goErr := gorepo.ResolveModules(absRepo, opts.Modules, opts.Module)
@@ -61,7 +73,7 @@ func Harvest(opts HarvestOptions) (Result, error) {
 	}
 	hasPy := len(pyRoots) > 0
 
-	tsRoots, tsErr := tsrepo.FindRoots(absRepo)
+	tsRoots, tsErr := tsrepo.FindRootsContext(ctx, absRepo)
 	if tsErr != nil {
 		return Result{}, tsErr
 	}
@@ -82,6 +94,9 @@ func Harvest(opts HarvestOptions) (Result, error) {
 	mergedGraph := map[string][]string{}
 
 	if hasGo {
+		if err := ctx.Err(); err != nil {
+			return Result{}, terrors.Wrap(err, terrors.CodeCanceled, "evidence.Harvest", "canceled")
+		}
 		idx, err := sourceindex.BuildInModules(absRepo, goModules)
 		if err != nil {
 			return Result{}, err
@@ -90,10 +105,14 @@ func Harvest(opts HarvestOptions) (Result, error) {
 		if err != nil {
 			return Result{}, err
 		}
+		idx, graph = sourceindex.WithLanguageKeys(idx, graph)
 		mergeIndex(merged, idx)
 		mergeGraph(mergedGraph, graph)
 	}
 	if hasPy {
+		if err := ctx.Err(); err != nil {
+			return Result{}, terrors.Wrap(err, terrors.CodeCanceled, "evidence.Harvest", "canceled")
+		}
 		idx, graph, err := sourceindex.BuildPython(absRepo)
 		if err != nil {
 			return Result{}, err
@@ -102,17 +121,22 @@ func Harvest(opts HarvestOptions) (Result, error) {
 			return Result{}, terrors.New(terrors.CodeFailedPrecondition, "evidence.Harvest",
 				"Python project root found but no packages harvested")
 		}
+		idx, graph = sourceindex.WithLanguageKeys(idx, graph)
 		mergeIndex(merged, idx)
 		mergeGraph(mergedGraph, graph)
 	}
 	hasTS := false
 	if hasTSRoots {
-		idx, graph, err := sourceindex.BuildTypeScript(absRepo)
+		if err := ctx.Err(); err != nil {
+			return Result{}, terrors.Wrap(err, terrors.CodeCanceled, "evidence.Harvest", "canceled")
+		}
+		idx, graph, err := sourceindex.BuildTypeScriptContext(ctx, absRepo, tsRoots)
 		if err != nil {
 			return Result{}, err
 		}
 		if len(idx.Packages) > 0 {
 			hasTS = true
+			idx, graph = sourceindex.WithLanguageKeys(idx, graph)
 			mergeIndex(merged, idx)
 			mergeGraph(mergedGraph, graph)
 		}
@@ -125,12 +149,13 @@ func Harvest(opts HarvestOptions) (Result, error) {
 
 	topo := sourceindex.BuildRoleTopology(merged, mergedGraph)
 	return Result{
-		Index: merged,
-		Topo:  topo,
-		Graph: mergedGraph,
-		HasGo: hasGo,
-		HasPy: hasPy,
-		HasTS: hasTS,
+		Index:    merged,
+		Topo:     topo,
+		Graph:    mergedGraph,
+		HasGo:    hasGo,
+		HasPy:    hasPy,
+		HasTS:    hasTS,
+		RepoRoot: absRepo,
 	}, nil
 }
 
@@ -138,12 +163,13 @@ func Harvest(opts HarvestOptions) (Result, error) {
 func WriteFiles(h Result, contractsOut, rolesOut, rlmContextOut string) error {
 	return sourceindex.WriteEvidenceFilesFromHarvest(
 		sourceindex.HarvestResult{
-			Index: h.Index,
-			Topo:  h.Topo,
-			Graph: h.Graph,
-			HasGo: h.HasGo,
-			HasPy: h.HasPy,
-			HasTS: h.HasTS,
+			Index:    h.Index,
+			Topo:     h.Topo,
+			Graph:    h.Graph,
+			HasGo:    h.HasGo,
+			HasPy:    h.HasPy,
+			HasTS:    h.HasTS,
+			RepoRoot: h.RepoRoot,
 		},
 		contractsOut, rolesOut, rlmContextOut,
 	)

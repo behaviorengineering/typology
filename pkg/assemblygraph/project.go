@@ -58,14 +58,17 @@ func Project(raw Graph, typ catalog.Typology, opts ProjectOptions) (Graph, Proje
 	rawByPath := map[string]Node{}
 	rawByID := map[string]Node{}
 	for _, n := range raw.Nodes {
-		p := normPath(n.Path)
-		rawByPath[p] = n
+		for _, p := range pathAliases(n.Path, "") {
+			rawByPath[p] = n
+		}
 		rawByID[n.ID] = n
 	}
 
 	ownedPresent := 0
 	for p := range ownedPaths {
 		if _, ok := rawByPath[p]; ok {
+			ownedPresent++
+		} else if _, ok := rawByPath[folderPath(p)]; ok {
 			ownedPresent++
 		}
 	}
@@ -117,6 +120,9 @@ func Project(raw Graph, typ catalog.Typology, opts ProjectOptions) (Graph, Proje
 	// Owned packages with no edges still appear as isolated posts.
 	for p := range ownedPaths {
 		n, ok := rawByPath[p]
+		if !ok {
+			n, ok = rawByPath[folderPath(p)]
+		}
 		if !ok {
 			continue
 		}
@@ -285,12 +291,19 @@ func pathOf(byID map[string]Node, id string) string {
 	if !ok {
 		return ""
 	}
-	return normPath(n.Path)
+	return folderPath(n.Path)
 }
 
 func inSet(set map[string]struct{}, key string) bool {
-	_, ok := set[key]
-	return ok
+	if _, ok := set[key]; ok {
+		return true
+	}
+	if folder := folderPath(key); folder != key {
+		if _, ok := set[folder]; ok {
+			return true
+		}
+	}
+	return false
 }
 
 func recomputeDegrees(nodes []Node, edges []Edge) {

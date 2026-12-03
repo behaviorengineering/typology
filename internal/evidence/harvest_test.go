@@ -1,6 +1,7 @@
 package evidence_test
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -125,6 +126,44 @@ func TestHarvest_packageJSONWithoutTypeScriptIgnored(t *testing.T) {
 	}
 	if h.HasTS {
 		t.Fatal("package.json without .ts files must not set HasTS")
+	}
+}
+
+func TestHarvest_sameFolderTwoLanguages(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWrite(t, filepath.Join(root, "go.mod"), "module example.com/both\n\ngo 1.27\n")
+	mustWrite(t, filepath.Join(root, "src", "appboard", "board.go"), "package appboard\n\ntype Row struct{ ID string }\n")
+	mustWrite(t, filepath.Join(root, "package.json"), `{"name":"both"}`+"\n")
+	mustWrite(t, filepath.Join(root, "src", "appboard", "models.ts"), "export interface Row { id: string }\n")
+
+	h, err := evidence.Harvest(evidence.HarvestOptions{RepoRoot: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := h.Index.Packages["go:src/appboard"]; !ok {
+		t.Fatalf("missing go key: %v", h.Index.Packages)
+	}
+	if _, ok := h.Index.Packages["typescript:src/appboard"]; !ok {
+		t.Fatalf("missing typescript key: %v", h.Index.Packages)
+	}
+}
+
+func TestHarvest_canceledContext(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	repo, err := filepath.Abs(filepath.Join("..", "..", "testdata", "typescript_tiny"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = evidence.Harvest(evidence.HarvestOptions{RepoRoot: repo, Context: ctx})
+	if err == nil {
+		t.Fatal("expected canceled harvest")
+	}
+	code, ok := terrors.CodeOf(err)
+	if !ok || code != terrors.CodeCanceled {
+		t.Fatalf("code=%v ok=%v err=%v", code, ok, err)
 	}
 }
 

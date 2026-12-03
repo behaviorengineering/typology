@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/behaviorengineering/typology/pkg/catalog"
 	"github.com/behaviorengineering/typology/internal/discover"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	"github.com/behaviorengineering/typology/pkg/catalog"
 )
 
 func TestDiscover_tinyModule(t *testing.T) {

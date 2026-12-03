@@ -47,7 +47,7 @@ type Board struct {
 
 // ViewerManifest is the JSON projection served by the Vite public/ tree.
 type ViewerManifest struct {
-	DefaultBoard string              `json:"defaultBoard,omitempty"`
+	DefaultBoard string                `json:"defaultBoard,omitempty"`
 	Boards       []ViewerManifestEntry `json:"boards"`
 }
 
