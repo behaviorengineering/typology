@@ -115,7 +115,7 @@ Day-to-day in a consumer: update the catalog first, implement code to match it, 
 
 First map in a new repo: load [ai-copilots/skills/journey/SKILL.md](ai-copilots/skills/journey/SKILL.md) (plan file `.typology/typology-journey.md`, discover to a draft, walk slices, emit, then fill DocPages with [ai-copilots/skills/docs/SKILL.md](ai-copilots/skills/docs/SKILL.md)).
 
-1. `typology discover` on a Go repo (draft; writes to `tmp/typology/typology.yaml` by default). Use `--module` when a multi-module workspace has no catalog scope yet.
+1. `typology discover` on a repo (draft; writes to `tmp/typology/typology.yaml` by default). Use `--module` when a multi-module Go workspace has no catalog scope yet. Python and TypeScript package harvests merge when those roots exist.
 2. Human confirms slice names and bindings.
 3. `typology emit` writes `.typology/typology.yaml`, `.typology/README.md`, `.typology/tools.yaml`, ensures `AGENTS.md` points at `.typology/README.md`, plus DocPage skeletons under the docs root (default `docs/develop`). Empty CLI/UI/API/Jobs pages are omitted unless listed in YAML.
 4. `typology architecture` writes a deterministic Markdown projection under `docs/architecture/typology.md`. It combines the intended catalog with observed package topology within `scope.modules` and names findings for human review. It does not make narrative design decisions.

@@ -128,6 +128,8 @@ func bodyFence(language string) string {
 	switch strings.TrimSpace(language) {
 	case LangPython:
 		return "python"
+	case LangTypeScript:
+		return "typescript"
 	default:
 		return "go"
 	}

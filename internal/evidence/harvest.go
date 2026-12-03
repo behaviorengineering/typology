@@ -6,11 +6,12 @@ import (
 	"sort"
 	"strings"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/discover"
 	"github.com/behaviorengineering/typology/internal/gorepo"
 	"github.com/behaviorengineering/typology/internal/pyrepo"
 	"github.com/behaviorengineering/typology/internal/sourceindex"
+	"github.com/behaviorengineering/typology/internal/tsrepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 // Result is a language-merged package index and role topology.
@@ -20,6 +21,7 @@ type Result struct {
 	Graph map[string][]string
 	HasGo bool
 	HasPy bool
+	HasTS bool
 }
 
 // HarvestOptions configures multi-language package harvest.
@@ -59,7 +61,13 @@ func Harvest(opts HarvestOptions) (Result, error) {
 	}
 	hasPy := len(pyRoots) > 0
 
-	if !hasGo && !hasPy {
+	tsRoots, tsErr := tsrepo.FindRoots(absRepo)
+	if tsErr != nil {
+		return Result{}, tsErr
+	}
+	hasTSRoots := len(tsRoots) > 0
+
+	if !hasGo && !hasPy && !hasTSRoots {
 		if goErr != nil {
 			return Result{}, goErr
 		}
@@ -67,7 +75,7 @@ func Harvest(opts HarvestOptions) (Result, error) {
 			return Result{}, listErr
 		}
 		return Result{}, terrors.New(terrors.CodeFailedPrecondition, "evidence.Harvest",
-			"no Go modules or Python project roots found")
+			"no Go modules, Python project roots, or TypeScript project roots found")
 	}
 
 	merged := sourceindex.Index{Packages: map[string]sourceindex.PackageEvidence{}}
@@ -97,6 +105,23 @@ func Harvest(opts HarvestOptions) (Result, error) {
 		mergeIndex(merged, idx)
 		mergeGraph(mergedGraph, graph)
 	}
+	hasTS := false
+	if hasTSRoots {
+		idx, graph, err := sourceindex.BuildTypeScript(absRepo)
+		if err != nil {
+			return Result{}, err
+		}
+		if len(idx.Packages) > 0 {
+			hasTS = true
+			mergeIndex(merged, idx)
+			mergeGraph(mergedGraph, graph)
+		}
+	}
+
+	if !hasGo && !hasPy && !hasTS {
+		return Result{}, terrors.New(terrors.CodeFailedPrecondition, "evidence.Harvest",
+			"no Go modules, Python project roots, or TypeScript packages found")
+	}
 
 	topo := sourceindex.BuildRoleTopology(merged, mergedGraph)
 	return Result{
@@ -105,6 +130,7 @@ func Harvest(opts HarvestOptions) (Result, error) {
 		Graph: mergedGraph,
 		HasGo: hasGo,
 		HasPy: hasPy,
+		HasTS: hasTS,
 	}, nil
 }
 
@@ -117,6 +143,7 @@ func WriteFiles(h Result, contractsOut, rolesOut, rlmContextOut string) error {
 			Graph: h.Graph,
 			HasGo: h.HasGo,
 			HasPy: h.HasPy,
+			HasTS: h.HasTS,
 		},
 		contractsOut, rolesOut, rlmContextOut,
 	)

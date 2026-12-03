@@ -22,7 +22,7 @@ packages:
     confidence: 0.90
     evidence: [json_tags, ...]    # portable token strings; never folder names
     inspected_stage: 1
-    language: go                  # go|python (optional for readers; writers always set)
+    language: go                  # go|python|typescript (optional for readers; writers always set)
     candidate_role: ...           # optional
 edges:
   - from: internal/server
@@ -54,8 +54,8 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 ## Contracts / RLM markdown
 
 Heading and flag style stay stable (`hasMain`, delivery flags, role, confidence).
-Body fences use `go` or `python` from the package `language`. Majordomo gates do
-not parse fences.
+Body fences use `go`, `python`, or `typescript` from the package `language`.
+Majordomo gates do not parse fences.
 
 ## Harvest languages
 
@@ -63,6 +63,8 @@ not parse fences.
 |---|---|---|
 | Go | `go.mod` / `go.work` | `go/parser` + `go list` |
 | Python | `pyproject.toml`, `setup.cfg`, `setup.py` | Pure-Go [gopapy](https://github.com/tamnd/gopapy) (no CPython) |
+| TypeScript | `package.json`, `tsconfig.json` | Pure-Go [gotreesitter](https://github.com/odvcencio/gotreesitter) v0.58.0, TypeScript and TSX grammars only |
 
-Both harvests feed the same role classifier and writers. Mixed repos merge
-packages into one topology.
+Harvests feed the same role classifier and writers. Mixed repos merge packages
+into one topology. A `package.json` without `.ts` / `.tsx` sources is ignored
+so a Go repo with a frontend manifest still harvests as Go.

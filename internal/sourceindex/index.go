@@ -39,7 +39,7 @@ type SymbolBody struct {
 type PackageEvidence struct {
 	Path                string       `json:"path"`
 	Name                string       `json:"name"`
-	Language            string       `json:"language,omitempty"` // go|python
+	Language            string       `json:"language,omitempty"` // go|python|typescript
 	Files               []string     `json:"files,omitempty"`
 	PackageDoc          string       `json:"packageDoc,omitempty"`
 	ExportedDecls       []string     `json:"exportedDecls,omitempty"`
