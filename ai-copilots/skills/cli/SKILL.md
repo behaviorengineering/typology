@@ -31,6 +31,7 @@ typology discover REPO [--module PATH] [--out PATH] [--docs-root PATH] [--sugges
 typology emit REPO [--catalog PATH] [--docs-only] [--go-only]
 typology architecture REPO [--module PATH] [--catalog PATH] [--out PATH]
 typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR]
+typology symbols REPO [--out PATH]
 typology boards register REPO BOARD_ID [--prefix PREFIX] [--slice ID] [--viewer PUBLIC_DIR] [...]
 typology boards register REPO --all-slices [--prefix PREFIX] [--viewer PUBLIC_DIR] [...]
 typology boards register   # interactive wizard (TTY)

@@ -10,6 +10,7 @@ gates. Harvest is per language; file names and YAML fields stay stable.
 | `tmp/typology/package_roles.yaml` | Observed roles and labeled import edges |
 | `tmp/typology/package_contracts.md` | Public-contract summary for LLMs |
 | `tmp/typology/package_rlm_context.md` | Progressive AST context (bodies fenced per language) |
+| `tmp/typology/package_symbols.json` | TypeScript symbol facts (inject, implements, member access) |
 
 Majordomo copies these under `evidence/typology/`.
 

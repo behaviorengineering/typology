@@ -19,6 +19,7 @@ COMMANDS BY RISK & LIFECYCLE
   Inspect & Validate
     validate    Catalog and graph validators
     show        Slice or component detail
+    symbols     TypeScript symbol facts (inject, implements, member access)
     version     Build identity
 
   Plan & Preview

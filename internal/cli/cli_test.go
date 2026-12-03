@@ -478,6 +478,21 @@ func TestCLI_usageErrors(t *testing.T) {
 	if !strings.Contains(stderr.String(), "usage: typology assembly-graph") {
 		t.Fatalf("stderr=%q", stderr.String())
 	}
+	stderr.Reset()
+	if code := cli.Run([]string{"symbols"}, nil, &stdout, &stderr); code != 2 {
+		t.Fatalf("symbols usage exit=%d stderr=%s", code, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "usage: typology symbols") {
+		t.Fatalf("stderr=%q", stderr.String())
+	}
+	repo, _ = filepath.Abs(filepath.Join("..", "..", "testdata", "typescript_symbols"))
+	out := filepath.Join(t.TempDir(), "package_symbols.json")
+	if code := cli.Run([]string{"symbols", repo, "--out", out}, nil, &stdout, &stderr); code != 0 {
+		t.Fatalf("symbols harvest exit=%d stderr=%s", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "symbols: wrote") {
+		t.Fatalf("stdout=%q", stdout.String())
+	}
 }
 
 func mustWrite(t *testing.T, path, content string) {
