@@ -62,7 +62,7 @@ type RoleNode struct {
 	Evidence         []string `yaml:"evidence,omitempty" json:"evidence,omitempty"`
 	Modifiers        []string `yaml:"modifiers,omitempty" json:"modifiers,omitempty"`
 	InspectedStage   int      `yaml:"inspected_stage" json:"inspected_stage"`
-	Language         string   `yaml:"language,omitempty" json:"language,omitempty"` // go|python
+	Language         string   `yaml:"language,omitempty" json:"language,omitempty"` // go|python|typescript
 	CandidateRole    string   `yaml:"candidate_role,omitempty" json:"candidate_role,omitempty"`
 	MechanicalRole   string   `yaml:"mechanical_role,omitempty" json:"mechanical_role,omitempty"`
 	LLMRole          string   `yaml:"llm_role,omitempty" json:"llm_role,omitempty"`
@@ -72,8 +72,9 @@ type RoleNode struct {
 
 // Language identifiers for RoleNode.Language and PackageEvidence.Language.
 const (
-	LangGo     = "go"
-	LangPython = "python"
+	LangGo         = "go"
+	LangPython     = "python"
+	LangTypeScript = "typescript"
 )
 
 // RoleEdge is a labeled import between packages after revisit.

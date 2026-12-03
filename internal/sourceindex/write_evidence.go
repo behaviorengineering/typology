@@ -17,6 +17,7 @@ type HarvestResult struct {
 	Graph map[string][]string
 	HasGo bool
 	HasPy bool
+	HasTS bool
 }
 
 // WriteEvidenceFilesFromHarvest writes contracts, roles, and RLM context from a harvest.

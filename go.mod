@@ -4,6 +4,7 @@ go 1.27.0
 
 require (
 	github.com/charmbracelet/huh v1.0.0
+	github.com/odvcencio/gotreesitter v0.58.0
 	github.com/tamnd/gopapy/v2 v2.0.0
 	golang.org/x/term v0.46.0
 	gopkg.in/yaml.v3 v3.0.1
