@@ -244,7 +244,11 @@ func scanTypeScriptPackage(
 		}
 		func() {
 			defer tree.Release()
-			walkTSNode(tree.RootNode(), lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
+			root := tree.RootNode()
+			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
+			if symbolFactsByPkg != nil {
+				walkTSNodeSymbols(root, lang, raw, normalizePath(ev.Path), normalizePath(rel))
+			}
 		}()
 	}
 	ev.ExportedDecls = sortedKeys(exportedDecls)

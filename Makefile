@@ -66,6 +66,8 @@ smoke: build
 	python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d.get("nodes"), "graph nodes empty"' "$$tmp/graph.json" && \
 	./$(BINARY) assembly-graph $(SMOKE_REPO) --out "$$tmp/assembly-graph.json" && \
 	python3 scripts/check-assembly-graph.py "$$tmp/assembly-graph.json" && \
+	./$(BINARY) symbols testdata/typescript_symbols --out "$$tmp/package_symbols.json" && \
+	python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d.get("facts"), "symbol facts empty"' "$$tmp/package_symbols.json" && \
 	./$(BINARY) assembly-graph $(SMOKE_REPO) --catalog $(SMOKE_CATALOG) --slice billing --out "$$tmp/billing.json" && \
 	python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d.get("slice")=="billing"; assert d.get("nodes")' "$$tmp/billing.json" && \
 	bash scripts/check-prefix-boards.sh && \

@@ -21,6 +21,7 @@ import (
 	"github.com/behaviorengineering/typology/pkg/assemblygraph"
 	"github.com/behaviorengineering/typology/pkg/catalog"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
+	"github.com/behaviorengineering/typology/pkg/symbols"
 	"github.com/behaviorengineering/typology/pkg/validate"
 )
 
@@ -70,6 +71,8 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return runArchitecture(args[1:], stdout, stderr)
 	case "assembly-graph":
 		return runAssemblyGraph(args[1:], stdout, stderr)
+	case "symbols":
+		return runSymbols(args[1:], stdout, stderr)
 	case "boards":
 		return runBoards(args[1:], stdout, stderr)
 	case "validate":
@@ -101,6 +104,7 @@ func printUsage(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "  typology emit REPO [--catalog PATH] [--docs-only] [--go-only]")
 	_, _ = fmt.Fprintln(w, "  typology architecture REPO [--module PATH] [--catalog PATH] [--out PATH]")
 	_, _ = fmt.Fprintln(w, "  typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR]")
+	_, _ = fmt.Fprintln(w, "  typology symbols REPO [--out PATH]")
 	_, _ = fmt.Fprintln(w, "  typology boards register REPO BOARD_ID [--prefix PREFIX] [--slice ID] [--viewer PUBLIC_DIR] [...]")
 	_, _ = fmt.Fprintln(w, "  typology boards register REPO --all-slices [--prefix PREFIX] [--viewer PUBLIC_DIR] [...]")
 	_, _ = fmt.Fprintln(w, "  typology boards register   # interactive wizard (TTY)")
@@ -579,6 +583,40 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 		written++
 	}
 	_, _ = fmt.Fprintf(stdout, "assembly-graph: wrote %d slice board(s) under %s\n", written, outDir)
+	return 0
+}
+
+func runSymbols(args []string, stdout, stderr io.Writer) int {
+	repo, rest, ok := firstArg(args)
+	if !ok {
+		_, _ = fmt.Fprintln(stderr, "usage: typology symbols REPO [--out PATH]")
+		return 2
+	}
+	outPath := symbols.DefaultPath(repo)
+	for i := 0; i < len(rest); i++ {
+		switch rest[i] {
+		case "--out":
+			if i+1 >= len(rest) {
+				_, _ = fmt.Fprintln(stderr, "symbols: --out requires path")
+				return 2
+			}
+			outPath = rest[i+1]
+			i++
+		default:
+			_, _ = fmt.Fprintf(stderr, "symbols: unknown flag %q\n", rest[i])
+			return 2
+		}
+	}
+	g, err := symbols.Build(symbols.BuildOptions{RepoRoot: repo})
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "symbols: %v\n", err)
+		return 1
+	}
+	if err := symbols.WriteJSON(outPath, g); err != nil {
+		_, _ = fmt.Fprintf(stderr, "symbols: %v\n", err)
+		return 1
+	}
+	_, _ = fmt.Fprintf(stdout, "symbols: wrote %s (%d facts)\n", outPath, len(g.Facts))
 	return 0
 }
 

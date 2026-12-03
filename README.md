@@ -55,6 +55,7 @@ Prefer a concrete `vX.Y.Z` tag in CI and published modules once you settle on a 
 | `typology emit REPO` | Write confirmed catalog, agent README, DocPage skeletons |
 | `typology architecture REPO` | Human architecture brief under `docs/architecture/` |
 | `typology assembly-graph REPO` | Machine cable board JSON (optional `--slice` / `--all-slices`) |
+| `typology symbols REPO` | TypeScript symbol facts JSON (`inject`, `implements`, member access) |
 | `typology boards register` | Interactive TTY wizard, or `REPO BOARD_ID` / `--all-slices` for CI |
 | `typology boards sync` | Rematerialize Vite `public/` from the XDG registry |
 | `typology boards serve` | Serve the embedded cable-board UI against XDG (or `--viewer`) `boards.json` |
@@ -71,6 +72,7 @@ typology discover REPO [--module PATH] [--out PATH] [--docs-root PATH]
 typology emit REPO [--catalog PATH] [--docs-only] [--go-only]
 typology architecture REPO [--module PATH] [--catalog PATH] [--out PATH]
 typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR]
+typology symbols REPO [--out PATH]
 typology boards register REPO BOARD_ID [--prefix PREFIX] [--slice ID] [--viewer PUBLIC_DIR] [...]
 typology boards register REPO --all-slices [--prefix PREFIX] [--viewer PUBLIC_DIR] [...]
 typology boards register   # interactive wizard (TTY)
@@ -135,6 +137,7 @@ ai-copilots/          Portable agent pack (BOOTSTRAP + skills: journey, docs, ca
 pkg/catalog/          Typology model + YAML I/O
 pkg/architecture/     Human-readable catalog and topology reports
 pkg/assemblygraph/    Cable board JSON (portable package wiring)
+pkg/symbols/          TypeScript symbol facts (inject, implements, member access)
 pkg/boardregistry/    Durable XDG YAML registry + share-dir graphs + viewer materialize
 pkg/viewer/cable-board/ Interactive cable board UI (materialized public/ projection)
 pkg/validate/         Path + import + DocPage checks
