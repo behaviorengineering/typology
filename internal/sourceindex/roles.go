@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"gopkg.in/yaml.v3"
 )
 
@@ -56,18 +56,18 @@ const (
 
 // RoleNode is one package in the observed topology.
 type RoleNode struct {
-	Path             string   `yaml:"path" json:"path"`
-	Role             string   `yaml:"role" json:"role"`
-	Confidence       float64  `yaml:"confidence" json:"confidence"`
-	Evidence         []string `yaml:"evidence,omitempty" json:"evidence,omitempty"`
-	Modifiers        []string `yaml:"modifiers,omitempty" json:"modifiers,omitempty"`
-	InspectedStage   int      `yaml:"inspected_stage" json:"inspected_stage"`
-	Language         string   `yaml:"language,omitempty" json:"language,omitempty"` // go|python
-	CandidateRole    string   `yaml:"candidate_role,omitempty" json:"candidate_role,omitempty"`
-	MechanicalRole   string   `yaml:"mechanical_role,omitempty" json:"mechanical_role,omitempty"`
-	LLMRole          string   `yaml:"llm_role,omitempty" json:"llm_role,omitempty"`
-	Agreement        string   `yaml:"agreement,omitempty" json:"agreement,omitempty"`
-	RLMIterations    int      `yaml:"rlm_iterations,omitempty" json:"rlm_iterations,omitempty"`
+	Path           string   `yaml:"path" json:"path"`
+	Role           string   `yaml:"role" json:"role"`
+	Confidence     float64  `yaml:"confidence" json:"confidence"`
+	Evidence       []string `yaml:"evidence,omitempty" json:"evidence,omitempty"`
+	Modifiers      []string `yaml:"modifiers,omitempty" json:"modifiers,omitempty"`
+	InspectedStage int      `yaml:"inspected_stage" json:"inspected_stage"`
+	Language       string   `yaml:"language,omitempty" json:"language,omitempty"` // go|python
+	CandidateRole  string   `yaml:"candidate_role,omitempty" json:"candidate_role,omitempty"`
+	MechanicalRole string   `yaml:"mechanical_role,omitempty" json:"mechanical_role,omitempty"`
+	LLMRole        string   `yaml:"llm_role,omitempty" json:"llm_role,omitempty"`
+	Agreement      string   `yaml:"agreement,omitempty" json:"agreement,omitempty"`
+	RLMIterations  int      `yaml:"rlm_iterations,omitempty" json:"rlm_iterations,omitempty"`
 }
 
 // Language identifiers for RoleNode.Language and PackageEvidence.Language.
@@ -545,9 +545,19 @@ func exportsOrchestration(ev PackageEvidence) bool {
 // Larger surfaces stay unknown or win a later stage-2 role (aggregator, adapter).
 const maxShapeHelperExports = 6
 
+// hasBehaviourEvidence reports code that does work beyond holding data: process
+// execution, file writes, or command-line dispatch. A shape carrier does none of
+// these, so any of them rules the package out of the dto shape, whatever its exports.
+func hasBehaviourEvidence(ev PackageEvidence) bool {
+	return ev.ImportsOsExec || ev.ExportFileWrite || ev.CLIDispatchExport ||
+		ev.CLIFlagParse || ev.CLISubcommand
+}
+
 // looksLikeShapePackage reports JSON/type carriers that may export a few helpers.
 // Pure dto (json tags, no exports) still matches. HTTP packages never match:
-// net/http importers are delivery or adapters, not shape wiring targets.
+// net/http importers are delivery or adapters, not shape wiring targets. Packages
+// with behaviour evidence never match: a few exported functions that run commands
+// or write files are a staging tool, not a shape carrier.
 func looksLikeShapePackage(ev PackageEvidence) bool {
 	if !ev.JSONTags {
 		return false
@@ -559,6 +569,9 @@ func looksLikeShapePackage(ev PackageEvidence) bool {
 		return false
 	}
 	if ev.ViewBuildExport {
+		return false
+	}
+	if hasBehaviourEvidence(ev) {
 		return false
 	}
 	if exportsOrchestration(ev) {

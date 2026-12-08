@@ -95,3 +95,54 @@ func TestClassifyPackage_pureJSONStillDTO(t *testing.T) {
 		t.Fatalf("pure json package want dto, got %+v", topo.Packages)
 	}
 }
+
+// Each behaviour signal alone must rule a package out of the dto shape, even
+// when its tagged types and few exports would otherwise match.
+func TestClassifyPackage_shapeDTORejectsBehaviour(t *testing.T) {
+	t.Parallel()
+	signals := map[string]func(*sourceindex.PackageEvidence){
+		"process_exec":   func(ev *sourceindex.PackageEvidence) { ev.ImportsOsExec = true },
+		"file_write":     func(ev *sourceindex.PackageEvidence) { ev.ExportFileWrite = true },
+		"cli_dispatch":   func(ev *sourceindex.PackageEvidence) { ev.CLIDispatchExport = true },
+		"cli_flag_parse": func(ev *sourceindex.PackageEvidence) { ev.CLIFlagParse = true },
+		"cli_subcommand": func(ev *sourceindex.PackageEvidence) { ev.CLISubcommand = true },
+	}
+	for name, setSignal := range signals {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			ev := sourceindex.PackageEvidence{
+				Path:          "internal/staging",
+				Name:          "staging",
+				JSONTags:      true,
+				ExportedDecls: []string{"Options", "Report"},
+				ExportedFuncs: []string{"Run"},
+			}
+			setSignal(&ev)
+			topo := sourceindex.BuildRoleTopology(sourceindex.Index{
+				Packages: map[string]sourceindex.PackageEvidence{ev.Path: ev},
+			}, nil)
+			if len(topo.Packages) != 1 || topo.Packages[0].Role == sourceindex.RoleDTO {
+				t.Fatalf("package with %s must not be dto, got %+v", name, topo.Packages)
+			}
+		})
+	}
+}
+
+// Naming alone is not behaviour: export-named helpers that do no I/O stay dto.
+func TestClassifyPackage_shapeDTOKeepsExportNamedHelpers(t *testing.T) {
+	t.Parallel()
+	ev := sourceindex.PackageEvidence{
+		Path:          "internal/payloads",
+		Name:          "payloads",
+		JSONTags:      true,
+		ExportSurface: true,
+		ExportedDecls: []string{"Payload", "Row"},
+		ExportedFuncs: []string{"ExportName"},
+	}
+	topo := sourceindex.BuildRoleTopology(sourceindex.Index{
+		Packages: map[string]sourceindex.PackageEvidence{ev.Path: ev},
+	}, nil)
+	if len(topo.Packages) != 1 || topo.Packages[0].Role != sourceindex.RoleDTO {
+		t.Fatalf("export-named pure helpers want dto, got %+v", topo.Packages)
+	}
+}
