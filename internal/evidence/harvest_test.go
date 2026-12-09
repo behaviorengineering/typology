@@ -1,13 +1,14 @@
 package evidence_test
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/evidence"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/pkg/roles"
 )
 
@@ -26,6 +27,9 @@ func TestHarvest_tinyModule_goOnly(t *testing.T) {
 	}
 	if h.HasPy {
 		t.Fatal("expected no HasPy")
+	}
+	if h.HasTS {
+		t.Fatal("expected no HasTS")
 	}
 	if len(h.Graph) == 0 || len(h.Topo.Packages) == 0 {
 		t.Fatalf("empty harvest graph/topo: graph=%d pkgs=%d", len(h.Graph), len(h.Topo.Packages))
@@ -48,6 +52,27 @@ func TestHarvest_pythonTiny(t *testing.T) {
 	if h.HasGo {
 		t.Fatal("expected no HasGo")
 	}
+	if h.HasTS {
+		t.Fatal("expected no HasTS")
+	}
+}
+
+func TestHarvest_typescriptTiny(t *testing.T) {
+	t.Parallel()
+	repo, err := filepath.Abs(filepath.Join("..", "..", "testdata", "typescript_tiny"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := evidence.Harvest(evidence.HarvestOptions{RepoRoot: repo})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !h.HasTS {
+		t.Fatal("expected HasTS")
+	}
+	if h.HasGo || h.HasPy {
+		t.Fatalf("HasGo=%v HasPy=%v", h.HasGo, h.HasPy)
+	}
 }
 
 func TestHarvest_mixedLanguages(t *testing.T) {
@@ -68,6 +93,9 @@ func TestHarvest_mixedLanguages(t *testing.T) {
 	if !h.HasGo || !h.HasPy {
 		t.Fatalf("HasGo=%v HasPy=%v", h.HasGo, h.HasPy)
 	}
+	if h.HasTS {
+		t.Fatal("expected no HasTS")
+	}
 	foundGo, foundPy := false, false
 	for path := range h.Index.Packages {
 		if strings.Contains(path, "internal/svc") || strings.HasSuffix(path, "svc") {
@@ -79,6 +107,63 @@ func TestHarvest_mixedLanguages(t *testing.T) {
 	}
 	if !foundGo || !foundPy {
 		t.Fatalf("expected merged go+python packages, index=%v", h.Index.Packages)
+	}
+}
+
+func TestHarvest_packageJSONWithoutTypeScriptIgnored(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWrite(t, filepath.Join(root, "go.mod"), "module example.com/jsmeta\n\ngo 1.27\n")
+	mustWrite(t, filepath.Join(root, "svc.go"), "package jsmeta\n\nfunc Run() {}\n")
+	mustWrite(t, filepath.Join(root, "package.json"), `{"name":"docs-site"}`+"\n")
+
+	h, err := evidence.Harvest(evidence.HarvestOptions{RepoRoot: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !h.HasGo {
+		t.Fatal("expected HasGo")
+	}
+	if h.HasTS {
+		t.Fatal("package.json without .ts files must not set HasTS")
+	}
+}
+
+func TestHarvest_sameFolderTwoLanguages(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWrite(t, filepath.Join(root, "go.mod"), "module example.com/both\n\ngo 1.27\n")
+	mustWrite(t, filepath.Join(root, "src", "appboard", "board.go"), "package appboard\n\ntype Row struct{ ID string }\n")
+	mustWrite(t, filepath.Join(root, "package.json"), `{"name":"both"}`+"\n")
+	mustWrite(t, filepath.Join(root, "src", "appboard", "models.ts"), "export interface Row { id: string }\n")
+
+	h, err := evidence.Harvest(evidence.HarvestOptions{RepoRoot: root})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := h.Index.Packages["go:src/appboard"]; !ok {
+		t.Fatalf("missing go key: %v", h.Index.Packages)
+	}
+	if _, ok := h.Index.Packages["typescript:src/appboard"]; !ok {
+		t.Fatalf("missing typescript key: %v", h.Index.Packages)
+	}
+}
+
+func TestHarvest_canceledContext(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	repo, err := filepath.Abs(filepath.Join("..", "..", "testdata", "typescript_tiny"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = evidence.Harvest(evidence.HarvestOptions{RepoRoot: repo, Context: ctx})
+	if err == nil {
+		t.Fatal("expected canceled harvest")
+	}
+	code, ok := terrors.CodeOf(err)
+	if !ok || code != terrors.CodeCanceled {
+		t.Fatalf("code=%v ok=%v err=%v", code, ok, err)
 	}
 }
 

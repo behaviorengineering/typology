@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/pyrepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 func TestFindRoots_markersAndSkips(t *testing.T) {

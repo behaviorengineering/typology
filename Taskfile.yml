@@ -1,0 +1,56 @@
+version: "3"
+
+vars:
+  VERSION: '{{.VERSION | default "dev"}}'
+  BIN: typology{{exeExt}}
+  LDFLAGS: '-X github.com/behaviorengineering/typology/internal/cli.version={{.VERSION}}'
+  PACKAGES: ./cmd/... ./internal/... ./pkg/...
+
+tasks:
+  default:
+    desc: List local-dev tasks
+    silent: true
+    cmds:
+      - go tool task --list
+      - |
+        echo ""
+        echo "Next steps:"
+        echo "  1. go tool task format"
+        echo "  2. go tool task lint"
+        echo "  3. go tool task test"
+        echo "  4. go tool task build"
+
+  format:
+    desc: Format with gofumpt
+    summary: |
+      Runs go tool gofumpt -w on ./cmd, ./internal, and ./pkg.
+    cmds:
+      - go tool gofumpt -w ./cmd ./internal ./pkg
+
+  lint:
+    desc: Run golangci-lint
+    summary: |
+      Runs go tool golangci-lint on ./cmd/... ./internal/... ./pkg/....
+    cmds:
+      - go tool golangci-lint run --timeout 5m {{.PACKAGES}}
+
+  vet:
+    desc: Run go vet
+    summary: |
+      Runs go vet on the module.
+    cmds:
+      - go vet ./...
+
+  test:
+    desc: Run Go tests
+    summary: |
+      Runs go test ./.... Extra args after -- go to go test.
+    cmds:
+      - go test ./... {{.CLI_ARGS}}
+
+  build:
+    desc: Build the typology CLI
+    summary: |
+      Writes {{.BIN}} in the module root (go build creates the file).
+    cmds:
+      - go build -ldflags "{{.LDFLAGS}}" -o {{.BIN}} ./cmd/typology

@@ -62,7 +62,7 @@ type RoleNode struct {
 	Evidence       []string `yaml:"evidence,omitempty" json:"evidence,omitempty"`
 	Modifiers      []string `yaml:"modifiers,omitempty" json:"modifiers,omitempty"`
 	InspectedStage int      `yaml:"inspected_stage" json:"inspected_stage"`
-	Language       string   `yaml:"language,omitempty" json:"language,omitempty"` // go|python
+	Language       string   `yaml:"language,omitempty" json:"language,omitempty"` // go|python|typescript
 	CandidateRole  string   `yaml:"candidate_role,omitempty" json:"candidate_role,omitempty"`
 	MechanicalRole string   `yaml:"mechanical_role,omitempty" json:"mechanical_role,omitempty"`
 	LLMRole        string   `yaml:"llm_role,omitempty" json:"llm_role,omitempty"`
@@ -72,8 +72,9 @@ type RoleNode struct {
 
 // Language identifiers for RoleNode.Language and PackageEvidence.Language.
 const (
-	LangGo     = "go"
-	LangPython = "python"
+	LangGo         = "go"
+	LangPython     = "python"
+	LangTypeScript = "typescript"
 )
 
 // RoleEdge is a labeled import between packages after revisit.
@@ -114,6 +115,12 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 		node := classifyPackage(ev, internalOut)
 		nodes = append(nodes, node)
 		byPath[p] = node
+		if _, pathOnly := SplitPackageKey(p); pathOnly != "" && pathOnly != p {
+			byPath[pathOnly] = node
+		}
+		if evPath := normalizePath(ev.Path); evPath != p {
+			byPath[evPath] = node
+		}
 	}
 
 	edges := labelEdges(importGraph, byPath)
@@ -145,6 +152,11 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 func classifyPackage(ev PackageEvidence, internalOut int) RoleNode {
 	node := classifyPackageBase(ev, internalOut)
 	node.Modifiers = collectModifiers(ev, node.Role)
+	lang := strings.TrimSpace(ev.Language)
+	if lang == "" {
+		lang = LangGo
+	}
+	node.Language = lang
 	return node
 }
 
@@ -1082,9 +1094,17 @@ func methodBase(name string) string {
 
 func countInternalImports(path string, graph map[string][]string) int {
 	want := normalizePath(path)
+	_, wantPath := SplitPackageKey(want)
+	if wantPath == "" {
+		wantPath = want
+	}
 	for key, outs := range graph {
 		keyNorm := normalizePath(strings.TrimPrefix(key, "./"))
-		if keyNorm != want {
+		_, keyPath := SplitPackageKey(keyNorm)
+		if keyPath == "" {
+			keyPath = keyNorm
+		}
+		if keyNorm != want && keyPath != wantPath {
 			continue
 		}
 		n := 0

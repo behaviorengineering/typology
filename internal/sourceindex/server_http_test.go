@@ -12,11 +12,11 @@ func TestHTTPServerSignals_table(t *testing.T) {
 	t.Parallel()
 
 	cases := []struct {
-		name       string
-		files      map[string]string
-		wantRole   string
+		name         string
+		files        map[string]string
+		wantRole     string
 		wantEvidence []string // any of these must appear when wantRole is server
-		wantNotRole string
+		wantNotRole  string
 	}{
 		{
 			name: "mux_mount",

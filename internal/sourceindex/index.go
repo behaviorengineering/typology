@@ -15,8 +15,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 // Delivery hint values for fail-closed package classification.
@@ -39,7 +39,7 @@ type SymbolBody struct {
 type PackageEvidence struct {
 	Path                string       `json:"path"`
 	Name                string       `json:"name"`
-	Language            string       `json:"language,omitempty"` // go|python
+	Language            string       `json:"language,omitempty"` // go|python|typescript
 	Files               []string     `json:"files,omitempty"`
 	PackageDoc          string       `json:"packageDoc,omitempty"`
 	ExportedDecls       []string     `json:"exportedDecls,omitempty"`
@@ -62,44 +62,44 @@ type PackageEvidence struct {
 	ImportsPrometheus   bool         `json:"importsPrometheus,omitempty"`
 	HTTPSurfaceIdent    bool         `json:"httpSurfaceIdent,omitempty"`
 	// Mechanical HTTP serving signals (production .go only; never from _test.go).
-	HTTPMuxParam          bool `json:"httpMuxParam,omitempty"`          // exported func takes *http.ServeMux
-	HTTPRouteRegister     bool `json:"httpRouteRegister,omitempty"`     // Handle / HandleFunc registration
-	HTTPListenServe       bool `json:"httpListenServe,omitempty"`       // ListenAndServe / Serve*
-	HTTPHandlerSignature  bool `json:"httpHandlerSignature,omitempty"`  // exported (ResponseWriter, *Request)
-	HTTPHandlerResult     bool `json:"httpHandlerResult,omitempty"`     // returns http.Handler / HandlerFunc
-	HTTPFileServer        bool `json:"httpFileServer,omitempty"`        // http.FileServer
-	HTTPResponseHelper    bool `json:"httpResponseHelper,omitempty"`    // http.Error / Status* corroboration
-	ImportsHTTPFramework  bool `json:"importsHttpFramework,omitempty"`  // gin/echo/chi/mux/fiber/…
-	HTTPFrameworkRoute    bool `json:"httpFrameworkRoute,omitempty"`    // framework route registration call
-	GRPCServerIdent       bool `json:"grpcServerIdent,omitempty"`
+	HTTPMuxParam         bool `json:"httpMuxParam,omitempty"`         // exported func takes *http.ServeMux
+	HTTPRouteRegister    bool `json:"httpRouteRegister,omitempty"`    // Handle / HandleFunc registration
+	HTTPListenServe      bool `json:"httpListenServe,omitempty"`      // ListenAndServe / Serve*
+	HTTPHandlerSignature bool `json:"httpHandlerSignature,omitempty"` // exported (ResponseWriter, *Request)
+	HTTPHandlerResult    bool `json:"httpHandlerResult,omitempty"`    // returns http.Handler / HandlerFunc
+	HTTPFileServer       bool `json:"httpFileServer,omitempty"`       // http.FileServer
+	HTTPResponseHelper   bool `json:"httpResponseHelper,omitempty"`   // http.Error / Status* corroboration
+	ImportsHTTPFramework bool `json:"importsHttpFramework,omitempty"` // gin/echo/chi/mux/fiber/…
+	HTTPFrameworkRoute   bool `json:"httpFrameworkRoute,omitempty"`   // framework route registration call
+	GRPCServerIdent      bool `json:"grpcServerIdent,omitempty"`
 	// Worker / queue / CLI / ingest (language-neutral; finders fill these).
-	JobHandlerImpl     bool `json:"jobHandlerImpl,omitempty"`     // Kind+Validate+Run on one concrete type
-	JobRegisterExport  bool `json:"jobRegisterExport,omitempty"`  // exported Register
-	JobRegisterCall    bool `json:"jobRegisterCall,omitempty"`    // Register(...) / registerHandler(...)
-	JobEnqueueExport   bool `json:"jobEnqueueExport,omitempty"`   // Enqueue / Submit / Delay / apply_async
-	JobRunLoop         bool `json:"jobRunLoop,omitempty"`         // Run / RunLoop with context
-	JobTaskDecorator   bool `json:"jobTaskDecorator,omitempty"`   // @task / @app.task (Python)
-	ValidationSurface  bool `json:"validationSurface,omitempty"`  // validate / validate_*
-	ConfigSurface      bool `json:"configSurface,omitempty"`      // load / load_config / load_with_ownership
-	LocatorSurface     bool `json:"locatorSurface,omitempty"`     // find_root / pii_to_enc / prefix_match (Python)
+	JobHandlerImpl      bool `json:"jobHandlerImpl,omitempty"`      // Kind+Validate+Run on one concrete type
+	JobRegisterExport   bool `json:"jobRegisterExport,omitempty"`   // exported Register
+	JobRegisterCall     bool `json:"jobRegisterCall,omitempty"`     // Register(...) / registerHandler(...)
+	JobEnqueueExport    bool `json:"jobEnqueueExport,omitempty"`    // Enqueue / Submit / Delay / apply_async
+	JobRunLoop          bool `json:"jobRunLoop,omitempty"`          // Run / RunLoop with context
+	JobTaskDecorator    bool `json:"jobTaskDecorator,omitempty"`    // @task / @app.task (Python)
+	ValidationSurface   bool `json:"validationSurface,omitempty"`   // validate / validate_*
+	ConfigSurface       bool `json:"configSurface,omitempty"`       // load / load_config / load_with_ownership
+	LocatorSurface      bool `json:"locatorSurface,omitempty"`      // find_root / pii_to_enc / prefix_match (Python)
 	ImportsJobFramework bool `json:"importsJobFramework,omitempty"` // celery / rq / arq
-	CLIDispatchExport  bool `json:"cliDispatchExport,omitempty"`  // RunCLI / Execute / Run(args, writers)
-	CLIFlagParse       bool `json:"cliFlagParse,omitempty"`       // flag.Parse / cobra / argparse
-	CLISubcommand      bool `json:"cliSubcommand,omitempty"`      // string-case subcommand switch
+	CLIDispatchExport   bool `json:"cliDispatchExport,omitempty"`   // RunCLI / Execute / Run(args, writers)
+	CLIFlagParse        bool `json:"cliFlagParse,omitempty"`        // flag.Parse / cobra / argparse
+	CLISubcommand       bool `json:"cliSubcommand,omitempty"`       // string-case subcommand switch
 	ImportsCLIFramework bool `json:"importsCliFramework,omitempty"` // click / typer / argparse
-	IngestSyncExport   bool `json:"ingestSyncExport,omitempty"`   // Sync(ctx, ...)
-	IngestIndexOps     bool `json:"ingestIndexOps,omitempty"`     // upsert / delete / chunk index ops
-	IngestWatch        bool `json:"ingestWatch,omitempty"`        // Watch / poll loop
+	IngestSyncExport    bool `json:"ingestSyncExport,omitempty"`    // Sync(ctx, ...)
+	IngestIndexOps      bool `json:"ingestIndexOps,omitempty"`      // upsert / delete / chunk index ops
+	IngestWatch         bool `json:"ingestWatch,omitempty"`         // Watch / poll loop
 	// Adapter / pipeline / view (language-neutral).
-	ClientConstructor      bool `json:"clientConstructor,omitempty"`      // New returns *Client
-	ImportsExternalDriver  bool `json:"importsExternalDriver,omitempty"`  // neo4j / meili / redis / …
-	PipelineRegistryParam  bool `json:"pipelineRegistryParam,omitempty"`  // *ModuleRegistry param
-	PipelineRegisterExport bool `json:"pipelineRegisterExport,omitempty"` // Register* modules
-	PipelineModuleMap      bool `json:"pipelineModuleMap,omitempty"`      // map[string]Module result
-	PipelineRunnerType     bool `json:"pipelineRunnerType,omitempty"`     // JobRunner / NewJobRunner
-	ViewBuildExport        bool `json:"viewBuildExport,omitempty"`        // Build/Render -> local Page
-	ExportSurface          bool `json:"exportSurface,omitempty"`          // Export*/Marshal* exports
-	ExportFileWrite        bool `json:"exportFileWrite,omitempty"`        // file writes (os.WriteFile/Create)
+	ClientConstructor      bool   `json:"clientConstructor,omitempty"`      // New returns *Client
+	ImportsExternalDriver  bool   `json:"importsExternalDriver,omitempty"`  // neo4j / meili / redis / …
+	PipelineRegistryParam  bool   `json:"pipelineRegistryParam,omitempty"`  // *ModuleRegistry param
+	PipelineRegisterExport bool   `json:"pipelineRegisterExport,omitempty"` // Register* modules
+	PipelineModuleMap      bool   `json:"pipelineModuleMap,omitempty"`      // map[string]Module result
+	PipelineRunnerType     bool   `json:"pipelineRunnerType,omitempty"`     // JobRunner / NewJobRunner
+	ViewBuildExport        bool   `json:"viewBuildExport,omitempty"`        // Build/Render -> local Page
+	ExportSurface          bool   `json:"exportSurface,omitempty"`          // Export*/Marshal* exports
+	ExportFileWrite        bool   `json:"exportFileWrite,omitempty"`        // file writes (os.WriteFile/Create)
 	DeliveryHint           string `json:"deliveryHint,omitempty"`
 }
 

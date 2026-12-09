@@ -5,18 +5,20 @@ import (
 	"path/filepath"
 	"strings"
 
-	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/behaviorengineering/typology/internal/gorepo"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"gopkg.in/yaml.v3"
 )
 
 // HarvestResult is a language-merged package index and role topology.
 type HarvestResult struct {
-	Index Index
-	Topo  RoleTopology
-	Graph map[string][]string
-	HasGo bool
-	HasPy bool
+	Index    Index
+	Topo     RoleTopology
+	Graph    map[string][]string
+	HasGo    bool
+	HasPy    bool
+	HasTS    bool
+	RepoRoot string
 }
 
 // WriteEvidenceFilesFromHarvest writes contracts, roles, and RLM context from a harvest.

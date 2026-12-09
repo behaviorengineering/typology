@@ -55,6 +55,7 @@ Prefer a concrete `vX.Y.Z` tag in CI and published modules once you settle on a 
 | `typology emit REPO` | Write confirmed catalog, agent README, DocPage skeletons |
 | `typology architecture REPO` | Human architecture brief under `docs/architecture/` |
 | `typology assembly-graph REPO` | Machine cable board JSON (optional `--slice` / `--all-slices`) |
+| `typology symbols REPO` | TypeScript symbol facts JSON (`inject`, `implements`, member access) |
 | `typology boards register` | Interactive TTY wizard, or `REPO BOARD_ID` / `--all-slices` for CI |
 | `typology boards sync` | Rematerialize Vite `public/` from the XDG registry |
 | `typology boards serve` | Serve the embedded cable-board UI against XDG (or `--viewer`) `boards.json` |
@@ -71,6 +72,7 @@ typology discover REPO [--module PATH] [--out PATH] [--docs-root PATH]
 typology emit REPO [--catalog PATH] [--docs-only] [--go-only]
 typology architecture REPO [--module PATH] [--catalog PATH] [--out PATH]
 typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR]
+typology symbols REPO [--out PATH]
 typology boards register REPO BOARD_ID [--prefix PREFIX] [--slice ID] [--viewer PUBLIC_DIR] [...]
 typology boards register REPO --all-slices [--prefix PREFIX] [--viewer PUBLIC_DIR] [...]
 typology boards register   # interactive wizard (TTY)
@@ -115,7 +117,7 @@ Day-to-day in a consumer: update the catalog first, implement code to match it, 
 
 First map in a new repo: load [ai-copilots/skills/journey/SKILL.md](ai-copilots/skills/journey/SKILL.md) (plan file `.typology/typology-journey.md`, discover to a draft, walk slices, emit, then fill DocPages with [ai-copilots/skills/docs/SKILL.md](ai-copilots/skills/docs/SKILL.md)).
 
-1. `typology discover` on a Go repo (draft; writes to `tmp/typology/typology.yaml` by default). Use `--module` when a multi-module workspace has no catalog scope yet.
+1. `typology discover` on a repo (draft; writes to `tmp/typology/typology.yaml` by default). Use `--module` when a multi-module Go workspace has no catalog scope yet. Python and TypeScript package harvests merge when those roots exist.
 2. Human confirms slice names and bindings.
 3. `typology emit` writes `.typology/typology.yaml`, `.typology/README.md`, `.typology/tools.yaml`, ensures `AGENTS.md` points at `.typology/README.md`, plus DocPage skeletons under the docs root (default `docs/develop`). Empty CLI/UI/API/Jobs pages are omitted unless listed in YAML.
 4. `typology architecture` writes a deterministic Markdown projection under `docs/architecture/typology.md`. It combines the intended catalog with observed package topology within `scope.modules` and names findings for human review. It does not make narrative design decisions.
@@ -135,6 +137,7 @@ ai-copilots/          Portable agent pack (BOOTSTRAP + skills: journey, docs, ca
 pkg/catalog/          Typology model + YAML I/O
 pkg/architecture/     Human-readable catalog and topology reports
 pkg/assemblygraph/    Cable board JSON (portable package wiring)
+pkg/symbols/          TypeScript symbol facts (inject, implements, member access)
 pkg/boardregistry/    Durable XDG YAML registry + share-dir graphs + viewer materialize
 pkg/viewer/cable-board/ Interactive cable board UI (materialized public/ projection)
 pkg/validate/         Path + import + DocPage checks

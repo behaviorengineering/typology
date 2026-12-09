@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/behaviorengineering/typology/internal/remediate"
 	"github.com/behaviorengineering/typology/pkg/catalog"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
-	"github.com/behaviorengineering/typology/internal/remediate"
 )
 
 func TestRemediate_protocol(t *testing.T) {
