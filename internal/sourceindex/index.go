@@ -329,6 +329,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 		}
 		httpAlias := ""
 		flagAlias := ""
+		fileWriteAliases := map[string]bool{}   // local names of os and io/ioutil
 		frameworkAliases := map[string]string{} // local name -> import path
 		for _, imp := range parsed.Imports {
 			path := strings.Trim(imp.Path.Value, `"`)
@@ -339,6 +340,8 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 				httpAlias = alias
 			case "flag":
 				flagAlias = alias
+			case "os", "io/ioutil":
+				fileWriteAliases[alias] = true
 			case "os/exec":
 				ev.ImportsOsExec = true
 			case "google.golang.org/grpc":
@@ -414,7 +417,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 				}
 				if d.Body != nil {
 					inspectHTTPServingCalls(d.Body, httpAlias, frameworkAliases, &ev)
-					inspectRoleCalls(d.Body, flagAlias, &ev)
+					inspectRoleCalls(d.Body, flagAlias, fileWriteAliases, &ev)
 					if countStringSwitchCases(d.Body) >= 3 {
 						ev.CLISubcommand = true
 					}
@@ -1054,7 +1057,11 @@ func isNamedSelector(expr ast.Expr, pkg, name string) bool {
 	return ok && id.Name == pkg
 }
 
-func inspectRoleCalls(body *ast.BlockStmt, flagAlias string, ev *PackageEvidence) {
+// inspectRoleCalls records role evidence from the calls in one function body.
+// fileWriteAliases holds the local names of the os and io/ioutil imports: only a
+// call on one of them counts as a file write, so a buffer's Write or a record's
+// Create does not.
+func inspectRoleCalls(body *ast.BlockStmt, flagAlias string, fileWriteAliases map[string]bool, ev *PackageEvidence) {
 	ast.Inspect(body, func(n ast.Node) bool {
 		call, ok := n.(*ast.CallExpr)
 		if !ok {
@@ -1084,8 +1091,10 @@ func inspectRoleCalls(body *ast.BlockStmt, flagAlias string, ev *PackageEvidence
 			case "UpsertChunks", "DeleteAllDocuments", "DeleteDocuments", "DeleteDocumentsByDocIDs",
 				"AddDocuments", "IndexDocuments", "chunkFiles":
 				ev.IngestIndexOps = true
-			case "WriteFile", "Create", "MkdirAll", "Write":
-				ev.ExportFileWrite = true
+			case "WriteFile", "Create", "MkdirAll":
+				if pkg, ok := fun.X.(*ast.Ident); ok && fileWriteAliases[pkg.Name] {
+					ev.ExportFileWrite = true
+				}
 			case "Parse":
 				// cobra/flag style without tracked alias
 				if id, ok := fun.X.(*ast.Ident); ok && (id.Name == "flag" || id.Name == "flags") {
