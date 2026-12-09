@@ -557,9 +557,19 @@ func exportsOrchestration(ev PackageEvidence) bool {
 // Larger surfaces stay unknown or win a later stage-2 role (aggregator, adapter).
 const maxShapeHelperExports = 6
 
+// hasBehaviourEvidence reports code that does work beyond holding data: process
+// execution, file writes, or command-line dispatch. A shape carrier does none of
+// these, so any of them rules the package out of the dto shape, whatever its exports.
+func hasBehaviourEvidence(ev PackageEvidence) bool {
+	return ev.ImportsOsExec || ev.ExportFileWrite || ev.CLIDispatchExport ||
+		ev.CLIFlagParse || ev.CLISubcommand
+}
+
 // looksLikeShapePackage reports JSON/type carriers that may export a few helpers.
 // Pure dto (json tags, no exports) still matches. HTTP packages never match:
-// net/http importers are delivery or adapters, not shape wiring targets.
+// net/http importers are delivery or adapters, not shape wiring targets. Packages
+// with behaviour evidence never match: a few exported functions that run commands
+// or write files are a staging tool, not a shape carrier.
 func looksLikeShapePackage(ev PackageEvidence) bool {
 	if !ev.JSONTags {
 		return false
@@ -571,6 +581,9 @@ func looksLikeShapePackage(ev PackageEvidence) bool {
 		return false
 	}
 	if ev.ViewBuildExport {
+		return false
+	}
+	if hasBehaviourEvidence(ev) {
 		return false
 	}
 	if exportsOrchestration(ev) {
