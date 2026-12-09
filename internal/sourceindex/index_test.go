@@ -134,3 +134,42 @@ func mustWrite(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 }
+
+// Only calls on the os and io/ioutil packages are file writes. A method that
+// shares a name, such as a buffer's Write or a record's Create, is not.
+func TestBuild_fileWriteNeedsOSPackage(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name string
+		src  string
+		want bool
+	}{
+		{"os_write_file", "package p\n\nimport \"os\"\n\nfunc Save() error { return os.WriteFile(\"a\", nil, 0o644) }\n", true},
+		{"os_mkdir_all", "package p\n\nimport \"os\"\n\nfunc Prep() error { return os.MkdirAll(\"a\", 0o755) }\n", true},
+		{"os_create", "package p\n\nimport \"os\"\n\nfunc Open() { _, _ = os.Create(\"a\") }\n", true},
+		{"ioutil_write_file", "package p\n\nimport \"io/ioutil\"\n\nfunc Save() error { return ioutil.WriteFile(\"a\", nil, 0o644) }\n", true},
+		{"aliased_os", "package p\n\nimport fsys \"os\"\n\nfunc Save() error { return fsys.WriteFile(\"a\", nil, 0o644) }\n", true},
+		{"buffer_write", "package p\n\nimport \"bytes\"\n\nfunc Fill() { var b bytes.Buffer; _, _ = b.Write(nil) }\n", false},
+		{"record_create", "package p\n\ntype Store struct{}\n\nfunc (Store) Create() {}\n\nfunc Add(s Store) { s.Create() }\n", false},
+		{"other_package_write_file", "package p\n\nimport \"example.com/other\"\n\nfunc Save() { other.WriteFile() }\n", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			repo := t.TempDir()
+			mustWrite(t, filepath.Join(repo, "go.mod"), "module example.com/fw\n\ngo 1.26.5\n")
+			mustWrite(t, filepath.Join(repo, "internal", "p", "p.go"), tc.src)
+			idx, err := sourceindex.Build(repo)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pkg, ok := idx.Package("internal/p")
+			if !ok {
+				t.Fatalf("no evidence for internal/p: %+v", idx.Packages)
+			}
+			if pkg.ExportFileWrite != tc.want {
+				t.Fatalf("ExportFileWrite = %v, want %v", pkg.ExportFileWrite, tc.want)
+			}
+		})
+	}
+}
