@@ -1,4 +1,4 @@
-.PHONY: help build test vet lint format smoke cable-board-sample cable-board-slices cable-board-dist cable-board-dev hooks-install
+.PHONY: help build test vet lint format smoke corpus corpus-update cable-board-sample cable-board-slices cable-board-dist cable-board-dev hooks-install
 
 .DEFAULT_GOAL := help
 
@@ -19,6 +19,8 @@ help:
 	@echo "  make lint                Run golangci-lint (or: go tool task lint)"
 	@echo "  make format              Format with gofumpt (or: go tool task format)"
 	@echo "  make smoke               Build + read-only CLI checks on $(SMOKE_REPO)"
+	@echo "  make corpus              Compare typology on the pinned public corpus with its baselines"
+	@echo "  make corpus-update       Rewrite the corpus baselines after a reviewed change"
 	@echo "  make hooks-install       Install Lefthook git hooks (once per clone)"
 	@echo "  make cable-board-dist    Build Vite SPA into $(VIEWER_DIST) for embed"
 	@echo "  make cable-board-dev     Build + boards serve --dev (Vite HMR + XDG boards)"
@@ -34,6 +36,14 @@ test:
 
 vet: ## Run go vet
 	go vet ./...
+
+# Corpus check: fetches each pinned repo in testdata/corpus/go.yaml (network,
+# several minutes on a cold cache). Cache: TYPOLOGY_CORPUS_CACHE or the user cache dir.
+corpus: ## Compare the pinned public corpus with its baselines
+	TYPOLOGY_CORPUS=1 go test ./internal/corpus -run TestCorpus -v -timeout 70m
+
+corpus-update: ## Rewrite the corpus baselines (review the diff before committing)
+	TYPOLOGY_CORPUS=1 go test ./internal/corpus -run TestCorpus -v -timeout 70m -update
 
 lint: ## Run golangci-lint
 	go tool golangci-lint run --timeout 5m ./cmd/... ./internal/... ./pkg/...

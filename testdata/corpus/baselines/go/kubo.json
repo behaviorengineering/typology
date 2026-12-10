@@ -1,0 +1,136 @@
+{
+  "repo": "kubo",
+  "commit": "8d5e17c3c12149831a3936ea711a51f54f3afead",
+  "nodes": 79,
+  "edges": 276,
+  "wrongWay": [
+    {
+      "id": "go:config__go:.",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:config__go:core__coreiface__options",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:config__go:misc__fsutil",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__dag__go:core__commands__cmdenv",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__dag__go:core__commands__cmdutils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__dag__go:core__commands__e",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__dag__go:core__coreiface__options",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__object__go:core__commands__cmdenv",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__object__go:core__commands__cmdutils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__object__go:core__coreiface__options",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__pin__go:core",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__pin__go:core__commands__cmdenv",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__pin__go:core__commands__cmdutils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__pin__go:core__commands__e",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__commands__pin__go:core__coreiface__options",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreapi__go:blocks__blockstoreutil",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreapi__go:core",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreapi__go:core__coreiface",
+      "reason": "observability (layer 4) imports outer dto (layer 3)"
+    },
+    {
+      "id": "go:core__coreapi__go:core__coreiface__options",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreapi__go:core__coreunix",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreapi__go:core__node",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreapi__go:internal__fusemount",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreapi__go:repo",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:core__coreiface__go:core__coreiface__options",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:repo__fsrepo__go:.",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:repo__fsrepo__go:config__serialize",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:repo__fsrepo__go:misc__fsutil",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:repo__fsrepo__go:repo",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:repo__fsrepo__go:repo__common",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:repo__fsrepo__go:repo__fsrepo__migrations",
+      "reason": "config (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:routing__go:.",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:tracing__go:.",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    }
+  ]
+}

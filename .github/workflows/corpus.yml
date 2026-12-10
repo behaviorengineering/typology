@@ -1,0 +1,47 @@
+name: Corpus
+
+# Every merge to main cuts a release (auto-patch-release.yml), so the corpus
+# check runs on the pull request: a person reviews the baseline diff and
+# commits the accepted baselines before the merge, not after the tag.
+on:
+  pull_request:
+    paths:
+      - "internal/sourceindex/**"
+      - "internal/discover/**"
+      - "internal/evidence/**"
+      - "internal/corpus/**"
+      - "pkg/assemblygraph/**"
+      - "testdata/corpus/**"
+      - "go.mod"
+      - "go.sum"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      TYPOLOGY_CORPUS_CACHE: ${{ github.workspace }}/../corpus-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          # The step below caches the module cache together with the corpus.
+          cache: false
+
+      - name: Cache corpus checkouts and their modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ github.workspace }}/../corpus-cache
+            ~/go/pkg/mod
+          key: corpus-${{ runner.os }}-${{ hashFiles('testdata/corpus/go.yaml', 'go.sum') }}
+          restore-keys: corpus-${{ runner.os }}-
+
+      - name: Compare the corpus with its baselines
+        run: make corpus
