@@ -596,7 +596,7 @@ func deliveryHint(ev PackageEvidence, httpSurfaceIdent bool) string {
 	if ev.GoEmbed && ev.EmbedsStatic {
 		return DeliveryServerUI
 	}
-	if ev.GoEmbed || looksLikeHTTPServer(ev, httpSurfaceIdent) {
+	if ev.EmbedsStatic || looksLikeHTTPServer(ev, httpSurfaceIdent) {
 		return DeliveryServerHTTP
 	}
 	if ev.ImportsGRPC && ev.GRPCServerIdent {
@@ -623,7 +623,10 @@ func looksLikeHTTPServer(ev PackageEvidence, httpSurfaceIdent bool) bool {
 	if ev.HTTPMuxParam || ev.HTTPRouteRegister || ev.HTTPListenServe {
 		return true
 	}
-	if ev.HTTPHandlerResult || ev.HTTPFileServer {
+	// A function that returns an http.Handler alone is a handler builder
+	// (middleware, for example), not a server, so HTTPHandlerResult only
+	// corroborates the signals above.
+	if ev.HTTPFileServer {
 		return true
 	}
 	// Tier 2: exported handler shape plus response-helper corroboration.

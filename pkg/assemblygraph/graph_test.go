@@ -143,6 +143,49 @@ func TestFromHarvest_wrongWayAndUnknownLayer(t *testing.T) {
 	if strings.TrimSpace(ww.WrongWayReason) == "" {
 		t.Fatal("expected wrongWayReason")
 	}
+	if ww.Unclassified {
+		t.Fatalf("dto -> entrypoint has known roles, got unclassified %+v", ww)
+	}
+}
+
+// A cable with an unknown role at either end is listed as unclassified and
+// never counts as wrong-way, even when its layers would say outward.
+func TestFromHarvest_unknownRoleIsUnclassifiedNotWrongWay(t *testing.T) {
+	t.Parallel()
+	h := evidence.Result{
+		Graph: map[string][]string{
+			"internal/shape": {"internal/misc"},
+			"internal/misc":  {"cmd/demo"},
+			"cmd/demo":       {},
+		},
+		Topo: sourceindex.RoleTopology{
+			Packages: []sourceindex.RoleNode{
+				{Path: "internal/shape", Role: sourceindex.RoleDTO, Confidence: 0.9},
+				{Path: "internal/misc", Role: sourceindex.RoleUnknown, Confidence: 0.4},
+				{Path: "cmd/demo", Role: sourceindex.RoleEntrypoint, Confidence: 0.9},
+			},
+		},
+	}
+	g := assemblygraph.FromHarvest(h)
+	want := map[string]bool{
+		assemblygraph.NormalizeID("internal/shape") + "__" + assemblygraph.NormalizeID("internal/misc"): true,
+		assemblygraph.NormalizeID("internal/misc") + "__" + assemblygraph.NormalizeID("cmd/demo"):       true,
+	}
+	for _, e := range g.Edges {
+		if !want[e.ID] {
+			continue
+		}
+		delete(want, e.ID)
+		if e.WrongWay || e.WrongWayReason != "" {
+			t.Fatalf("unknown-role edge %s must not be wrong-way: %+v", e.ID, e)
+		}
+		if !e.Unclassified {
+			t.Fatalf("unknown-role edge %s must be unclassified: %+v", e.ID, e)
+		}
+	}
+	if len(want) > 0 {
+		t.Fatalf("missing edges %v in %+v", want, g.Edges)
+	}
 }
 
 func TestBuild_jsonFieldContract(t *testing.T) {

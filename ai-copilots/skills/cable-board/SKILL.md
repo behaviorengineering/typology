@@ -38,6 +38,7 @@ MUST NOT use this skill as a substitute for [catalog/SKILL.md](../catalog/SKILL.
 | Post / node | One package (`path`, degrees, role, layer, hub/leaf flags) |
 | Cable / edge | One directed import (`source` → `target`), optionally with `roleKind` |
 | Wrong-way | A cable that climbs outward in role layer (inner imports outer) or a dto/config/observability package importing a surface/entrypoint/aggregator |
+| Unclassified | A cable with the role `unknown` at either end (`unclassified: true`). Typology cannot judge its direction, so it never counts as wrong-way; classify the package to bring the cable into the count |
 | Hub | High fan-in or fan-out package (board marks `isHub`) |
 | Leaf | Package with no outbound imports inside the board (`isLeaf`) |
 | Role | Observed package role from evidence (`entrypoint`, `http_surface`, `aggregator`, `adapter`, `exec_runner`, `dto`, `config`, `observability`, `unknown`) |
@@ -252,7 +253,7 @@ Top level: `nodes`, `edges`, optional `slice` (set on projected boards).
 
 Node fields agents MUST read: `id`, `path`, `inDegree`, `outDegree`, `imports`, `importedBy`, `isHub`, `isLeaf`, `layer`, optional `role`, `roleConfidence`, and on stubs `isBoundary`, `boundaryKind`, `ownerId`.
 
-Edge fields agents MUST read: `id`, `source`, `target`, optional `roleKind`, `wrongWay`, `wrongWayReason`, and on boundary cables `bindingStatus`, `boundaryKind`.
+Edge fields agents MUST read: `id`, `source`, `target`, optional `roleKind`, `wrongWay`, `wrongWayReason`, `unclassified`, and on boundary cables `bindingStatus`, `boundaryKind`.
 
 Contract smoke: `scripts/check-assembly-graph.py` in this module.
 

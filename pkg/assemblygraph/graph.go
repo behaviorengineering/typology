@@ -84,6 +84,10 @@ type Edge struct {
 	BindingStatus string `json:"bindingStatus,omitempty"`
 	// BoundaryKind mirrors the external side of a boundary cable (slice/library/unowned).
 	BoundaryKind string `json:"boundaryKind,omitempty"`
+	// Unclassified marks a cable with the role unknown at either end. Typology
+	// cannot tell which way such a cable should run, so it never counts as
+	// wrong-way; the board lists it apart instead.
+	Unclassified bool `json:"unclassified,omitempty"`
 }
 
 // BuildOptions configures an assembly graph harvest.
@@ -242,6 +246,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 				RoleKind:       kind,
 				WrongWay:       ww,
 				WrongWayReason: reason,
+				Unclassified:   isUnknown(roleByID[n.ID]) || isUnknown(roleByID[tgtID]),
 			})
 		}
 	}
@@ -267,8 +272,14 @@ func roleLayer(role string) int {
 	}
 }
 
+func isUnknown(role string) bool {
+	return role == sourceindex.RoleUnknown
+}
+
+// wrongWay reports a cable that runs outward. A cable with an unknown role at
+// either end never counts: its direction cannot be judged.
 func wrongWay(srcRole string, srcLayer int, tgtRole string, tgtLayer int) (bool, string) {
-	if srcRole == "" || tgtRole == "" {
+	if srcRole == "" || tgtRole == "" || isUnknown(srcRole) || isUnknown(tgtRole) {
 		return false, ""
 	}
 	if srcLayer > tgtLayer {

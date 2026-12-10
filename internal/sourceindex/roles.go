@@ -114,14 +114,9 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 		internalOut := countInternalImports(p, importGraph)
 		node := classifyPackage(ev, internalOut)
 		nodes = append(nodes, node)
-		byPath[p] = node
-		if _, pathOnly := SplitPackageKey(p); pathOnly != "" && pathOnly != p {
-			byPath[pathOnly] = node
-		}
-		if evPath := normalizePath(ev.Path); evPath != p {
-			byPath[evPath] = node
-		}
+		indexRoleNode(byPath, p, ev, node)
 	}
+	promoteHandlerAssemblers(paths, nodes, byPath, idx, importGraph)
 
 	edges := labelEdges(importGraph, byPath)
 	nodes = revisitNodes(nodes, edges, byPath)
@@ -149,6 +144,60 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 	return RoleTopology{Packages: nodes, Edges: edges}
 }
 
+// indexRoleNode records node under the index key and each alias of its path.
+func indexRoleNode(byPath map[string]RoleNode, key string, ev PackageEvidence, node RoleNode) {
+	byPath[key] = node
+	if _, pathOnly := SplitPackageKey(key); pathOnly != "" && pathOnly != key {
+		byPath[pathOnly] = node
+	}
+	if evPath := normalizePath(ev.Path); evPath != key {
+		byPath[evPath] = node
+	}
+}
+
+// promoteHandlerAssemblers labels a package a server when it returns an
+// http.Handler and imports a first-party server package. Such a package
+// assembles routes from the servers it imports. Middleware, which only wraps
+// a handler it is given, imports no server and keeps its first label. The
+// roles of imported packages come from the first pass, so the rule never
+// chains through packages it promoted itself.
+func promoteHandlerAssemblers(paths []string, nodes []RoleNode, byPath map[string]RoleNode, idx Index, importGraph map[string][]string) {
+	firstPass := make(map[string]string, len(byPath))
+	for k, n := range byPath {
+		firstPass[k] = n.Role
+	}
+	for i, p := range paths {
+		ev := idx.Packages[p]
+		role := nodes[i].Role
+		if role == RoleHTTPSurface || role == RoleEntrypoint || !ev.ImportsNetHTTP || !ev.HTTPHandlerResult {
+			continue
+		}
+		if !importsRole(importGraph[p], firstPass, RoleHTTPSurface) {
+			continue
+		}
+		promoted := RoleNode{
+			Path:           nodes[i].Path,
+			Role:           RoleHTTPSurface,
+			Confidence:     confidenceStage1,
+			Evidence:       []string{"delivery:http", "imports_net_http", "http_handler_result", "assembles_servers"},
+			InspectedStage: 1,
+			Language:       nodes[i].Language,
+		}
+		promoted.Modifiers = collectModifiers(ev, RoleHTTPSurface)
+		nodes[i] = promoted
+		indexRoleNode(byPath, p, ev, promoted)
+	}
+}
+
+func importsRole(imports []string, roles map[string]string, role string) bool {
+	for _, imp := range imports {
+		if roles[imp] == role {
+			return true
+		}
+	}
+	return false
+}
+
 func classifyPackage(ev PackageEvidence, internalOut int) RoleNode {
 	node := classifyPackageBase(ev, internalOut)
 	node.Modifiers = collectModifiers(ev, node.Role)
@@ -170,7 +219,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 			Evidence: []string{"has_main"}, InspectedStage: 1,
 		}
 	}
-	if ev.GoEmbed || looksLikeHTTPServer(ev, false) {
+	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
 		evidence := []string{"delivery:http"}
 		if ev.GoEmbed {
 			evidence = append(evidence, "go_embed")
@@ -219,7 +268,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 	}
 	// After delivery surfaces: otel/prometheus boot packages are observability.
 	// HTTP/gRPC above already win when the same package also delivers.
-	if ev.ImportsOTel || ev.ImportsPrometheus {
+	if looksLikeObservability(ev, internalOut) {
 		evidence := []string{}
 		if ev.ImportsOTel {
 			evidence = append(evidence, "imports_otel")
@@ -497,6 +546,18 @@ func hasObservabilitySignal(ev PackageEvidence) bool {
 	return ev.ImportsOTel || ev.ImportsPrometheus
 }
 
+// maxObservabilityInternalImports caps first-party imports for the
+// observability role. A telemetry package sits in the innermost layer, so it
+// imports little of its own codebase. A package that imports OpenTelemetry or
+// Prometheus and many first-party packages is instrumenting itself, which
+// most packages in an instrumented codebase do, and falls through to the
+// other rules.
+const maxObservabilityInternalImports = 2
+
+func looksLikeObservability(ev PackageEvidence, internalOut int) bool {
+	return hasObservabilitySignal(ev) && internalOut <= maxObservabilityInternalImports
+}
+
 func hasExecRunnerSignal(ev PackageEvidence) bool {
 	return ev.ImportsOsExec && exportsRunnerSurface(ev)
 }
@@ -574,7 +635,7 @@ func looksLikeShapePackage(ev PackageEvidence) bool {
 	if !ev.JSONTags {
 		return false
 	}
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
 		return false
 	}
 	if ev.ImportsNetHTTP {
@@ -660,7 +721,7 @@ func looksLikeIngest(ev PackageEvidence) bool {
 
 // looksLikeValidation reports validator packages with Validate* exports and issue/report types.
 func looksLikeValidation(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	if !hasValidationExport(ev) || !hasValidationType(ev) {
@@ -682,7 +743,7 @@ func looksLikeCLI(ev PackageEvidence) bool {
 
 // looksLikeAdapter reports HTTP or driver-backed external-service clients (never servers).
 func looksLikeAdapter(ev PackageEvidence) bool {
-	if ev.GoEmbed || looksLikeHTTPServer(ev, false) {
+	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
 		return false
 	}
 	if !exportsClientSurface(ev) && !ev.ClientConstructor {
@@ -704,7 +765,7 @@ func looksLikePipeline(ev PackageEvidence) bool {
 
 // looksLikeView reports presentation builders (Build/Render -> local page + JSON models).
 func looksLikeView(ev PackageEvidence) bool {
-	if looksLikeHTTPServer(ev, false) || ev.GoEmbed {
+	if looksLikeHTTPServer(ev, false) || ev.EmbedsStatic {
 		return false
 	}
 	if !ev.ViewBuildExport {
@@ -790,7 +851,7 @@ func configEvidence(ev PackageEvidence) []string {
 
 // looksLikeLocator reports path-helper packages (root finders, pii/enc mappers, matchers).
 func looksLikeLocator(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	if ev.LocatorSurface {
@@ -839,7 +900,7 @@ func locatorEvidence(ev PackageEvidence) []string {
 
 // looksLikeCrypto reports encryption packages with an Encrypt+Decrypt pair.
 func looksLikeCrypto(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	return hasCryptoPair(ev)
@@ -872,7 +933,7 @@ func cryptoEvidence(ev PackageEvidence) []string {
 
 // looksLikePrompt reports instruction-builder packages (many *Instruction exports).
 func looksLikePrompt(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	return promptInstructionCount(ev) >= 3
@@ -900,7 +961,7 @@ func promptEvidence(ev PackageEvidence) []string {
 
 // looksLikeContainer reports runtime DI hubs, lifecycle bootstrap, and service registries.
 func looksLikeContainer(ev PackageEvidence, internalOut int) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
 		return false
 	}
 	return internalOut >= 2 && hasContainerType(ev) && hasContainerLifecycle(ev)
@@ -1058,7 +1119,7 @@ func viewEvidence(ev PackageEvidence) []string {
 
 // looksLikeExport reports file-export surfaces (Export/Marshal exports plus file writes).
 func looksLikeExport(ev PackageEvidence) bool {
-	if looksLikeHTTPServer(ev, false) || ev.GoEmbed {
+	if looksLikeHTTPServer(ev, false) || ev.EmbedsStatic {
 		return false
 	}
 	if !ev.ExportSurface {

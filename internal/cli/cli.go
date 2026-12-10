@@ -525,9 +525,9 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 			_, _ = fmt.Fprintf(stderr, "assembly-graph: %v\n", err)
 			return 1
 		}
-		wrong := countWrongWay(g)
-		_, _ = fmt.Fprintf(stdout, "assembly-graph: wrote %s (%d nodes, %d edges, %d wrong-way)\n",
-			outPath, len(g.Nodes), len(g.Edges), wrong)
+		wrong, unclassified := countEdgeMarks(g)
+		_, _ = fmt.Fprintf(stdout, "assembly-graph: wrote %s (%d nodes, %d edges, %d wrong-way, %d unclassified)\n",
+			outPath, len(g.Nodes), len(g.Edges), wrong, unclassified)
 		return 0
 	}
 
@@ -559,9 +559,9 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 		_, _ = fmt.Fprintf(stdout,
-			"assembly-graph: wrote %s (slice %s: %d owned, %d boundary stubs, %d internal cables, %d boundary cables, %d missing bindings, %d wrong-way)\n",
+			"assembly-graph: wrote %s (slice %s: %d owned, %d boundary stubs, %d internal cables, %d boundary cables, %d missing bindings, %d wrong-way, %d unclassified)\n",
 			writePath, stats.SliceID, stats.OwnedNodes, stats.BoundaryNodes,
-			stats.InternalEdges, stats.BoundaryEdges, stats.MissingBindings, stats.WrongWay)
+			stats.InternalEdges, stats.BoundaryEdges, stats.MissingBindings, stats.WrongWay, stats.Unclassified)
 		return 0
 	}
 
@@ -620,14 +620,17 @@ func runSymbols(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func countWrongWay(g assemblygraph.Graph) int {
-	wrong := 0
+// countEdgeMarks counts wrong-way and unclassified cables for the summary line.
+func countEdgeMarks(g assemblygraph.Graph) (wrong, unclassified int) {
 	for _, e := range g.Edges {
 		if e.WrongWay {
 			wrong++
 		}
+		if e.Unclassified {
+			unclassified++
+		}
 	}
-	return wrong
+	return wrong, unclassified
 }
 
 func runValidate(args []string, stdout, stderr io.Writer) int {

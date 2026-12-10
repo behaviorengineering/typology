@@ -24,6 +24,7 @@ type ProjectStats struct {
 	BoundaryEdges   int
 	MissingBindings int
 	WrongWay        int
+	Unclassified    int
 }
 
 // Project keeps packages owned by one catalog slice as full nodes and turns
@@ -174,6 +175,9 @@ func Project(raw Graph, typ catalog.Typology, opts ProjectOptions) (Graph, Proje
 		}
 		if e.WrongWay {
 			stats.WrongWay++
+		}
+		if e.Unclassified {
+			stats.Unclassified++
 		}
 	}
 
