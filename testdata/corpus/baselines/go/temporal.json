@@ -1,0 +1,4580 @@
+{
+  "repo": "temporal",
+  "commit": "e6b25c87d9600cfaf33f7dbec85c8984da4e01d5",
+  "nodes": 395,
+  "edges": 3647,
+  "wrongWay": [
+    {
+      "id": "go:api__adminservicemock__v1__go:api__adminservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:api__batch__v1__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:api__historyservicemock__v1__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:api__matchingservicemock__v1__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:api__testservicemock__v1__go:api__testservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__chasmtest__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__chasmtest__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:api__token__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:api__visibilityservice__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__go:common__nexus__nexusrpc",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__go:common__payload",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__persistence__transitionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__sdk",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__searchattribute__sadefs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__activity__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__activity__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__activity__go:chasm__lib__activity__gen__activitypb__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__activity__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__activity__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__activity__go:common__nexus__nexusrpc",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__callback__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__callback__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__callback__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__callback__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__callback__go:common__nexus__nexusrpc",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__callback__go:common__telemetry",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__flowcontrol__concurrency__go:chasm__lib__flowcontrol__gen__flowcontrolpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__flowcontrol__go:chasm__lib__flowcontrol__gen__flowcontrolpb__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:chasm__lib__namespacereplication__gen__namespacereplicationpb__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__contextutil",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__namespacereplication__go:service__history__queues__errors",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:chasm__lib__nexusoperation__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__nexusoperation__go:chasm__lib__nexusoperation__gen__nexusoperationpb__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__nexusoperation__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__nexusoperation__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__nexusoperation__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__nexusoperation__go:common__nexus__nexusrpc",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__nexusoperation__go:common__telemetry",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__go:chasm__lib__scheduler__gen__schedulerpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__migration__go:chasm__lib__scheduler__gen__schedulerpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__schedulertest__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__schedulertest__go:chasm__lib__scheduler__gen__schedulerpb__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__schedulertest__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__scheduler__schedulertest__go:common__metrics__metricstest",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__tests__go:chasm__lib__tests__gen__testspb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__tests__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__worker__go:chasm__lib__worker__gen__workerpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__worker__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__workflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__workflow__go:chasm__lib__nexusoperation__gen__nexusoperationpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__workflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:chasm__lib__workflow__go:common__nexus__nexusrpc",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__admin__go:api__adminservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__admin__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__frontend__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__go:api__adminservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:client__history__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__history__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__history__historytest__go:api__common__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__history__historytest__go:client__history",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:common__membership",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:common__persistence__persistencetest",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:common__testing__nettest",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:client__history__historytest__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:client__matching__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__matching__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:client__matching__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:client__operator__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__filestore__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__filestore__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__gcloud__connector__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__gcloud__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__gcloud__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__provider__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__provider__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__s3store__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__archiver__s3store__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__authorization__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__authorization__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__authorization__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__cache__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__callbacks__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__cluster__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__deadlock__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__dynamicconfig__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__dynamicconfig__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__finalizer__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__membership__ringpop__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__namespace__nsregistry__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__namespace__nsregistry__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__namespace__nsreplication__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__nexus__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__nexus__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__nexus__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__nexus__go:common__nexus__nexusrpc",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__cassandra__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__cassandra__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__config",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__persistence__cassandra",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__persistence__faultinjection",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__persistence__sql",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__resolver",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__client__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__client__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__faultinjection__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__nosql__nosqlplugin__cassandra__gocql__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__nosql__nosqlplugin__cassandra__gocql__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__nosql__nosqlplugin__cassandra__translator__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__config",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__debug",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__cassandra",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__sql",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__sql__sqlplugin__mysql",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__sql__sqlplugin__postgresql",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__sql__sqlplugin__sqlite",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__visibility",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__visibility__store__elasticsearch__client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__persistence__visibility__store__elasticsearch__esconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__primitives__timestamp",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__resolver",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__searchattribute",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__testing__await",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:common__testing__protorequire",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:temporal__environment",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__persistence-tests__go:tests__testutils",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__sql__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__mysql__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__mysql__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__mysql__session__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__postgresql__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__postgresql__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__postgresql__session__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__sqlite__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__sqlite__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__sql__sqlplugin__sqlite__go:schema__sqlite",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__telemetry__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__telemetry__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__telemetry__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__persistence__telemetry__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__tests__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__tests__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__tests__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__tests__go:common__metrics__metricstest",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__tests__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__manager__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__manager__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__elasticsearch__go:api__adminservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__elasticsearch__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__elasticsearch__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__query__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__query__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__sql__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__sql__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__sql__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__persistence__visibility__store__sql__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__resource__go:api__adminservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resource__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resource__go:api__matchingservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resource__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resource__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resource__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__resource__go:common__telemetry",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resourcetest__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resourcetest__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resourcetest__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resourcetest__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__resourcetest__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__encryption__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__encryption__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__faultinjection__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__go:common__telemetry",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__go:api__adminservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__go:common__config",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__go:common__namespace",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__logtags__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__logtags__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__rpc__interceptor__logtags__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__sdk__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__searchattribute__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__searchattribute__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__tasks__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__testing__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__testing__historyrequire__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__testing__testhooks__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__testing__testhooks__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__testing__testvars__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__wideevents__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__wideevents__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__wideevents__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__wideevents__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__wideevents__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__wideevents__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:common__worker_versioning__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__worker_versioning__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__worker_versioning__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:common__workercommands__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:common__workercommands__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__frontend__configs__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__go:common__metrics",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__go:common__telemetry",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__addtasks__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__deletedlqtasks__deletedlqtaskstest__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__deletedlqtasks__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__deleteexecution__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__deleteworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__deleteworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__describemutablestate__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__describemutablestate__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__describeworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__describeworkflow__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__describeworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__forcedeleteworkflowexecution__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__forcedeleteworkflowexecution__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__forcedeleteworkflowexecution__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getdlqtasks__getdlqtaskstest__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getdlqtasks__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionhistory__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionhistory__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionhistoryreverse__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionhistoryreverse__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistory__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistory__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistory__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistory__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistoryv2__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistoryv2__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistoryv2__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__getworkflowexecutionrawhistoryv2__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__isactivitytaskvalid__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__isworkflowtaskvalid__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__listqueues__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__listqueues__listqueuestest__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__listtasks__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__listtasks__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__multioperation__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__multioperation__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__multioperation__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__pauseactivity__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__pauseactivity__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__pauseworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__pauseworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__polltimeskipping__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__polltimeskipping__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__pollupdate__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__pollupdate__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__queryworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__queryworkflow__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__queryworkflow__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__queryworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__reapplyevents__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__reapplyevents__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordactivitytaskheartbeat__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordactivitytaskheartbeat__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordactivitytaskheartbeat__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordactivitytaskstarted__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordactivitytaskstarted__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordactivitytaskstarted__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordactivitytaskstarted__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordchildworkflowcompleted__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordchildworkflowcompleted__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordworkflowtaskstarted__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordworkflowtaskstarted__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__recordworkflowtaskstarted__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__refreshworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__removesignalmutablestate__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__removesignalmutablestate__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__replication__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__replication__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__replicationadmin__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__requestcancelworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__requestcancelworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetactivity__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetactivity__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetstickytaskqueue__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetstickytaskqueue__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetworkflow__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetworkflow__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__resetworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskcanceled__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskcanceled__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskcanceled__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskcompleted__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskcompleted__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskcompleted__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskfailed__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskfailed__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondactivitytaskfailed__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondworkflowtaskcompleted__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondworkflowtaskcompleted__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondworkflowtaskcompleted__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondworkflowtaskcompleted__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondworkflowtaskfailed__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondworkflowtaskfailed__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__respondworkflowtaskfailed__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__scheduleworkflowtask__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__scheduleworkflowtask__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__signalwithstartworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__signalwithstartworkflow__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__signalwithstartworkflow__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__signalwithstartworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__signalworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__signalworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__startworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__startworkflow__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__startworkflow__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__startworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__terminateworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__terminateworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__unbindsession__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__unbindsession__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__unpauseactivity__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__unpauseactivity__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__unpauseworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__unpauseworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateactivityoptions__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateactivityoptions__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateactivityoptions__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateworkflow__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateworkflow__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateworkflow__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateworkflow__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateworkflowoptions__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateworkflowoptions__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__updateworkflowoptions__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__verifychildworkflowcompletionrecorded__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__verifychildworkflowcompletionrecorded__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__verifychildworkflowcompletionrecorded__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__verifyfirstworkflowtaskscheduled__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__verifyfirstworkflowtaskscheduled__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__verifyfirstworkflowtaskscheduled__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__workflowresend__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__workflowresend__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__api__workflowresend__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__archival__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__circuitbreakerpool__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__configs__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__deletemanager__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__deletemanager__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__events__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__events__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:api__clock__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__deployment__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__health__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__history__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:api__namespace__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__taskqueue__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__token__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:api__workflow__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__activity",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__callback",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__flowcontrol",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__flowcontrol__gen__flowcontrolpb__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__nexusoperation",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__scheduler",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__tests",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__worker",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:chasm__lib__workflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:client__history",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__archiver",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__cache",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__callbacks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__collection",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__config",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:common__contextutil",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__convert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__debug",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__failure",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__health",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__links",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__locks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__membership",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:common__nexus",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__nexus__nexusrpc",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:common__payload",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__payloads",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__persistence__transitionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__persistence__versionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__persistence__visibility",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__persistence__visibility__manager",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__persistence__visibility__store__elasticsearch__esconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__primitives__timestamp",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__priorities",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__quotas__calculator",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__resource",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__rpc",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__rpc__interceptor",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__sdk",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__searchattribute",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__searchattribute__sadefs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__serviceerror",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__tasktoken",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__worker_versioning",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:common__workercommands",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__addtasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__deletedlqtasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__deleteexecution",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__deleteworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__describemutablestate",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__describeworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__forcedeleteworkflowexecution",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__getdlqtasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__getworkflowexecutionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__getworkflowexecutionhistoryreverse",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__getworkflowexecutionrawhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__getworkflowexecutionrawhistoryv2",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__isactivitytaskvalid",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__isworkflowtaskvalid",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__listqueues",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__listtasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__multioperation",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__pauseactivity",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__pauseworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__polltimeskipping",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__pollupdate",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__queryworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__reapplyevents",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__recordactivitytaskheartbeat",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__recordactivitytaskstarted",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__recordchildworkflowcompleted",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__recordworkflowtaskstarted",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__refreshworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__removesignalmutablestate",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__replication",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__replicationadmin",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__requestcancelworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__resetactivity",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__resetstickytaskqueue",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__resetworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__respondactivitytaskcanceled",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__respondactivitytaskcompleted",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__respondactivitytaskfailed",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__respondworkflowtaskcompleted",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__respondworkflowtaskfailed",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__scheduleworkflowtask",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__signalwithstartworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__signalworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__startworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__terminateworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__unbindsession",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__unpauseactivity",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__unpauseworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__updateactivityoptions",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__updateworkflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__updateworkflowoptions",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__verifychildworkflowcompletionrecorded",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__verifyfirstworkflowtaskscheduled",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__api__workflowresend",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__archival",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__circuitbreakerpool",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__configs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__deletemanager",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__events",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__hsm",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__hsm__callbacks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__hsm__nexusoperations",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__hsm__nexusoperations__workflow",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__notification",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__queues__errors",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__replication__eventhandler",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__vclock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__history__workflow__cache",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__worker__parentclosepolicy",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__go:service__worker__workerdeployment",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__historybuilder__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__historybuilder__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__historybuilder__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__callbacks__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__callbacks__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__callbacks__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__callbacks__go:common__nexus__nexusrpc",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__go:common__namespace",
+      "reason": "pipeline (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__hsmtest__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__nexusoperations__go:api__historyservice__v1",
+      "reason": "pipeline (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__nexusoperations__go:chasm__lib__nexusoperation__gen__nexusoperationpb__v1",
+      "reason": "pipeline (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__nexusoperations__go:common__config",
+      "reason": "pipeline (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__nexusoperations__go:common__metrics",
+      "reason": "pipeline (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__nexusoperations__go:common__namespace",
+      "reason": "pipeline (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__nexusoperations__go:common__nexus__nexusrpc",
+      "reason": "pipeline (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__hsm__nexusoperations__workflow__go:common__metrics",
+      "reason": "pipeline (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__clock__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__history__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__taskqueue__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:api__workflow__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:chasm__lib__workflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__archiver",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__callbacks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__collection",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__finalizer",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__locks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__pingable",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__searchattribute",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:common__worker_versioning",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:service__history__configs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:service__history__events",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:service__history__historybuilder",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:service__history__hsm",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:service__history__notification",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__interfaces__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__ndc__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:api__history__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__ndc__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:api__workflow__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:chasm__lib__workflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__collection",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__convert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__failure",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__locks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__payloads",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__persistence__transitionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__persistence__versionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__primitives__timestamp",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__serviceerror",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:service__history__api__updateworkflowoptions",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:service__history__events",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:service__history__historybuilder",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:service__history__hsm",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__ndc__go:service__history__workflow__cache",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__circuitbreaker",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__collection",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__debug",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__predicates",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__serviceerror",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__timer",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:service__history__configs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:service__history__queues__errors",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__queues__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__eventhandler__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__replication__eventhandler__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__replication__eventhandler__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__replication__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__replication__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:api__history__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__replication__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:api__workflow__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:client__history",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__cache",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__channel",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__collection",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__convert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__goro",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__locks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__persistence__transitionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__persistence__versionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__primitives__timestamp",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__rpc",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__serviceerror",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__api",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__configs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__deletemanager",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__hsm",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__replication__eventhandler",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__replication__go:service__history__workflow__cache",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__shard__go:api__clock__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__shard__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__shard__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:chasm__lib__workflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__archiver",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__cache",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__callbacks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__config",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__convert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__debug",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__finalizer",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__future",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__goro",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__locks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__membership",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__nexus",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__pingable",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__primitives__timestamp",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__quotas__calculator",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__resource",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__resourcetest",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__rpc",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__searchattribute",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__serviceerror",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__testing",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:service__history__configs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:service__history__events",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:service__history__hsm",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__shard__go:service__history__vclock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__tests__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__cache__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__cache__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__checksum__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__clock__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__deployment__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__history__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__taskqueue__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__token__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:api__workflow__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:chasm__lib__callback__gen__callbackpb__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:chasm__lib__nexusoperation",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:chasm__lib__workflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__archiver",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__checksum",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__contextutil",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__convert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__definition",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__effect",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__enums",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__failure",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__limiter",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__locks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__nexus",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__nexus__nexusrpc",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__payload",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__persistence__transitionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__persistence__versionhistory",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__persistence__visibility__manager",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__primitives__timestamp",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__retrypolicy",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__searchattribute__sadefs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__serviceerror",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__taskqueue",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__tasktoken",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__tqid",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__worker_versioning",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:common__workercommands",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__configs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__events",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__historybuilder",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__hsm",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__hsm__callbacks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__hsm__nexusoperations",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__notification",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__tasks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__tests",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__go:service__history__workflow__matcher",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:chasm__lib__workflow",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__effect",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__future",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__protocol",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__history__workflow__update__go:service__history__consts",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__fc__go:chasm__lib__flowcontrol__gen__flowcontrolpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__matching__fc__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__matching__go:api__clock__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:api__deployment__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__matching__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__matching__go:api__persistence__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:api__taskqueue__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:api__token__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:client__matching",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__cache",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__clock__hybrid_logical_clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__collection",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__config",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__matching__go:common__contextutil",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__debug",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__future",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__goro",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__locks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__membership",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__matching__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__matching__go:common__nexus",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__number",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__persistence__visibility",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__persistence__visibility__manager",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__primitives__timestamp",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__resource",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__rpc__interceptor",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__searchattribute",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__searchattribute__sadefs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__serviceerror",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__softassert",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__streambatcher",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__taskqueue",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__tasktoken",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__telemetry",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__matching__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__tqid",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:common__worker_versioning",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__history__api",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__history__hsm__nexusoperations",
+      "reason": "observability (layer 4) imports outer pipeline (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__matching__configs",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__matching__counter",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__matching__fc",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__matching__hooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__matching__simplelimiter",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__go:service__worker__workerdeployment",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__hooks__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__matching__workers__go:common__authorization",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__matching__workers__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__workers__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__matching__workers__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__matching__workers__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__workers__go:common__sqlquery",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__matching__workers__go:common__tqid",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__batcher__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__batcher__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__batcher__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__batcher__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__common__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__deleteexecutions__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__deleteexecutions__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__deleteexecutions__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__deleteexecutions__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__persistence__visibility__manager",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:common__resource",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:service__worker__common",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:service__worker__deletenamespace__deleteexecutions",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:service__worker__deletenamespace__errors",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__go:service__worker__deletenamespace__reclaimresources",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__reclaimresources__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__deletenamespace__reclaimresources__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__dlq__go:api__adminservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__dlq__go:api__historyservice__v1",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__dummy__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:chasm__lib__callback",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:chasm__lib__scheduler",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:chasm__lib__scheduler__gen__schedulerpb__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__go:client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__clock",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__config",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__goro",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__links",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__membership",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__persistence__serialization",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__persistence__visibility",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__persistence__visibility__manager",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__resource",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__sdk",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__testing__testhooks",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:common__util",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__batcher",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__common",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__dlq",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__dummy",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__parentclosepolicy",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__restorenamespace",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__scanner",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__scheduler",
+      "reason": "observability (layer 4) imports outer aggregator (layer 2)"
+    },
+    {
+      "id": "go:service__worker__go:service__worker__workerdeployment",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__migration__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:api__historyservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__migration__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__config",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__primitives",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__quotas",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__resource",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__rpc__interceptor",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:common__sdk",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__migration__go:service__worker__common",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__parentclosepolicy__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__parentclosepolicy__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:api__adminservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:api__enums__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:api__matchingservice__v1",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:api__replication__v1",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:client",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__backoff",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__cluster",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__dynamicconfig",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__goro",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__headers",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__log",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__log__tag",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__membership",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__metrics",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__namespace",
+      "reason": "observability (layer 4) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__persistence",
+      "reason": "observability (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "go:service__worker__replicator__go:common__rpc",
+      "reason": "observability (layer 4) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:service__worker__restorenamespace__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__restorenamespace__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__restorenamespace__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__build_ids__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__build_ids__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__executions__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__executions__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__executions__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__executions__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__executor__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__history__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__history__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__history__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__history__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__scheduleinvariants__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__scheduleinvariants__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scanner__taskqueue__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scheduler__go:api__historyservice__v1",
+      "reason": "aggregator (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scheduler__go:chasm__lib__scheduler__gen__schedulerpb__v1",
+      "reason": "aggregator (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scheduler__go:common__metrics",
+      "reason": "aggregator (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__scheduler__go:common__namespace",
+      "reason": "aggregator (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:service__worker__workerdeployment__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__workerdeployment__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__workerdeployment__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:service__worker__workerdeployment__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:temporaltest__go:temporal",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:temporaltest__internal__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:temporaltest__internal__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:temporaltest__internal__go:schema__sqlite",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:temporaltest__internal__go:temporal",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__go:api__matchingservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__go:chasm__lib__scheduler__gen__schedulerpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:tests__go:common__nexus__nexusrpc",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__go:common__nexus__nexustest",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__go:tests__testcore",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__ndc__go:tests__testcore",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__passivepath__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:tests__passivepath__go:tests__testcore",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__xdc__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__xdc__go:api__historyservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__xdc__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__xdc__go:common__metrics__metricstest",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tests__xdc__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:tests__xdc__go:tests__testcore",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__cassandra__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__cassandra__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__cassandra__go:schema",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__common__schema__go:schema",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__elasticsearch__go:schema",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__sql__clitest__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__sql__go:common__config",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__sql__go:common__metrics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__sql__go:schema",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__tdbg__go:api__adminservice__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__tdbg__go:chasm__lib__activity__gen__activitypb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__tdbg__go:chasm__lib__scheduler__gen__schedulerpb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__tdbg__go:chasm__lib__tests__gen__testspb__v1",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:tools__tdbg__go:common__namespace",
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
+    }
+  ]
+}

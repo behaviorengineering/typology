@@ -1,0 +1,16 @@
+{
+  "repo": "crawlab",
+  "commit": "93106589aabb16a0ed0673533d05a476b4f2563c",
+  "nodes": 49,
+  "edges": 236,
+  "wrongWay": [
+    {
+      "id": "go:core__cmd__go:core__apps",
+      "reason": "cli (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "go:core__models__models__v2__go:core__entity",
+      "reason": "dto (layer 3) imports outer adapter (layer 2)"
+    }
+  ]
+}

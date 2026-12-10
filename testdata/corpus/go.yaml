@@ -1,0 +1,81 @@
+# Go corpus: public repositories that typology is measured against before a
+# change to its recognisers merges. Each one shows a wiring pattern, so a
+# change that adds or removes wrong-way edges shows up in its baseline diff.
+#
+# Rules for adding a repository:
+#   - Public, with a permissive licence (MIT, BSD or Apache-2.0).
+#   - Pinned to a full commit sha, never a branch or tag.
+#   - The reason says where the pattern shows, after reading the code.
+#
+# Baselines live in testdata/corpus/baselines/go/<name>.json.
+# Run: make corpus. Accept a reviewed diff: make corpus-update.
+repos:
+  - name: openlane-core
+    url: https://github.com/theopenlane/core
+    commit: cd9349504cce6512af2a24de5040cc79d9c97dc0
+    licence: Apache-2.0
+    pattern: accessor
+    reason: >-
+      internal/integrations/runtime has Default() *Runtime over a package-level
+      singleton, plus SetDefault and New; hooks, workflows and the GraphQL
+      layer call Default().
+    modules: ["."]
+
+  - name: crawlab
+    url: https://github.com/crawlab-team/crawlab
+    commit: 93106589aabb16a0ed0673533d05a476b4f2563c
+    licence: BSD-3-Clause
+    pattern: accessor
+    reason: >-
+      core/container has GetContainer() returning a package-level dig.New()
+      container; services across core call it.
+    modules: ["core"]
+
+  - name: nginx-ignition
+    url: https://github.com/lucasdillmann/nginx-ignition
+    commit: a1afdc4c681dba4aa033d92120f786964c47f468
+    licence: MIT
+    pattern: framework
+    reason: >-
+      internal/business/core/container keeps a package-level *dig.Container
+      behind Init, Provide and a generic Get[T](); domain installers call
+      container.Get.
+
+  - name: kubo
+    url: https://github.com/ipfs/kubo
+    commit: 8d5e17c3c12149831a3936ea711a51f54f3afead
+    licence: MIT OR Apache-2.0
+    pattern: framework
+    reason: core/node wires the node with go.uber.org/fx groups and options.
+
+  - name: harness
+    url: https://github.com/harness/harness
+    commit: 2f6ea29edc8f01d75c7c3d7371af3de54f600bd0
+    licence: Apache-2.0
+    pattern: framework
+    reason: cmd/gitness is wired with github.com/google/wire (wire_gen.go).
+
+  - name: alertmanager
+    url: https://github.com/prometheus/alertmanager
+    commit: 4409c7b80d0bb0c68b3c635ec9999db188eadcb0
+    licence: Apache-2.0
+    pattern: injection
+    reason: cmd/alertmanager/main.go builds each part with its constructor and passes it on.
+
+  - name: hugo
+    url: https://github.com/gohugoio/hugo
+    commit: e507e223eaac02d796f75d2ab0a6ca53325cb3ed
+    licence: Apache-2.0
+    pattern: injection
+    reason: >-
+      deps.Deps is a dependency struct passed as a parameter (d *deps.Deps)
+      into the template namespaces under tpl/.
+
+  - name: temporal
+    url: https://github.com/temporalio/temporal
+    commit: e6b25c87d9600cfaf33f7dbec85c8984da4e01d5
+    licence: MIT
+    pattern: large
+    reason: >-
+      A large single-module repository for speed and memory; its services are
+      also wired with go.uber.org/fx (service/frontend/fx.go).
