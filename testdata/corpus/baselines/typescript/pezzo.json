@@ -1,11 +1,75 @@
 {
   "repo": "pezzo",
   "commit": "5bd81aa054800f876d0924f867382565dbc7ca1e",
-  "nodes": 91,
-  "edges": 194,
+  "nodes": 98,
+  "edges": 352,
   "wrongWay": [
     {
+      "id": "typescript:apps__console__src__components__environments__typescript:apps__console__src__graphql__definitions__mutations",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__environments__typescript:apps__console__src__lib",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__environments__typescript:apps__console__src__lib__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__environments__typescript:apps__console__src__lib__utils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__environments__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__getting-started-wizard__typescript:apps__console__src__graphql__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__getting-started-wizard__typescript:apps__console__src__lib__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__getting-started-wizard__typescript:apps__console__src__lib__providers",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__getting-started-wizard__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__projects__typescript:apps__console__src__graphql__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__projects__typescript:apps__console__src__lib__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__projects__typescript:apps__console__src__lib__utils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__projects__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSelector__typescript:apps__console__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSelector__typescript:apps__console__src__lib__providers",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:apps__console__src__components__prompts__editor__ProviderSelector__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSelector__typescript:libs__ui__src",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -17,7 +81,51 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSettings__typescript:apps__console__src__lib__providers",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSettings__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__chat__typescript:apps__console__src__lib__providers",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__chat__typescript:apps__console__src__lib__utils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__chat__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__metrics__typescript:apps__console__src__lib__theme",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__requests__filters__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:apps__console__src__components__requests__typescript:apps__console__src__components__common",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__requests__typescript:apps__console__src__features__chat__normalizers",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__requests__typescript:apps__console__src__graphql__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__requests__typescript:apps__console__src__lib__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__requests__typescript:apps__console__src__lib__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -25,7 +133,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:apps__console__src__components__requests__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:apps__console__src__features__chat__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__features__chat__typescript:libs__ui__src",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -37,7 +153,27 @@
       "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
+      "id": "typescript:apps__console__src__pages__requests__typescript:apps__console__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__pages__requests__typescript:apps__console__src__components__common",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__pages__requests__typescript:apps__console__src__graphql__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__pages__requests__typescript:apps__console__src__lib__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:apps__console__src__pages__requests__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__pages__requests__typescript:libs__ui__src",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -63,6 +199,10 @@
     {
       "id": "typescript:libs__kafka__src__typescript:libs__kafka__src__lib",
       "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:libs__ui__src__components__ui__typescript:libs__ui__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     }
   ]
 }

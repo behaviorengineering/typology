@@ -76,6 +76,10 @@ type PackageEvidence struct {
 	// the reader skips (generated, dist, node_modules and the rest of
 	// tsrepo.SkipDir). They get no edge.
 	SkippedFolderImports int `json:"skippedFolderImports,omitempty"`
+	// UnresolvedAliasImports counts TypeScript imports that look like an
+	// alias (a tsconfig paths pattern matched, or the import starts with @/,
+	// ~/, ~ or #) but resolve to no file in the repository. They get no edge.
+	UnresolvedAliasImports int `json:"unresolvedAliasImports,omitempty"`
 	// Worker / queue / CLI / ingest (language-neutral; finders fill these).
 	JobHandlerImpl      bool `json:"jobHandlerImpl,omitempty"`      // Kind+Validate+Run on one concrete type
 	JobRegisterExport   bool `json:"jobRegisterExport,omitempty"`   // exported Register

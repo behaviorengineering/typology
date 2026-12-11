@@ -242,3 +242,41 @@ func TestBuildTypeScript_importsIntoSkippedFoldersGetNoEdge(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildTypeScript_resolvesTSConfigPathsAndBaseURL(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "package.json"), `{"name":"shop"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "tsconfig.base.json"), `{
+  // shared aliases
+  "compilerOptions": {"baseUrl": ".", "paths": {"@shop/orders": ["libs/orders/src/index.ts"], "~/*": ["apps/web/src/*"],},},
+}`)
+	mustWriteTS(t, filepath.Join(root, "apps", "web", "tsconfig.json"), `{"extends": "../../tsconfig.base.json"}`)
+	mustWriteTS(t, filepath.Join(root, "libs", "orders", "src", "index.ts"), "export const orders = 1\n")
+	mustWriteTS(t, filepath.Join(root, "libs", "billing", "index.ts"), "export const billing = 1\n")
+	mustWriteTS(t, filepath.Join(root, "apps", "web", "src", "api", "generated", "client.ts"), "export const client = 1\n")
+	mustWriteTS(t, filepath.Join(root, "apps", "web", "src", "ui", "page.ts"),
+		"import { orders } from \"@shop/orders\"\n"+
+			"import { billing } from \"libs/billing\"\n"+
+			"import { client } from \"~/api/generated/client\"\n"+
+			"import { gone } from \"~/missing/thing\"\n"+
+			"import { other } from \"@/elsewhere\"\n"+
+			"import { z } from \"zod\"\n"+
+			"export const page = orders + billing + client + gone + other + z\n")
+	idx, graph, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := graph["apps/web/src/ui"]
+	want := []string{"libs/billing", "libs/orders/src"}
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("page edges = %v, want %v (paths, then baseUrl)", got, want)
+	}
+	ev := idx.Packages["apps/web/src/ui"]
+	if ev.SkippedFolderImports != 1 {
+		t.Errorf("SkippedFolderImports = %d, want 1: ~/api/generated points into a skipped folder", ev.SkippedFolderImports)
+	}
+	if ev.UnresolvedAliasImports != 2 {
+		t.Errorf("UnresolvedAliasImports = %d, want 2: ~/missing matched paths, @/ is alias-shaped", ev.UnresolvedAliasImports)
+	}
+}
