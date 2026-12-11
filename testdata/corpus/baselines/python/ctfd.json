@@ -1,8 +1,8 @@
 {
   "repo": "ctfd",
   "commit": "794de5d3bb366118673a39bb5467f48f3c289983",
-  "nodes": 46,
-  "edges": 45,
+  "nodes": 47,
+  "edges": 46,
   "wrongWay": [
     {
       "id": "python:CTFd__plugins__dynamic_challenges__migrations__python:CTFd",

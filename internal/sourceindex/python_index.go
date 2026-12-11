@@ -36,19 +36,21 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 	}
 
 	index := Index{Packages: make(map[string]PackageEvidence)}
-	nameToPath := map[string]string{} // importable top-level name -> package path
+	nameToPath := map[string]string{}      // importable top-level name -> package path
+	imports := map[string][]pythonImport{} // package path -> imports its files make
 	for _, root := range roots {
 		pkgs, err := listPythonPackages(absRepo, root.Dir)
 		if err != nil {
 			return Index{}, nil, err
 		}
 		for _, pkg := range pkgs {
-			ev, err := scanPythonPackage(absRepo, pkg)
+			ev, imps, err := scanPythonPackage(absRepo, pkg)
 			if err != nil {
 				return Index{}, nil, err
 			}
 			key := normalizePath(ev.Path)
 			index.Packages[key] = ev
+			imports[key] = imps
 			top := strings.Split(pkg.Name, ".")[0]
 			if top != "" {
 				// Prefer shortest path for top-level name (package root over subpackages).
@@ -62,7 +64,7 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 		}
 	}
 
-	graph := collectPythonImportGraph(absRepo, index, nameToPath)
+	graph := collectPythonImportGraph(imports, nameToPath)
 	return index, graph, nil
 }
 
@@ -172,35 +174,39 @@ func listPythonPackages(absRepo, projectRoot string) ([]pythonPkg, error) {
 	return out, nil
 }
 
-func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, error) {
+func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []pythonImport, error) {
 	ev := PackageEvidence{
 		Path:     pkg.RelPath,
 		Name:     pkg.Name,
 		Language: LangPython,
 		Files:    make([]string, 0, len(pkg.Files)),
 	}
-	exportedDecls := map[string]struct{}{}
-	exportedFuncs := map[string]struct{}{}
-	exportedMethods := map[string]struct{}{}
-	var exportedBodies []SymbolBody
+	w := &pythonWalk{
+		ev:              &ev,
+		exportedDecls:   map[string]struct{}{},
+		exportedFuncs:   map[string]struct{}{},
+		exportedMethods: map[string]struct{}{},
+	}
 
 	for _, file := range pkg.Files {
 		abs := filepath.Join(pkg.AbsDir, file)
 		rel, err := filepath.Rel(absRepo, abs)
 		if err != nil {
-			return PackageEvidence{}, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanPythonPackage", "rel file").
+			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanPythonPackage", "rel file").
 				With("file", abs)
 		}
 		ev.Files = append(ev.Files, normalizePath(rel))
 		raw, err := os.ReadFile(abs)
 		if err != nil {
-			return PackageEvidence{}, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanPythonPackage", "read file").
+			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanPythonPackage", "read file").
 				With("file", abs)
 		}
 		src := string(raw)
 		mod, err := parser2.ParseFile(abs, src)
-		if err != nil {
-			// Fail-closed on parse: skip file but keep inventory (syntax errors should not invent roles).
+		if err != nil || mod == nil {
+			// Fail-closed on parse: keep the file in the inventory and count it,
+			// because its declarations and imports are missing.
+			ev.ParseFailures++
 			continue
 		}
 		if doc := extractPythonDocstring(mod); doc != "" {
@@ -208,12 +214,13 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, error) {
 				ev.PackageDoc = doc
 			}
 		}
-		scanPythonModule(mod, src, &ev, exportedDecls, exportedFuncs, exportedMethods, &exportedBodies)
+		w.src = src
+		w.walk(mod.Body)
 	}
-	ev.ExportedDecls = sortedKeys(exportedDecls)
-	ev.ExportedFuncs = sortedKeys(exportedFuncs)
-	ev.ExportedMethods = sortedKeys(exportedMethods)
-	ev.ExportedBodies = exportedBodies
+	ev.ExportedDecls = sortedKeys(w.exportedDecls)
+	ev.ExportedFuncs = sortedKeys(w.exportedFuncs)
+	ev.ExportedMethods = sortedKeys(w.exportedMethods)
+	ev.ExportedBodies = w.bodies
 	if ev.HasMain {
 		ev.DeliveryHint = DeliveryCLI
 	} else if ev.ImportsNetHTTP && ev.HTTPSurfaceIdent {
@@ -221,136 +228,206 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, error) {
 	} else if looksLikeShapePackage(ev) {
 		ev.DeliveryHint = DeliveryDTO
 	}
-	return ev, nil
+	return ev, w.imports, nil
 }
 
-func scanPythonModule(
-	mod *parser2.Module,
-	src string,
-	ev *PackageEvidence,
-	exportedDecls, exportedFuncs, exportedMethods map[string]struct{},
-	exportedBodies *[]SymbolBody,
-) {
-	if mod == nil {
-		return
-	}
-	walkPythonStmts(mod.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
+// pythonImport is one import a Python file makes, wherever the statement
+// sits: at module level, inside a function, or in an if, try, with, loop or
+// match block.
+type pythonImport struct {
+	// Module is the dotted module name. It is empty for `from . import x`.
+	Module string
+	// Level is the number of leading dots of a relative import, 0 when the
+	// import is absolute.
+	Level int
+	// Names are the names `from m import a, b` brings in. Plain `import m`
+	// has none.
+	Names []string
+	// TypeOnly marks an import under `if TYPE_CHECKING:`, which runs only
+	// for the type checker.
+	TypeOnly bool
 }
 
-func walkPythonStmts(
-	stmts []parser2.Stmt,
-	src string,
-	ev *PackageEvidence,
-	exportedDecls, exportedFuncs, exportedMethods map[string]struct{},
-	exportedBodies *[]SymbolBody,
-) {
+// pythonClientSuffix marks a public class as a client constructor, such as
+// Client or PaymentsClient.
+const pythonClientSuffix = "Client"
+
+// pythonWalk collects one package's evidence, exports and imports while it
+// walks the statements of each parsed file.
+type pythonWalk struct {
+	src             string
+	ev              *PackageEvidence
+	exportedDecls   map[string]struct{}
+	exportedFuncs   map[string]struct{}
+	exportedMethods map[string]struct{}
+	bodies          []SymbolBody
+	imports         []pythonImport
+	typeOnly        bool
+}
+
+func (w *pythonWalk) walk(stmts []parser2.Stmt) {
 	for _, st := range stmts {
-		switch n := st.(type) {
-		case *parser2.Import:
-			for _, a := range n.Names {
-				markPythonImport(ev, a.Name)
-			}
-		case *parser2.ImportFrom:
-			modName := strings.TrimSpace(n.Module)
-			if modName != "" {
-				markPythonImport(ev, modName)
-			}
+		w.stmt(st)
+	}
+}
+
+func (w *pythonWalk) stmt(st parser2.Stmt) {
+	switch n := st.(type) {
+	case *parser2.Import:
+		w.importStmt(n)
+	case *parser2.ImportFrom:
+		w.importFromStmt(n)
+	case *parser2.FunctionDef:
+		w.funcDef(n.Name, n.P, n.DecoratorList, n.Body)
+	case *parser2.AsyncFunctionDef:
+		w.funcDef(n.Name, n.P, n.DecoratorList, n.Body)
+	case *parser2.ClassDef:
+		w.classDef(n)
+	case *parser2.If:
+		w.ifStmt(n)
+	case *parser2.Assign:
+		inspectExpr(n.Value, w.ev)
+		for _, t := range n.Targets {
+			inspectExpr(t, w.ev)
+		}
+	case *parser2.ExprStmt:
+		inspectExpr(n.Value, w.ev)
+	case *parser2.AnnAssign:
+		inspectExpr(n.Value, w.ev)
+		inspectExpr(n.Annotation, w.ev)
+	default:
+		for _, body := range nestedPythonBodies(st) {
+			w.walk(body)
+		}
+	}
+}
+
+func (w *pythonWalk) importStmt(n *parser2.Import) {
+	for _, a := range n.Names {
+		markPythonImport(w.ev, a.Name)
+		w.imports = append(w.imports, pythonImport{Module: strings.TrimSpace(a.Name), TypeOnly: w.typeOnly})
+	}
+}
+
+func (w *pythonWalk) importFromStmt(n *parser2.ImportFrom) {
+	mod := strings.TrimSpace(n.Module)
+	if mod != "" {
+		markPythonImport(w.ev, mod)
+	}
+	names := make([]string, 0, len(n.Names))
+	for _, a := range n.Names {
+		names = append(names, a.Name)
+	}
+	w.imports = append(w.imports, pythonImport{Module: mod, Level: n.Level, Names: names, TypeOnly: w.typeOnly})
+}
+
+func (w *pythonWalk) funcDef(name string, p parser2.Pos, decorators []parser2.Expr, body []parser2.Stmt) {
+	if isPublicPythonName(name) {
+		w.exportedFuncs[name] = struct{}{}
+		w.bodies = append(w.bodies, SymbolBody{Name: name, Kind: symbolBodyFunc, Source: snippetAround(w.src, p)})
+		collectRoleFuncName(name, w.ev)
+	}
+	inspectDecorators(decorators, w.ev)
+	w.walk(body)
+}
+
+func (w *pythonWalk) classDef(n *parser2.ClassDef) {
+	ev := w.ev
+	if isPublicPythonName(n.Name) {
+		w.exportedDecls[n.Name] = struct{}{}
+		w.bodies = append(w.bodies, SymbolBody{Name: n.Name, Kind: symbolBodyType, Source: snippetAround(w.src, n.P)})
+		if strings.HasSuffix(n.Name, pythonClientSuffix) {
+			ev.ClientConstructor = true
+		}
+		if n.Name == "JobRunner" {
+			ev.PipelineRunnerType = true
+		}
+		if n.Name == "ModuleRegistry" {
+			ev.PipelineRegistryParam = true
+		}
+	}
+	for _, base := range n.Bases {
+		if nameLooksLike(base, "BaseModel", "TypedDict") {
+			ev.JSONTags = true
+		}
+	}
+	inspectDecorators(n.DecoratorList, ev)
+	for _, d := range n.DecoratorList {
+		if nameLooksLike(d, "dataclass") {
+			ev.JSONTags = true
+		}
+	}
+	methods := map[string]bool{}
+	for _, bodyStmt := range n.Body {
+		var name string
+		switch fn := bodyStmt.(type) {
 		case *parser2.FunctionDef:
-			if isPublicPythonName(n.Name) {
-				exportedFuncs[n.Name] = struct{}{}
-				*exportedBodies = append(*exportedBodies, SymbolBody{Name: n.Name, Kind: "func", Source: snippetAround(src, n.P)})
-				collectRoleFuncName(n.Name, ev)
-			}
-			inspectDecorators(n.DecoratorList, ev)
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
+			name = fn.Name
 		case *parser2.AsyncFunctionDef:
-			if isPublicPythonName(n.Name) {
-				exportedFuncs[n.Name] = struct{}{}
-				*exportedBodies = append(*exportedBodies, SymbolBody{Name: n.Name, Kind: "func", Source: snippetAround(src, n.P)})
-				collectRoleFuncName(n.Name, ev)
-			}
-			inspectDecorators(n.DecoratorList, ev)
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-		case *parser2.ClassDef:
-			if isPublicPythonName(n.Name) {
-				exportedDecls[n.Name] = struct{}{}
-				*exportedBodies = append(*exportedBodies, SymbolBody{Name: n.Name, Kind: "type", Source: snippetAround(src, n.P)})
-				if n.Name == "Client" || strings.HasSuffix(n.Name, "Client") {
-					ev.ClientConstructor = true
-				}
-				if n.Name == "JobRunner" {
-					ev.PipelineRunnerType = true
-				}
-				if n.Name == "ModuleRegistry" {
-					ev.PipelineRegistryParam = true
-				}
-			}
-			for _, base := range n.Bases {
-				if nameLooksLike(base, "BaseModel", "TypedDict") {
-					ev.JSONTags = true
-				}
-			}
-			inspectDecorators(n.DecoratorList, ev)
-			for _, d := range n.DecoratorList {
-				if nameLooksLike(d, "dataclass") {
-					ev.JSONTags = true
-				}
-			}
-			methods := map[string]bool{}
-			for _, bodyStmt := range n.Body {
-				if fn, ok := bodyStmt.(*parser2.FunctionDef); ok && isPublicPythonName(fn.Name) {
-					exportedMethods[n.Name+"."+fn.Name] = struct{}{}
-					methods[fn.Name] = true
-					collectRoleFuncName(fn.Name, ev)
-				}
-				if fn, ok := bodyStmt.(*parser2.AsyncFunctionDef); ok && isPublicPythonName(fn.Name) {
-					exportedMethods[n.Name+"."+fn.Name] = struct{}{}
-					methods[fn.Name] = true
-					collectRoleFuncName(fn.Name, ev)
-				}
-			}
-			if methods["Kind"] && methods["Validate"] && methods["Run"] {
-				ev.JobHandlerImpl = true
-			}
-			// Python often uses snake_case for the same trio.
-			if methods["kind"] && methods["validate"] && methods["run"] {
-				ev.JobHandlerImpl = true
-			}
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-		case *parser2.If:
-			if isDunderMainGuard(n.Test) {
-				ev.HasMain = true
-			}
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-			walkPythonStmts(n.Orelse, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-		case *parser2.Assign:
-			inspectExpr(n.Value, ev)
-			for _, t := range n.Targets {
-				inspectExpr(t, ev)
-			}
-		case *parser2.ExprStmt:
-			inspectExpr(n.Value, ev)
-		case *parser2.AnnAssign:
-			inspectExpr(n.Value, ev)
-			inspectExpr(n.Annotation, ev)
-		case *parser2.For:
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-			walkPythonStmts(n.Orelse, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-		case *parser2.While:
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-			walkPythonStmts(n.Orelse, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-		case *parser2.With:
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-		case *parser2.Try:
-			walkPythonStmts(n.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-			walkPythonStmts(n.Orelse, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-			walkPythonStmts(n.Finalbody, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-			for _, h := range n.Handlers {
-				if h != nil {
-					walkPythonStmts(h.Body, src, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies)
-				}
+			name = fn.Name
+		}
+		if name != "" && isPublicPythonName(name) {
+			w.exportedMethods[n.Name+"."+name] = struct{}{}
+			methods[name] = true
+			collectRoleFuncName(name, ev)
+		}
+	}
+	if methods["Kind"] && methods["Validate"] && methods["Run"] {
+		ev.JobHandlerImpl = true
+	}
+	// Python often uses snake_case for the same trio.
+	if methods["kind"] && methods["validate"] && methods["run"] {
+		ev.JobHandlerImpl = true
+	}
+	w.walk(n.Body)
+}
+
+// ifStmt walks both branches. The body of `if TYPE_CHECKING:` (or
+// `if typing.TYPE_CHECKING:`) marks its imports type-only; the else branch
+// runs at import time, so it does not.
+func (w *pythonWalk) ifStmt(n *parser2.If) {
+	if isDunderMainGuard(n.Test) {
+		w.ev.HasMain = true
+	}
+	outer := w.typeOnly
+	w.typeOnly = outer || nameLooksLike(n.Test, "TYPE_CHECKING")
+	w.walk(n.Body)
+	w.typeOnly = outer
+	w.walk(n.Orelse)
+}
+
+// nestedPythonBodies returns the statement lists inside a loop, with, try or
+// match block, so the walk reaches imports and declarations in each.
+func nestedPythonBodies(st parser2.Stmt) [][]parser2.Stmt {
+	switch n := st.(type) {
+	case *parser2.For:
+		return [][]parser2.Stmt{n.Body, n.Orelse}
+	case *parser2.AsyncFor:
+		return [][]parser2.Stmt{n.Body, n.Orelse}
+	case *parser2.While:
+		return [][]parser2.Stmt{n.Body, n.Orelse}
+	case *parser2.With:
+		return [][]parser2.Stmt{n.Body}
+	case *parser2.AsyncWith:
+		return [][]parser2.Stmt{n.Body}
+	case *parser2.Try:
+		out := [][]parser2.Stmt{n.Body, n.Orelse, n.Finalbody}
+		for _, h := range n.Handlers {
+			if h != nil {
+				out = append(out, h.Body)
 			}
 		}
+		return out
+	case *parser2.Match:
+		out := make([][]parser2.Stmt, 0, len(n.Cases))
+		for _, c := range n.Cases {
+			if c != nil {
+				out = append(out, c.Body)
+			}
+		}
+		return out
+	default:
+		return nil
 	}
 }
 
@@ -591,51 +668,23 @@ func snippetAround(src string, p parser2.Pos) string {
 	return strings.Join(lines[start:end], "\n")
 }
 
-// collectPythonImportGraph builds first-party edges by re-reading package files.
-func collectPythonImportGraph(absRepo string, index Index, nameToPath map[string]string) map[string][]string {
+// collectPythonImportGraph builds first-party edges from the imports each
+// package's scan recorded, keyed by package path.
+func collectPythonImportGraph(imports map[string][]pythonImport, nameToPath map[string]string) map[string][]string {
 	graph := map[string][]string{}
-	for path, ev := range index.Packages {
+	for path, list := range imports {
 		seen := map[string]struct{}{}
 		var targets []string
-		for _, relFile := range ev.Files {
-			abs := filepath.Join(absRepo, filepath.FromSlash(relFile))
-			raw, err := os.ReadFile(abs)
-			if err != nil {
+		for _, imp := range list {
+			target, ok := resolvePythonModule(imp.Module, nameToPath)
+			if !ok || target == path {
 				continue
 			}
-			mod, err := parser2.ParseFile(abs, string(raw))
-			if err != nil || mod == nil {
+			if _, dup := seen[target]; dup {
 				continue
 			}
-			for _, st := range mod.Body {
-				var mods []string
-				switch n := st.(type) {
-				case *parser2.Import:
-					for _, a := range n.Names {
-						mods = append(mods, a.Name)
-					}
-				case *parser2.ImportFrom:
-					if n.Module != "" {
-						mods = append(mods, n.Module)
-					}
-				}
-				for _, m := range mods {
-					top := strings.Split(m, ".")[0]
-					target, ok := nameToPath[top]
-					if !ok {
-						// also try full dotted name
-						target, ok = nameToPath[m]
-					}
-					if !ok || target == path {
-						continue
-					}
-					if _, dup := seen[target]; dup {
-						continue
-					}
-					seen[target] = struct{}{}
-					targets = append(targets, target)
-				}
-			}
+			seen[target] = struct{}{}
+			targets = append(targets, target)
 		}
 		if len(targets) > 0 {
 			sort.Strings(targets)
@@ -643,6 +692,19 @@ func collectPythonImportGraph(absRepo string, index Index, nameToPath map[string
 		}
 	}
 	return graph
+}
+
+// resolvePythonModule finds the first-party package a module name lands on:
+// the package for its first segment, else the one for the full dotted name.
+func resolvePythonModule(mod string, nameToPath map[string]string) (string, bool) {
+	if mod == "" {
+		return "", false
+	}
+	if target, ok := nameToPath[strings.Split(mod, ".")[0]]; ok {
+		return target, true
+	}
+	target, ok := nameToPath[mod]
+	return target, ok
 }
 
 func extractPythonDocstring(mod *parser2.Module) string {

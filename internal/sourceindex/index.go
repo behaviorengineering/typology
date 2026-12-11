@@ -35,6 +35,12 @@ type SymbolBody struct {
 	Source string `json:"source" yaml:"source"`
 }
 
+// SymbolBody kinds the Python reader writes.
+const (
+	symbolBodyFunc = "func"
+	symbolBodyType = "type"
+)
+
 // PackageEvidence summarizes static source evidence for one package.
 type PackageEvidence struct {
 	Path                string       `json:"path"`
@@ -85,6 +91,9 @@ type PackageEvidence struct {
 	// folder. They get no edge, rather than one to the nearest package above
 	// the path.
 	UnresolvedRelativeImports int `json:"unresolvedRelativeImports,omitempty"`
+	// ParseFailures counts Python files the parser rejected. They stay in
+	// Files, but their declarations and imports are missing.
+	ParseFailures int `json:"parseFailures,omitempty"`
 	// Worker / queue / CLI / ingest (language-neutral; finders fill these).
 	JobHandlerImpl      bool `json:"jobHandlerImpl,omitempty"`      // Kind+Validate+Run on one concrete type
 	JobRegisterExport   bool `json:"jobRegisterExport,omitempty"`   // exported Register
