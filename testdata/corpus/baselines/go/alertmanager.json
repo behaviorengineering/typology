@@ -463,10 +463,6 @@
     {
       "id": "go:test__with_api_v2__go:test__testutils",
       "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:ui__mantine-ui__src__components__typescript:ui__mantine-ui__src__pages",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     }
   ]
 }

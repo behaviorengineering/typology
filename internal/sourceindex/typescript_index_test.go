@@ -280,3 +280,57 @@ func TestBuildTypeScript_resolvesTSConfigPathsAndBaseURL(t *testing.T) {
 		t.Errorf("UnresolvedAliasImports = %d, want 2: ~/missing matched paths, @/ is alias-shaped", ev.UnresolvedAliasImports)
 	}
 }
+
+func TestBuildTypeScript_onlyTopLevelDeclarationsAreExports(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "package.json"), `{"name":"shop"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "src", "orders", "orders.ts"), `export function placeOrder(id: string): string {
+  const total = 1
+  function audit(): void {}
+  audit()
+  return id + total
+}
+
+export class OrderBook {
+  add(): number {
+    const count = 2
+    return count
+  }
+}
+
+export const label = (): string => {
+  const prefix = "order"
+  return prefix
+}
+
+const hidden = 3
+export namespace Orders {
+  export const visible = hidden
+  const internal = 4
+}
+`)
+	idx, _, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ev := idx.Packages["src/orders"]
+	for _, local := range []string{"total", "audit", "count", "prefix", "hidden", "internal"} {
+		if containsString(ev.ExportedDecls, local) || containsString(ev.ExportedFuncs, local) {
+			t.Errorf("%s is local but was exported: decls=%v funcs=%v", local, ev.ExportedDecls, ev.ExportedFuncs)
+		}
+	}
+	for _, name := range []string{"placeOrder", "label"} {
+		if !containsString(ev.ExportedFuncs, name) {
+			t.Errorf("ExportedFuncs = %v, want %s", ev.ExportedFuncs, name)
+		}
+	}
+	for _, name := range []string{"OrderBook", "visible"} {
+		if !containsString(ev.ExportedDecls, name) {
+			t.Errorf("ExportedDecls = %v, want %s", ev.ExportedDecls, name)
+		}
+	}
+	if !containsString(ev.ExportedMethods, "OrderBook.add") {
+		t.Errorf("ExportedMethods = %v, want OrderBook.add through its class", ev.ExportedMethods)
+	}
+}

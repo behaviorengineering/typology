@@ -5,14 +5,6 @@
   "edges": 757,
   "wrongWay": [
     {
-      "id": "typescript:libs__lib-mongodb__src__locks__typescript:libs__lib-services__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:libs__lib-mongodb__src__locks__typescript:packages__service-core-benchmarks__src__implementations__replication__mongodb",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:libs__lib-mongodb__src__types__typescript:libs__lib-services__src__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -30,10 +22,6 @@
     },
     {
       "id": "typescript:libs__lib-services__src__alerts__typescript:libs__lib-services__src__errors",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:libs__lib-services__src__ip__typescript:packages__service-errors__src",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -62,22 +50,6 @@
     },
     {
       "id": "typescript:modules__module-convex__src__types__typescript:packages__types__src__config",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:modules__module-mongodb-storage__src__migrations__db__migrations__typescript:libs__lib-services__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:modules__module-mongodb-storage__src__migrations__db__migrations__typescript:modules__module-mongodb-storage__src__storage",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:modules__module-mongodb-storage__src__migrations__db__migrations__typescript:modules__module-mongodb-storage__src__types",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:modules__module-mongodb-storage__src__migrations__db__migrations__typescript:packages__service-core__src__util__config__sync-rules__impl",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {

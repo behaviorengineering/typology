@@ -87,7 +87,8 @@ func collectTSInjectDecorator(n *gts.Node, lang *gts.Language, src []byte, pkgPa
 		return
 	}
 	fn := call.ChildByFieldName("function", lang)
-	if fn == nil || fn.Type(lang) != "identifier" || fn.Text(src) != "inject" {
+	// InversifyJS spells the decorator inject; NestJS spells it Inject.
+	if fn == nil || fn.Type(lang) != tsIdentifierNode || (fn.Text(src) != "inject" && fn.Text(src) != "Inject") {
 		return
 	}
 	args := call.ChildByFieldName("arguments", lang)
@@ -97,7 +98,7 @@ func collectTSInjectDecorator(n *gts.Node, lang *gts.Language, src []byte, pkgPa
 	arg := args.NamedChild(0)
 	conf := SymbolConfidenceInferred
 	id := ""
-	if arg != nil && arg.Type(lang) == "identifier" {
+	if arg != nil && arg.Type(lang) == tsIdentifierNode {
 		conf = SymbolConfidenceExtracted
 		id = strings.TrimSpace(arg.Text(src))
 	}
@@ -130,7 +131,7 @@ func collectTSImplementsType(n *gts.Node, lang *gts.Language, src []byte, pkgPat
 		return
 	}
 	switch n.Type(lang) {
-	case "type_identifier", "identifier", "nested_type_identifier":
+	case "type_identifier", tsIdentifierNode, "nested_type_identifier":
 		name := strings.TrimSpace(n.Text(src))
 		if name != "" {
 			appendSymbolFact(pkgPath, relFile, TSSymbolFact{
@@ -165,7 +166,7 @@ func collectTSMemberAccess(n *gts.Node, lang *gts.Language, src []byte, pkgPath,
 		}
 		objName := ""
 		conf := SymbolConfidenceInferred
-		if obj.Type(lang) == "identifier" {
+		if obj.Type(lang) == tsIdentifierNode {
 			objName = strings.TrimSpace(obj.Text(src))
 			conf = SymbolConfidenceExtracted
 		}

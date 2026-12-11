@@ -5,35 +5,11 @@
   "edges": 116,
   "wrongWay": [
     {
-      "id": "typescript:src__background__messaging__typescript:src__background__clients",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__background__messaging__typescript:src__background__controllers",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:src__background__operators__typescript:src__background__operators__impls",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:src__background__operators__typescript:src__background__repositories",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__console__completion__components__typescript:src__shared",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__console__components__typescript:src__console__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__console__components__typescript:src__shared",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__console__styles__typescript:src__console__clients",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
