@@ -5,12 +5,16 @@
   "edges": 1019,
   "wrongWay": [
     {
+      "id": "typescript:apps__book-server__src__common__plugins__global__typescript:apps__book-server__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+    },
+    {
       "id": "typescript:apps__book-server__src__graphql__transformer__typescript:apps__book-server__src__common__interfaces",
       "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__book-server__src__graphql__typescript:apps__book-server__src",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
+      "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__graphql__typescript:apps__book-server__src__common__interfaces",
@@ -30,15 +34,15 @@
     },
     {
       "id": "typescript:apps__book-server__src__lib__cloudflare__R2__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__lib__cookie__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__lib__discord__typescript:apps__book-server__src",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
+      "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__lib__discord__typescript:packages__library__src__utils",
@@ -46,23 +50,27 @@
     },
     {
       "id": "typescript:apps__book-server__src__lib__jwt__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__lib__mongo__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__lib__mq__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__lib__redis__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "typescript:apps__book-server__src__routes__files__v3__typescript:apps__book-server__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__services__BookDeployService__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__services__WriterService__typescript:apps__book-server__src__common__interfaces",
@@ -81,44 +89,28 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:apps__cron__scripts__typescript:packages__scripts__src__ssm",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+      "id": "typescript:apps__cron__src__common__plugins__global__typescript:apps__cron__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__cron__src__lib__db__typescript:apps__cron__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__cron__src__lib__discord__typescript:apps__cron__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__cron__src__lib__redis__typescript:apps__cron__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "typescript:apps__server__scripts__typescript:apps__server",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+      "id": "typescript:apps__cron__src__routes__posts__v1__typescript:apps__cron__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "typescript:apps__server__scripts__typescript:apps__server__src",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__scripts__typescript:apps__server__src__lib__db",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__server__scripts__typescript:apps__server__src__lib__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__server__scripts__typescript:packages__database__src__velog-redis",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__server__scripts__typescript:packages__scripts__src__ssm",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+      "id": "typescript:apps__server__src__common__plugins__global__typescript:apps__server__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__graphql__helpers__typescript:apps__server__src__common__interfaces",
@@ -142,35 +134,35 @@
     },
     {
       "id": "typescript:apps__server__src__graphql__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__aws__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__b2Manager__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__cloudflare__turnstile__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__cookie__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__db__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__discord__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__elasticSearch__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__elasticSearch__typescript:apps__server__src__services__UserService",
@@ -178,27 +170,39 @@
     },
     {
       "id": "typescript:apps__server__src__lib__graphcdn__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__jwt__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__redis__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__lib__utils__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "typescript:apps__server__src__routes__auth__v3__social__typescript:apps__server__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "typescript:apps__server__src__routes__files__v3__typescript:apps__server__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__services__AdService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "typescript:apps__server__src__services__AuthService__typescript:apps__server__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__services__ExternalIntegrationService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__services__FollowUser__typescript:apps__server__src__services__UserService",
@@ -206,7 +210,7 @@
     },
     {
       "id": "typescript:apps__server__src__services__ImageService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__services__ImageService__typescript:apps__server__src__services__UserService",
@@ -230,23 +234,27 @@
     },
     {
       "id": "typescript:apps__server__src__services__PostService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__services__SearchService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__services__SocialService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__server__src__services__TagService__typescript:apps__server__src__services__UserService",
       "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
+      "id": "typescript:apps__server__src__services__UserService__typescript:apps__server__src",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+    },
+    {
       "id": "typescript:apps__server__src__template__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__web__src__app__(list)__feed__typescript:apps__web__src",

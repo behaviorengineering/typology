@@ -17,6 +17,12 @@ import (
 
 const maxTypeScriptFileBytes int64 = 8 << 20
 
+// tsSourceExts are the TypeScript source extensions a bin or import maps to.
+var tsSourceExts = []string{".ts", ".tsx", ".mts", ".cts"}
+
+// tsResolvableExts are the extensions tsc tries for an import with none.
+var tsResolvableExts = append(append([]string{}, tsSourceExts...), ".d.ts", ".js", ".jsx", ".mjs", ".cjs")
+
 // tsIdentifierNode is the tree-sitter node type of a plain name.
 const tsIdentifierNode = "identifier"
 
@@ -111,6 +117,7 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 		ev := index.Packages[key]
 		ev.SkippedFolderImports = c.skippedFolder
 		ev.UnresolvedAliasImports = c.unresolvedAlias
+		ev.UnresolvedRelativeImports = c.unresolvedRelative
 		index.Packages[key] = ev
 	}
 	return index, graph, nil
@@ -712,7 +719,7 @@ func markBinEntrypoints(absRepo string, roots []tsrepo.Root, index Index) error 
 // names, mapping a .js name to its .ts source, or "" when there is none.
 func tsSourceFile(abs string) string {
 	base := trimTSExt(abs)
-	for _, ext := range []string{".ts", ".tsx", ".mts", ".cts"} {
+	for _, ext := range tsSourceExts {
 		if isFile(base + ext) {
 			return base + ext
 		}
@@ -722,14 +729,15 @@ func tsSourceFile(abs string) string {
 
 // tsImportCounts are the imports of one package that got no edge, by reason.
 type tsImportCounts struct {
-	skippedFolder   int
-	unresolvedAlias int
+	skippedFolder      int
+	unresolvedAlias    int
+	unresolvedRelative int
 }
 
 // collectTypeScriptImportGraph resolves each package's imports to first-party
 // packages. It also returns, per importing package, the imports that got no
-// edge because they point into a skipped folder or are aliases that resolve
-// nowhere.
+// edge because they point into a skipped folder, or are aliases or relative
+// paths that resolve to no file.
 func collectTypeScriptImportGraph(
 	absRepo string,
 	pkgs map[string]typescriptPkg,
@@ -760,6 +768,11 @@ func collectTypeScriptImportGraph(
 			case res.unresolvedAlias:
 				c := counts[path]
 				c.unresolvedAlias++
+				counts[path] = c
+				continue
+			case res.unresolvedRelative:
+				c := counts[path]
+				c.unresolvedRelative++
 				counts[path] = c
 				continue
 			}
@@ -799,6 +812,8 @@ type tsImportResult struct {
 	intoSkipped bool
 	// unresolvedAlias marks an alias-shaped import that resolves to no file.
 	unresolvedAlias bool
+	// unresolvedRelative marks a relative import whose target does not exist.
+	unresolvedRelative bool
 }
 
 // resolve follows the order tsc uses: relative paths, then the nearest
@@ -809,7 +824,15 @@ func (r tsImportResolver) resolve(from typescriptPkg, spec string) tsImportResul
 		return tsImportResult{}
 	}
 	if strings.HasPrefix(spec, ".") {
-		return r.atPath(filepath.Clean(filepath.Join(from.AbsDir, spec)))
+		abs := filepath.Clean(filepath.Join(from.AbsDir, spec))
+		res := r.atPath(abs)
+		// A missing file in an existing folder, such as build-time codegen
+		// beside committed code, still belongs to that folder's package. A
+		// missing folder would climb to an unrelated ancestor instead.
+		if !res.intoSkipped && !tsTargetExists(abs) && !isDir(filepath.Dir(abs)) {
+			return tsImportResult{unresolvedRelative: true}
+		}
+		return res
 	}
 	aliases := r.aliasesFor(from.AbsDir)
 	if targets, ok := aliases.Match(spec); ok {
@@ -889,7 +912,7 @@ func tsTargetExists(abs string) bool {
 		return true
 	}
 	base := trimTSExt(abs)
-	for _, ext := range []string{".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".jsx", ".mjs", ".cjs"} {
+	for _, ext := range tsResolvableExts {
 		if isFile(base + ext) {
 			return true
 		}

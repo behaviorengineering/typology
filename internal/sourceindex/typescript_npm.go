@@ -35,8 +35,8 @@ func ReadNPMPackageName(dir string) (string, error) {
 }
 
 // ReadNPMBin returns the files package.json "bin" names in dir, relative to
-// dir. bin may be one path or a map from command name to path. A missing
-// package.json or bin returns none.
+// dir. The bin field may be one path or a map from command name to path. A
+// missing package.json or bin returns none.
 func ReadNPMBin(dir string) ([]string, error) {
 	const op = "sourceindex.ReadNPMBin"
 	//nolint:gosec // G304: dir is a harvest root; basename is the fixed package.json.

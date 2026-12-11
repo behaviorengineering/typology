@@ -377,3 +377,28 @@ func TestBuildTypeScript_entrypoints(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildTypeScript_relativeImportsOfMissingFilesGetNoEdge(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "package.json"), `{"name":"shop"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "src", "main.ts"), "export const app = 1\n")
+	mustWriteTS(t, filepath.Join(root, "src", "orders", "model.ts"), "export const model = 1\n")
+	mustWriteTS(t, filepath.Join(root, "src", "orders", "service", "service.ts"),
+		"import { Order } from \"../../@codegen/order.model\"\n"+
+			"import { model } from \"../model.js\"\n"+
+			"import { old } from \"../../../dist/old\"\n"+
+			"import { keys } from \"../keys.generated\"\n"+
+			"export const service = model + old + Order + keys\n")
+	idx, graph, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := graph["src/orders/service"]; len(got) != 1 || got[0] != "src/orders" {
+		t.Fatalf("service edges = %v, want only src/orders: the missing @codegen folder must not climb to src, and the missing keys file still belongs to src/orders", got)
+	}
+	ev := idx.Packages["src/orders/service"]
+	if ev.UnresolvedRelativeImports != 1 || ev.SkippedFolderImports != 1 {
+		t.Fatalf("unresolved relative = %d, skipped = %d; want 1 and 1", ev.UnresolvedRelativeImports, ev.SkippedFolderImports)
+	}
+}

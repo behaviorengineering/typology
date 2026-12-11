@@ -2,7 +2,7 @@
   "repo": "pezzo",
   "commit": "5bd81aa054800f876d0924f867382565dbc7ca1e",
   "nodes": 98,
-  "edges": 352,
+  "edges": 345,
   "wrongWay": [
     {
       "id": "typescript:apps__console__src__components__prompts__editor__ProviderSelector__typescript:apps__console__src",
@@ -50,18 +50,6 @@
     },
     {
       "id": "typescript:apps__console__src__lib__utils__typescript:apps__server__src__app__analytics",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__app__identity__inputs__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__app__identity__models__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__app__prompts__inputs__typescript:apps__server__src",
       "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
