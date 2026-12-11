@@ -1,0 +1,68 @@
+{
+  "repo": "ctfd",
+  "commit": "794de5d3bb366118673a39bb5467f48f3c289983",
+  "nodes": 46,
+  "edges": 45,
+  "wrongWay": [
+    {
+      "id": "python:CTFd__plugins__dynamic_challenges__migrations__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__plugins__flags__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__schemas__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__challenges__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__crypto__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__csv__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__dates__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__email__providers__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__encoding__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__events__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__git__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__modules__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__scoreboard__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__scores__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:migrations__versions__python:CTFd",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    }
+  ]
+}

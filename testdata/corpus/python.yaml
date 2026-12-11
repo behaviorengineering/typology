@@ -1,0 +1,72 @@
+# Python corpus: public repositories that typology is measured against before
+# a change to its Python reader or recogniser merges. Between them they show
+# a module-level container behind a global accessor, dependency-injector,
+# injector and lagom containers, FastAPI Depends, Flask current_app, dotted
+# and relative first-party imports, TYPE_CHECKING blocks, src layouts and
+# Python projects that sit below the repository root.
+#
+# Rules for adding a repository:
+#   - Public, with a permissive licence (MIT, BSD or Apache-2.0) over the
+#     whole repository, with no folder under another licence.
+#   - Pinned to a full commit sha, never a branch or tag.
+#   - The reason says where the pattern shows, after reading the code.
+#   - No modules field: it scopes Go modules only.
+#
+# Baselines live in testdata/corpus/baselines/python/<name>.json.
+# Run: make corpus. Accept a reviewed diff: make corpus-update.
+repos:
+  - name: private-gpt
+    url: https://github.com/zylon-ai/private-gpt
+    commit: 80be96c32428589979426c3fc9322275777f7c03
+    licence: Apache-2.0
+    pattern: framework
+    reason: >-
+      injector: private_gpt/di.py builds Injector(auto_bind=True), binds
+      Settings, and keeps it in a module-level _global_injector behind
+      get_injector(). 108 files take constructor injection with @inject, and
+      routers read services with request.state.injector.get(...). FastAPI
+      routers use Depends(authenticated). Every first-party import is dotted
+      (private_gpt.x.y), 132 files have a TYPE_CHECKING block, and
+      private_gpt/__main__.py starts the server.
+
+  - name: mlrun
+    url: https://github.com/mlrun/mlrun
+    commit: 6e3a643d10110f5cbf1155121569f06ad6455172
+    licence: Apache-2.0
+    pattern: framework
+    reason: >-
+      dependency-injector: seven DeclarativeContainer classes, such as
+      RunDBContainer in mlrun/db/factory.py and ServiceContainer in
+      server/py/framework/service/__init__.py, which calls container.wire().
+      Routers in server/py/framework/routers take
+      Provide[framework.service.ServiceContainer.service] markers. 270 files
+      in mlrun/ use relative imports, and the 473 files under server/py import
+      each other as framework.* and services.* with no Python project of
+      their own.
+
+  - name: flux0
+    url: https://github.com/flux0-ai/flux0
+    commit: 8d04176642b091ddb5c5020486f353d4e824460b
+    licence: Apache-2.0
+    pattern: framework
+    reason: >-
+      lagom: setup_container in packages/server/src/flux0_server/main.py
+      builds a lagom Container and fills it with c[Type] = ...;
+      container_factory.py and flux0_api/dependency_injection.py read it back
+      with container[Type], and the second imports lagom inside a try block.
+      Six Python projects sit below the repository root under packages/, each
+      with its own pyproject.toml and src layout. FastAPI routers in
+      packages/api use Depends.
+
+  - name: ctfd
+    url: https://github.com/CTFd/CTFd
+    commit: 794de5d3bb366118673a39bb5467f48f3c289983
+    licence: Apache-2.0
+    pattern: accessor
+    reason: >-
+      Flask: create_app in CTFd/__init__.py wires the app, and 27 files read
+      it back through current_app, mostly current_app.config. Module-level
+      extension objects, db = SQLAlchemy() in CTFd/models/__init__.py and
+      cache = CTFdCache() in CTFd/cache/__init__.py, are imported by 50 files.
+      CTFd/forms/setup.py and CTFd/constants/setup.py are modules named like
+      a project marker.
