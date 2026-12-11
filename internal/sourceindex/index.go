@@ -135,6 +135,15 @@ type PackageEvidence struct {
 	// ImportsTestFramework marks a production file importing testing, testify,
 	// ginkgo, gomega or gomock: evidence the package exists to support tests.
 	ImportsTestFramework bool `json:"importsTestFramework,omitempty"`
+	// HoldsDIContainer marks a package that creates a DI framework container
+	// (dig, fx or do) and keeps it in a package-level variable or a field.
+	HoldsDIContainer bool `json:"holdsDIContainer,omitempty"`
+	// ServiceBagTypes are exported container-named structs whose fields hold
+	// types from three or more other first-party packages.
+	ServiceBagTypes []string `json:"serviceBagTypes,omitempty"`
+	// serviceBagImports maps each exported container-named struct to the
+	// import paths its fields hold types from, before the first-party filter.
+	serviceBagImports map[string][]string
 }
 
 // HasStaticAnchor reports whether the package has at least one exported symbol
@@ -184,12 +193,19 @@ func BuildInModules(repoRoot string, modules []gorepo.Module) (Index, error) {
 	if err != nil {
 		return Index{}, err
 	}
+	modulePaths := make([]string, 0, len(modules))
+	for _, mod := range modules {
+		if path := strings.TrimSpace(mod.Path); path != "" {
+			modulePaths = append(modulePaths, path)
+		}
+	}
 	index := Index{Packages: make(map[string]PackageEvidence, len(pkgs))}
 	for _, pkg := range pkgs {
 		ev, err := scanPackage(absRepo, pkg)
 		if err != nil {
 			return Index{}, err
 		}
+		ev.ServiceBagTypes = firstPartyServiceBags(ev.serviceBagImports, modulePaths)
 		absDir, err := filepath.Abs(pkg.Dir)
 		if err != nil {
 			return Index{}, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.Build", "abs package dir").
@@ -338,6 +354,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	handlerMethods := map[string]map[string]bool{} // receiver -> method names
 	contract := contractTally{generators: map[string]struct{}{}}
 	shape := constructorShapes{interfaces: map[string]struct{}{}, results: map[string]struct{}{}}
+	containers := newContainerShapes()
 	for _, file := range files {
 		// go list GoFiles omits tests; skip explicitly so serving signals stay production-only.
 		if strings.HasSuffix(file, "_test.go") {
@@ -361,6 +378,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 				With("file", abs)
 		}
 		contract.add(parsed)
+		containers.add(parsed)
 		if ev.PackageDoc == "" && parsed.Doc != nil {
 			ev.PackageDoc = compactPackageDoc(parsed.Doc.Text())
 		}
@@ -549,6 +567,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	ev.DeliveryHint = deliveryHint(ev, httpSurfaceIdent)
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	ev.ConstructorReturnsInterface = shape.returnsOwnInterface()
+	ev.HoldsDIContainer, ev.serviceBagImports = containers.result()
 	return ev, nil
 }
 

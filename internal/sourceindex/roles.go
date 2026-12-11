@@ -514,6 +514,9 @@ func hasPromptSignal(ev PackageEvidence) bool {
 }
 
 func hasContainerSignal(ev PackageEvidence) bool {
+	if ev.Language == LangGo {
+		return hasGoContainerShape(ev)
+	}
 	return hasContainerType(ev) && hasContainerLifecycle(ev)
 }
 
@@ -977,21 +980,46 @@ func promptEvidence(ev PackageEvidence) []string {
 	return []string{"prompt_instruction_exports"}
 }
 
-// looksLikeContainer reports runtime DI hubs, lifecycle bootstrap, and service registries.
+// looksLikeContainer reports dependency containers. A Go package qualifies by
+// structure: it keeps a DI framework container it creates, or it exports a
+// named service bag beside a lifecycle function. Python and TypeScript still
+// start from a container-named type, until their own recognisers land.
 func looksLikeContainer(ev PackageEvidence, internalOut int) bool {
 	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
 		return false
 	}
+	if ev.Language == LangGo {
+		return hasGoContainerShape(ev)
+	}
 	return internalOut >= 2 && hasContainerType(ev) && hasContainerLifecycle(ev)
+}
+
+func hasGoContainerShape(ev PackageEvidence) bool {
+	return ev.HoldsDIContainer || hasServiceBag(ev)
+}
+
+// hasServiceBag reports a named service bag with a lifecycle function, such as
+// Init or New, or New followed by the bag's name.
+func hasServiceBag(ev PackageEvidence) bool {
+	if len(ev.ServiceBagTypes) == 0 {
+		return false
+	}
+	if hasContainerLifecycle(ev) {
+		return true
+	}
+	for _, bag := range ev.ServiceBagTypes {
+		for _, fn := range ev.ExportedFuncs {
+			if fn == constructorNew+bag {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func hasContainerType(ev PackageEvidence) bool {
 	for _, name := range ev.ExportedDecls {
-		switch name {
-		case "Runtime", "Container", "App", "Registry", "Environment", "DIContainer":
-			return true
-		}
-		if strings.HasSuffix(name, "Runtime") || strings.HasSuffix(name, "Container") {
+		if isContainerTypeName(name) {
 			return true
 		}
 	}
@@ -1021,6 +1049,16 @@ func hasContainerLifecycle(ev PackageEvidence) bool {
 }
 
 func containerEvidence(ev PackageEvidence) []string {
+	if ev.Language == LangGo {
+		var evidence []string
+		if ev.HoldsDIContainer {
+			evidence = append(evidence, "di_framework_holder")
+		}
+		if hasServiceBag(ev) {
+			evidence = append(evidence, "service_bag")
+		}
+		return evidence
+	}
 	evidence := []string{"container_hub"}
 	if hasContainerType(ev) {
 		evidence = append(evidence, "container_type")
