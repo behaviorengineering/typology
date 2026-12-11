@@ -334,3 +334,71 @@ export namespace Orders {
 		t.Errorf("ExportedMethods = %v, want OrderBook.add through its class", ev.ExportedMethods)
 	}
 }
+
+func TestBuildTypeScript_entrypoints(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "package.json"),
+		`{"name":"shop","main":"./src/lib/util.ts","bin":{"shop":"./src/tool/cli.js","built":"./dist/run.js"},"scripts":{"start":"node src/scripts/seed.ts"}}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "src", "server", "main.ts"),
+		"declare const NestFactory: { create(m: unknown): Promise<{ listen(p: number): Promise<void> }> }\n"+
+			"declare const AppModule: unknown\n"+
+			"async function bootstrap(): Promise<void> {\n  const app = await NestFactory.create(AppModule)\n  await app.listen(3000)\n}\n"+
+			"bootstrap()\n")
+	mustWriteTS(t, filepath.Join(root, "src", "cli", "index.ts"), "async function main(): Promise<void> {}\nmain().catch(() => process.exit(1))\n")
+	mustWriteTS(t, filepath.Join(root, "src", "worker", "index.ts"), "async function start(): Promise<void> {}\nvoid start()\n")
+	mustWriteTS(t, filepath.Join(root, "src", "esm", "index.ts"),
+		"declare const NestFactory: { create(m: unknown): Promise<unknown> }\nawait NestFactory.create({})\n")
+	mustWriteTS(t, filepath.Join(root, "src", "tool", "cli.ts"), "export const tool = 1\n")
+	mustWriteTS(t, filepath.Join(root, "src", "lib", "util.ts"),
+		"export function main(): void {}\nexport function later(): void {\n  run()\n}\nfunction run(): void {}\nexport const ok = check()\nfunction check(): boolean { return true }\n")
+	mustWriteTS(t, filepath.Join(root, "src", "scripts", "seed.ts"), "export const seed = 1\n")
+	idx, graph, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for pkg, want := range map[string]bool{
+		"src/server":  true,
+		"src/cli":     true,
+		"src/worker":  true,
+		"src/esm":     true,
+		"src/tool":    true,
+		"src/lib":     false,
+		"src/scripts": false,
+	} {
+		if got := idx.Packages[pkg].HasMain; got != want {
+			t.Errorf("%s HasMain = %v, want %v", pkg, got, want)
+		}
+	}
+	topo := sourceindex.BuildRoleTopology(idx, graph)
+	for _, n := range topo.Packages {
+		if n.Path == "src/server" && n.Role != sourceindex.RoleEntrypoint {
+			t.Errorf("src/server role = %q, want entrypoint", n.Role)
+		}
+	}
+}
+
+func TestBuildTypeScript_relativeImportsOfMissingFilesGetNoEdge(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "package.json"), `{"name":"shop"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "src", "main.ts"), "export const app = 1\n")
+	mustWriteTS(t, filepath.Join(root, "src", "orders", "model.ts"), "export const model = 1\n")
+	mustWriteTS(t, filepath.Join(root, "src", "orders", "service", "service.ts"),
+		"import { Order } from \"../../@codegen/order.model\"\n"+
+			"import { model } from \"../model.js\"\n"+
+			"import { old } from \"../../../dist/old\"\n"+
+			"import { keys } from \"../keys.generated\"\n"+
+			"export const service = model + old + Order + keys\n")
+	idx, graph, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := graph["src/orders/service"]; len(got) != 1 || got[0] != "src/orders" {
+		t.Fatalf("service edges = %v, want only src/orders: the missing @codegen folder must not climb to src, and the missing keys file still belongs to src/orders", got)
+	}
+	ev := idx.Packages["src/orders/service"]
+	if ev.UnresolvedRelativeImports != 1 || ev.SkippedFolderImports != 1 {
+		t.Fatalf("unresolved relative = %d, skipped = %d; want 1 and 1", ev.UnresolvedRelativeImports, ev.SkippedFolderImports)
+	}
+}

@@ -17,6 +17,12 @@ import (
 
 const maxTypeScriptFileBytes int64 = 8 << 20
 
+// tsSourceExts are the TypeScript source extensions a bin or import maps to.
+var tsSourceExts = []string{".ts", ".tsx", ".mts", ".cts"}
+
+// tsResolvableExts are the extensions tsc tries for an import with none.
+var tsResolvableExts = append(append([]string{}, tsSourceExts...), ".d.ts", ".js", ".jsx", ".mjs", ".cjs")
+
 // tsIdentifierNode is the tree-sitter node type of a plain name.
 const tsIdentifierNode = "identifier"
 
@@ -59,6 +65,7 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 			return Index{}, nil, err
 		}
 	}
+	allRoots := roots
 	roots = tsrepo.OutermostRoots(roots)
 	if len(roots) == 0 {
 		return Index{Packages: map[string]PackageEvidence{}}, map[string][]string{}, nil
@@ -102,11 +109,15 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 		}
 	}
 
+	if err := markBinEntrypoints(absRepo, allRoots, index); err != nil {
+		return Index{}, nil, err
+	}
 	graph, counts := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
 	for key, c := range counts {
 		ev := index.Packages[key]
 		ev.SkippedFolderImports = c.skippedFolder
 		ev.UnresolvedAliasImports = c.unresolvedAlias
+		ev.UnresolvedRelativeImports = c.unresolvedRelative
 		index.Packages[key] = ev
 	}
 	return index, graph, nil
@@ -255,6 +266,9 @@ func scanTypeScriptPackage(
 			defer tree.Release()
 			root := tree.RootNode()
 			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
+			if hasTopLevelEntryCall(root, lang, raw) {
+				ev.HasMain = true
+			}
 			if symbolFactsByPkg != nil {
 				walkTSNodeSymbols(root, lang, raw, normalizePath(ev.Path), normalizePath(rel))
 			}
@@ -617,16 +631,113 @@ func markTypeScriptImport(ev *PackageEvidence, spec string) {
 	}
 }
 
+// tsEntryCalls are the functions whose top-level call marks an entry file.
+var tsEntryCalls = map[string]struct{}{
+	"main": {}, "bootstrap": {}, "start": {}, "run": {}, "serve": {}, "NestFactory.create": {},
+}
+
+// hasTopLevelEntryCall reports whether a file's own statements, not a
+// function body, call main, bootstrap, start, run, serve or
+// NestFactory.create. The call may sit behind void or await, or start a
+// chain such as main().catch(...).
+func hasTopLevelEntryCall(root *gts.Node, lang *gts.Language, src []byte) bool {
+	for i := 0; i < root.NamedChildCount(); i++ {
+		stmt := root.NamedChild(i)
+		if stmt == nil || stmt.Type(lang) != "expression_statement" || stmt.NamedChildCount() == 0 {
+			continue
+		}
+		if isTSEntryCall(stmt.NamedChild(0), lang, src) {
+			return true
+		}
+	}
+	return false
+}
+
+func isTSEntryCall(expr *gts.Node, lang *gts.Language, src []byte) bool {
+	for expr != nil {
+		switch expr.Type(lang) {
+		case "await_expression", "unary_expression", "parenthesized_expression":
+			if expr.Type(lang) == "unary_expression" && !strings.HasPrefix(expr.Text(src), "void") {
+				return false
+			}
+			if expr.NamedChildCount() == 0 {
+				return false
+			}
+			expr = expr.NamedChild(expr.NamedChildCount() - 1)
+		case "call_expression":
+			fn := expr.ChildByFieldName("function", lang)
+			if fn == nil {
+				return false
+			}
+			if _, ok := tsEntryCalls[strings.Join(strings.Fields(fn.Text(src)), "")]; ok {
+				return true
+			}
+			if fn.Type(lang) != "member_expression" {
+				return false
+			}
+			expr = fn.ChildByFieldName("object", lang)
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// markBinEntrypoints marks the package holding each source file that a
+// package.json bin names. A bin that points at built output, such as
+// dist/cli.js, has no source file and marks nothing. The main field and
+// start scripts are not read.
+func markBinEntrypoints(absRepo string, roots []tsrepo.Root, index Index) error {
+	for _, root := range roots {
+		bins, err := ReadNPMBin(root.Dir)
+		if err != nil {
+			return err
+		}
+		for _, bin := range bins {
+			file := tsSourceFile(filepath.Join(root.Dir, filepath.FromSlash(bin)))
+			if file == "" {
+				continue
+			}
+			rel, err := filepath.Rel(absRepo, filepath.Dir(file))
+			if err != nil {
+				continue
+			}
+			key := normalizePath(rel)
+			ev, ok := index.Packages[key]
+			if !ok {
+				continue
+			}
+			ev.HasMain = true
+			ev.DeliveryHint = DeliveryCLI
+			index.Packages[key] = ev
+		}
+	}
+	return nil
+}
+
+// tsSourceFile returns the TypeScript source file an import or bin target
+// names, mapping a .js name to its .ts source, or "" when there is none.
+func tsSourceFile(abs string) string {
+	base := trimTSExt(abs)
+	for _, ext := range tsSourceExts {
+		if isFile(base + ext) {
+			return base + ext
+		}
+	}
+	return ""
+}
+
 // tsImportCounts are the imports of one package that got no edge, by reason.
 type tsImportCounts struct {
-	skippedFolder   int
-	unresolvedAlias int
+	skippedFolder      int
+	unresolvedAlias    int
+	unresolvedRelative int
 }
 
 // collectTypeScriptImportGraph resolves each package's imports to first-party
 // packages. It also returns, per importing package, the imports that got no
-// edge because they point into a skipped folder or are aliases that resolve
-// nowhere.
+// edge because they point into a skipped folder, or are aliases or relative
+// paths that resolve to no file.
 func collectTypeScriptImportGraph(
 	absRepo string,
 	pkgs map[string]typescriptPkg,
@@ -657,6 +768,11 @@ func collectTypeScriptImportGraph(
 			case res.unresolvedAlias:
 				c := counts[path]
 				c.unresolvedAlias++
+				counts[path] = c
+				continue
+			case res.unresolvedRelative:
+				c := counts[path]
+				c.unresolvedRelative++
 				counts[path] = c
 				continue
 			}
@@ -696,6 +812,8 @@ type tsImportResult struct {
 	intoSkipped bool
 	// unresolvedAlias marks an alias-shaped import that resolves to no file.
 	unresolvedAlias bool
+	// unresolvedRelative marks a relative import whose target does not exist.
+	unresolvedRelative bool
 }
 
 // resolve follows the order tsc uses: relative paths, then the nearest
@@ -706,7 +824,15 @@ func (r tsImportResolver) resolve(from typescriptPkg, spec string) tsImportResul
 		return tsImportResult{}
 	}
 	if strings.HasPrefix(spec, ".") {
-		return r.atPath(filepath.Clean(filepath.Join(from.AbsDir, spec)))
+		abs := filepath.Clean(filepath.Join(from.AbsDir, spec))
+		res := r.atPath(abs)
+		// A missing file in an existing folder, such as build-time codegen
+		// beside committed code, still belongs to that folder's package. A
+		// missing folder would climb to an unrelated ancestor instead.
+		if !res.intoSkipped && !tsTargetExists(abs) && !isDir(filepath.Dir(abs)) {
+			return tsImportResult{unresolvedRelative: true}
+		}
+		return res
 	}
 	aliases := r.aliasesFor(from.AbsDir)
 	if targets, ok := aliases.Match(spec); ok {
@@ -786,7 +912,7 @@ func tsTargetExists(abs string) bool {
 		return true
 	}
 	base := trimTSExt(abs)
-	for _, ext := range []string{".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".jsx", ".mjs", ".cjs"} {
+	for _, ext := range tsResolvableExts {
 		if isFile(base + ext) {
 			return true
 		}

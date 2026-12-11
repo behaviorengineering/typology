@@ -80,6 +80,11 @@ type PackageEvidence struct {
 	// alias (a tsconfig paths pattern matched, or the import starts with @/,
 	// ~/, ~ or #) but resolve to no file in the repository. They get no edge.
 	UnresolvedAliasImports int `json:"unresolvedAliasImports,omitempty"`
+	// UnresolvedRelativeImports counts relative TypeScript imports whose
+	// target and its folder do not exist, such as an uncommitted codegen
+	// folder. They get no edge, rather than one to the nearest package above
+	// the path.
+	UnresolvedRelativeImports int `json:"unresolvedRelativeImports,omitempty"`
 	// Worker / queue / CLI / ingest (language-neutral; finders fill these).
 	JobHandlerImpl      bool `json:"jobHandlerImpl,omitempty"`      // Kind+Validate+Run on one concrete type
 	JobRegisterExport   bool `json:"jobRegisterExport,omitempty"`   // exported Register
