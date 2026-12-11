@@ -88,3 +88,30 @@ func TestBuildRoleTopology_tinyModule_setsLanguageGo(t *testing.T) {
 		}
 	}
 }
+
+// TestBuildPython_importsInEveryBlock checks that imports under
+// TYPE_CHECKING, in try, in a function, in async with and in a match case
+// all make edges, and that a file the parser rejects is counted.
+func TestBuildPython_importsInEveryBlock(t *testing.T) {
+	t.Parallel()
+	repo := filepath.Join("..", "..", "testdata", "python_imports")
+	idx, graph, err := sourceindex.BuildPython(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"src/audit", "src/billing", "src/ledger", "src/mailer", "src/tracker"}
+	got := graph["src/catalog"]
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("catalog imports=%v want %v", got, want)
+	}
+	broken := idx.Packages["src/broken"]
+	if broken.ParseFailures != 1 {
+		t.Fatalf("broken parseFailures=%d want 1", broken.ParseFailures)
+	}
+	if len(broken.Files) != 2 {
+		t.Fatalf("broken files=%v want both files kept", broken.Files)
+	}
+	if n := idx.Packages["src/catalog"].ParseFailures; n != 0 {
+		t.Fatalf("catalog parseFailures=%d want 0", n)
+	}
+}
