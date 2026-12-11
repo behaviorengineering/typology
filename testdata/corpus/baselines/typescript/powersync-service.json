@@ -2,7 +2,7 @@
   "repo": "powersync-service",
   "commit": "6b7b26d17173be49429666976e26d5cd4813cbe2",
   "nodes": 177,
-  "edges": 758,
+  "edges": 757,
   "wrongWay": [
     {
       "id": "typescript:libs__lib-mongodb__src__locks__typescript:libs__lib-services__src__utils",
@@ -78,10 +78,6 @@
     },
     {
       "id": "typescript:modules__module-mongodb-storage__src__migrations__db__migrations__typescript:packages__service-core__src__util__config__sync-rules__impl",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:modules__module-mongodb__scripts__typescript:modules__module-mongodb",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {

@@ -203,3 +203,42 @@ func mustWriteTS(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 }
+
+func TestBuildTypeScript_importsIntoSkippedFoldersGetNoEdge(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "package.json"), `{"name":"shop"}`+"\n")
+	mustWriteTS(t, filepath.Join(root, "src", "app", "generated", "client.ts"), "export const client = 1\n")
+	mustWriteTS(t, filepath.Join(root, "src", "app", "generated", "index.ts"), "export * from \"./client\"\n")
+	mustWriteTS(t, filepath.Join(root, "src", "app", "build.ts"), "export const built = 1\n")
+	mustWriteTS(t, filepath.Join(root, "src", "app", "index.ts"),
+		"import { client } from \"./generated/client\"\n"+
+			"import * as api from \"./generated\"\n"+
+			"import { built } from \"./build\"\n"+
+			"export const app = client + built + api.client\n")
+	mustWriteTS(t, filepath.Join(root, "src", "orders", "orders.ts"),
+		"import { client } from \"../app/generated/client\"\n"+
+			"import { old } from \"../dist/legacy\"\n"+
+			"export const order = client + old\n")
+	mustWriteTS(t, filepath.Join(root, "src", "billing", "billing.ts"),
+		"import { app } from \"../app\"\n"+
+			"export const bill = app\n")
+	idx, graph, err := sourceindex.BuildTypeScript(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := graph["src/orders"]; len(got) != 0 {
+		t.Fatalf("orders edges = %v, want none: generated and dist must not climb to src/app or src", got)
+	}
+	if got := graph["src/billing"]; len(got) != 1 || got[0] != "src/app" {
+		t.Fatalf("billing edges = %v, want the plain import of src/app", got)
+	}
+	if got := graph["src/app"]; len(got) != 0 {
+		t.Fatalf("app edges = %v, want none: its imports point into generated or at itself", got)
+	}
+	for pkg, want := range map[string]int{"src/app": 2, "src/orders": 2} {
+		if got := idx.Packages[pkg].SkippedFolderImports; got != want {
+			t.Errorf("%s SkippedFolderImports = %d, want %d", pkg, got, want)
+		}
+	}
+}

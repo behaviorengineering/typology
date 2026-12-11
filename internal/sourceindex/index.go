@@ -72,6 +72,10 @@ type PackageEvidence struct {
 	ImportsHTTPFramework bool `json:"importsHttpFramework,omitempty"` // gin/echo/chi/mux/fiber/…
 	HTTPFrameworkRoute   bool `json:"httpFrameworkRoute,omitempty"`   // framework route registration call
 	GRPCServerIdent      bool `json:"grpcServerIdent,omitempty"`
+	// SkippedFolderImports counts TypeScript imports that point into a folder
+	// the reader skips (generated, dist, node_modules and the rest of
+	// tsrepo.SkipDir). They get no edge.
+	SkippedFolderImports int `json:"skippedFolderImports,omitempty"`
 	// Worker / queue / CLI / ingest (language-neutral; finders fill these).
 	JobHandlerImpl      bool `json:"jobHandlerImpl,omitempty"`      // Kind+Validate+Run on one concrete type
 	JobRegisterExport   bool `json:"jobRegisterExport,omitempty"`   // exported Register
