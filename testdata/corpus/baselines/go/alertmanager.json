@@ -1,8 +1,8 @@
 {
   "repo": "alertmanager",
   "commit": "4409c7b80d0bb0c68b3c635ec9999db188eadcb0",
-  "nodes": 88,
-  "edges": 316,
+  "nodes": 89,
+  "edges": 320,
   "wrongWay": [
     {
       "id": "go:api__v2__go:alert",
@@ -463,6 +463,10 @@
     {
       "id": "go:test__with_api_v2__go:test__testutils",
       "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:ui__mantine-ui__src__components__typescript:ui__mantine-ui__src__pages",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     }
   ]
 }

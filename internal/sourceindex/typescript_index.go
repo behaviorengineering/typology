@@ -99,10 +99,11 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 		}
 	}
 
-	graph, skipped := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
-	for key, n := range skipped {
+	graph, counts := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
+	for key, c := range counts {
 		ev := index.Packages[key]
-		ev.SkippedFolderImports = n
+		ev.SkippedFolderImports = c.skippedFolder
+		ev.UnresolvedAliasImports = c.unresolvedAlias
 		index.Packages[key] = ev
 	}
 	return index, graph, nil
@@ -608,79 +609,186 @@ func markTypeScriptImport(ev *PackageEvidence, spec string) {
 	}
 }
 
+// tsImportCounts are the imports of one package that got no edge, by reason.
+type tsImportCounts struct {
+	skippedFolder   int
+	unresolvedAlias int
+}
+
 // collectTypeScriptImportGraph resolves each package's imports to first-party
-// packages. It also returns, per importing package, how many imports pointed
-// into a skipped folder and so got no edge.
+// packages. It also returns, per importing package, the imports that got no
+// edge because they point into a skipped folder or are aliases that resolve
+// nowhere.
 func collectTypeScriptImportGraph(
 	absRepo string,
 	pkgs map[string]typescriptPkg,
 	nameToPath map[string]string,
-) (map[string][]string, map[string]int) {
-	packageKeys := map[string]struct{}{}
+) (map[string][]string, map[string]tsImportCounts) {
+	r := tsImportResolver{
+		absRepo:     absRepo,
+		packageKeys: map[string]struct{}{},
+		nameToPath:  nameToPath,
+		aliases:     map[string]tsrepo.PathAliases{},
+	}
 	for k := range pkgs {
-		packageKeys[k] = struct{}{}
+		r.packageKeys[k] = struct{}{}
 	}
 	graph := map[string][]string{}
-	skipped := map[string]int{}
+	counts := map[string]tsImportCounts{}
 	for path, pkg := range pkgs {
 		seen := map[string]struct{}{}
 		var targets []string
 		for _, spec := range pkg.Imports {
-			target, intoSkipped := resolveTypeScriptImport(absRepo, pkg, spec, packageKeys, nameToPath)
-			if intoSkipped {
-				skipped[path]++
+			res := r.resolve(pkg, spec)
+			switch {
+			case res.intoSkipped:
+				c := counts[path]
+				c.skippedFolder++
+				counts[path] = c
+				continue
+			case res.unresolvedAlias:
+				c := counts[path]
+				c.unresolvedAlias++
+				counts[path] = c
 				continue
 			}
-			if target == "" || target == path {
+			if res.target == "" || res.target == path {
 				continue
 			}
-			if _, dup := seen[target]; dup {
+			if _, dup := seen[res.target]; dup {
 				continue
 			}
-			seen[target] = struct{}{}
-			targets = append(targets, target)
+			seen[res.target] = struct{}{}
+			targets = append(targets, res.target)
 		}
 		if len(targets) > 0 {
 			sort.Strings(targets)
 			graph[path] = targets
 		}
 	}
-	return graph, skipped
+	return graph, counts
 }
 
-// resolveTypeScriptImport returns the first-party package an import points
-// at, or "" for an external or unknown import.
-// A relative import whose target sits inside a folder that tsrepo.SkipDir
-// skips gets no target and intoSkipped is true, instead of resolving to the
-// nearest package above that folder.
-func resolveTypeScriptImport(
-	absRepo string,
-	from typescriptPkg,
-	spec string,
-	packageKeys map[string]struct{},
-	nameToPath map[string]string,
-) (target string, intoSkipped bool) {
+// tsImportResolver resolves TypeScript import specifiers to first-party
+// packages. It caches the tsconfig path aliases that apply to each folder.
+type tsImportResolver struct {
+	absRepo     string
+	packageKeys map[string]struct{}
+	nameToPath  map[string]string
+	aliases     map[string]tsrepo.PathAliases
+}
+
+// tsImportResult is where one import points. At most one field is set.
+type tsImportResult struct {
+	// target is the first-party package, or "" for an external import.
+	target string
+	// intoSkipped marks an import whose target sits inside a folder that
+	// tsrepo.SkipDir skips. It gets no edge, rather than one to the nearest
+	// package above that folder.
+	intoSkipped bool
+	// unresolvedAlias marks an alias-shaped import that resolves to no file.
+	unresolvedAlias bool
+}
+
+// resolve follows the order tsc uses: relative paths, then the nearest
+// tsconfig's paths patterns, then its baseUrl, then package names.
+func (r tsImportResolver) resolve(from typescriptPkg, spec string) tsImportResult {
 	spec = strings.TrimSpace(spec)
 	if spec == "" {
-		return "", false
+		return tsImportResult{}
 	}
 	if strings.HasPrefix(spec, ".") {
-		abs := filepath.Clean(filepath.Join(from.AbsDir, spec))
-		rel, err := filepath.Rel(absRepo, abs)
-		if err != nil {
-			return "", false
-		}
-		return nearestTypeScriptPackage(absRepo, trimTSExt(normalizePath(rel)), packageKeys)
+		return r.atPath(filepath.Clean(filepath.Join(from.AbsDir, spec)))
 	}
-	if p, ok := nameToPath[spec]; ok {
-		return p, false
+	aliases := r.aliasesFor(from.AbsDir)
+	if targets, ok := aliases.Match(spec); ok {
+		for _, t := range targets {
+			if tsTargetExists(t) {
+				return r.atPath(t)
+			}
+		}
+		if len(targets) > 0 {
+			if res := r.atPath(targets[0]); res.intoSkipped {
+				return res
+			}
+		}
+		return tsImportResult{unresolvedAlias: true}
+	}
+	if aliases.BaseURL != "" {
+		if t := filepath.Join(aliases.BaseURL, filepath.FromSlash(spec)); tsTargetExists(t) {
+			return r.atPath(t)
+		}
+	}
+	if p, ok := r.nameToPath[spec]; ok {
+		return tsImportResult{target: p}
 	}
 	if top := NPMImportTop(spec); top != "" {
-		if p, ok := nameToPath[top]; ok {
-			return p, false
+		if p, ok := r.nameToPath[top]; ok {
+			return tsImportResult{target: p}
 		}
 	}
-	return "", false
+	if aliasShaped(spec) {
+		return tsImportResult{unresolvedAlias: true}
+	}
+	return tsImportResult{}
+}
+
+// atPath maps an absolute import target to the nearest package above it.
+func (r tsImportResolver) atPath(abs string) tsImportResult {
+	rel, err := filepath.Rel(r.absRepo, abs)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return tsImportResult{}
+	}
+	pkg, intoSkipped := nearestTypeScriptPackage(r.absRepo, trimTSExt(normalizePath(rel)), r.packageKeys)
+	return tsImportResult{target: pkg, intoSkipped: intoSkipped}
+}
+
+// aliasesFor returns the path aliases from the nearest tsconfig.json at or
+// above dir, inside the repository. A tsconfig that cannot be read maps no
+// imports: its alias imports then count as unresolved, which the summary
+// shows, rather than failing the whole harvest.
+func (r tsImportResolver) aliasesFor(dir string) tsrepo.PathAliases {
+	if a, ok := r.aliases[dir]; ok {
+		return a
+	}
+	var a tsrepo.PathAliases
+	cfg := filepath.Join(dir, "tsconfig.json")
+	switch {
+	case isFile(cfg):
+		if read, err := tsrepo.ReadPathAliases(r.absRepo, cfg); err == nil {
+			a = read
+		}
+	case dir != r.absRepo && filepath.Dir(dir) != dir:
+		a = r.aliasesFor(filepath.Dir(dir))
+	}
+	r.aliases[dir] = a
+	return a
+}
+
+// aliasShaped reports an import that names no npm package: npm names never
+// start with "@/", "~" or "#". "#" is a package.json subpath import.
+func aliasShaped(spec string) bool {
+	return strings.HasPrefix(spec, "@/") || strings.HasPrefix(spec, "~") || strings.HasPrefix(spec, "#")
+}
+
+// tsTargetExists reports whether an import target names a file or folder,
+// trying the extensions tsc tries and mapping a .js import to its source.
+func tsTargetExists(abs string) bool {
+	if _, err := os.Stat(abs); err == nil {
+		return true
+	}
+	base := trimTSExt(abs)
+	for _, ext := range []string{".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".jsx", ".mjs", ".cjs"} {
+		if isFile(base + ext) {
+			return true
+		}
+	}
+	return false
+}
+
+func isFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && !info.IsDir()
 }
 
 // nearestTypeScriptPackage climbs from the repo-relative import target to the
