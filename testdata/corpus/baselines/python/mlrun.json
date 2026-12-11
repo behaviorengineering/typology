@@ -1,8 +1,8 @@
 {
   "repo": "mlrun",
   "commit": "6e3a643d10110f5cbf1155121569f06ad6455172",
-  "nodes": 119,
-  "edges": 598,
+  "nodes": 121,
+  "edges": 671,
   "wrongWay": [
     {
       "id": "python:automation__scripts__clean_pipelines__python:mlrun",
@@ -74,6 +74,10 @@
     },
     {
       "id": "python:mlrun__datastore__python:mlrun__artifacts",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__common",
       "reason": "config (layer 4) imports outer unknown (layer 2)"
     },
     {
@@ -401,12 +405,20 @@
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
+      "id": "python:mlrun__runtimes__python:mlrun__serving",
+      "reason": "locator (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__runtimes__python:mlrun__utils",
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__runtimes__sparkjob__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__runtimes__sparkjob__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__serving__python:mlrun",

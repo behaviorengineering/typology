@@ -145,3 +145,30 @@ func TestBuildPython_fullModuleNames(t *testing.T) {
 		}
 	}
 }
+
+// TestBuildPython_relativeImports checks that relative imports resolve from
+// the importing package, not as top-level names, and that an import that
+// climbs above the top-level package is counted.
+func TestBuildPython_relativeImports(t *testing.T) {
+	t.Parallel()
+	repo := filepath.Join("..", "..", "testdata", "python_relative")
+	idx, graph, err := sourceindex.BuildPython(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for from, want := range map[string][]string{
+		"shop/orders":      {"shop/container"},
+		"shop/orders/deep": {"shop/billing"},
+		"shop/billing":     {"shop/orders"},
+	} {
+		if got := graph[from]; strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Fatalf("%s imports=%v want %v", from, got, want)
+		}
+	}
+	if n := idx.Packages["shop/billing"].UnresolvedRelativeImports; n != 1 {
+		t.Fatalf("billing unresolvedRelativeImports=%d want 1", n)
+	}
+	if n := idx.Packages["shop/orders"].UnresolvedRelativeImports; n != 0 {
+		t.Fatalf("orders unresolvedRelativeImports=%d want 0", n)
+	}
+}
