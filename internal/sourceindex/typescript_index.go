@@ -99,7 +99,12 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 		}
 	}
 
-	graph := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
+	graph, skipped := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
+	for key, n := range skipped {
+		ev := index.Packages[key]
+		ev.SkippedFolderImports = n
+		index.Packages[key] = ev
+	}
 	return index, graph, nil
 }
 
@@ -603,17 +608,29 @@ func markTypeScriptImport(ev *PackageEvidence, spec string) {
 	}
 }
 
-func collectTypeScriptImportGraph(absRepo string, pkgs map[string]typescriptPkg, nameToPath map[string]string) map[string][]string {
+// collectTypeScriptImportGraph resolves each package's imports to first-party
+// packages. It also returns, per importing package, how many imports pointed
+// into a skipped folder and so got no edge.
+func collectTypeScriptImportGraph(
+	absRepo string,
+	pkgs map[string]typescriptPkg,
+	nameToPath map[string]string,
+) (map[string][]string, map[string]int) {
 	packageKeys := map[string]struct{}{}
 	for k := range pkgs {
 		packageKeys[k] = struct{}{}
 	}
 	graph := map[string][]string{}
+	skipped := map[string]int{}
 	for path, pkg := range pkgs {
 		seen := map[string]struct{}{}
 		var targets []string
 		for _, spec := range pkg.Imports {
-			target := resolveTypeScriptImport(absRepo, pkg, spec, packageKeys, nameToPath)
+			target, intoSkipped := resolveTypeScriptImport(absRepo, pkg, spec, packageKeys, nameToPath)
+			if intoSkipped {
+				skipped[path]++
+				continue
+			}
 			if target == "" || target == path {
 				continue
 			}
@@ -628,44 +645,57 @@ func collectTypeScriptImportGraph(absRepo string, pkgs map[string]typescriptPkg,
 			graph[path] = targets
 		}
 	}
-	return graph
+	return graph, skipped
 }
 
+// resolveTypeScriptImport returns the first-party package an import points
+// at, or "" for an external or unknown import.
+// A relative import whose target sits inside a folder that tsrepo.SkipDir
+// skips gets no target and intoSkipped is true, instead of resolving to the
+// nearest package above that folder.
 func resolveTypeScriptImport(
 	absRepo string,
 	from typescriptPkg,
 	spec string,
 	packageKeys map[string]struct{},
 	nameToPath map[string]string,
-) string {
+) (target string, intoSkipped bool) {
 	spec = strings.TrimSpace(spec)
 	if spec == "" {
-		return ""
+		return "", false
 	}
 	if strings.HasPrefix(spec, ".") {
-		target := filepath.Clean(filepath.Join(from.AbsDir, spec))
-		rel, err := filepath.Rel(absRepo, target)
+		abs := filepath.Clean(filepath.Join(from.AbsDir, spec))
+		rel, err := filepath.Rel(absRepo, abs)
 		if err != nil {
-			return ""
+			return "", false
 		}
-		return longestPackagePrefix(trimTSExt(normalizePath(rel)), packageKeys)
+		return nearestTypeScriptPackage(absRepo, trimTSExt(normalizePath(rel)), packageKeys)
 	}
 	if p, ok := nameToPath[spec]; ok {
-		return p
+		return p, false
 	}
 	if top := NPMImportTop(spec); top != "" {
 		if p, ok := nameToPath[top]; ok {
-			return p
+			return p, false
 		}
 	}
-	return ""
+	return "", false
 }
 
-func longestPackagePrefix(rel string, packageKeys map[string]struct{}) string {
+// nearestTypeScriptPackage climbs from the repo-relative import target to the
+// nearest package. Packages are never listed inside a skipped folder, so a
+// skipped folder met before any package means the target sits inside it, and
+// intoSkipped is true. The target's own last segment counts as a folder only
+// when it is a directory on disk, because "./build" may name build.ts.
+func nearestTypeScriptPackage(absRepo, rel string, packageKeys map[string]struct{}) (pkg string, intoSkipped bool) {
 	cur := rel
-	for cur != "" && cur != "." {
+	for first := true; cur != "" && cur != "."; first = false {
 		if _, ok := packageKeys[cur]; ok {
-			return cur
+			return cur, false
+		}
+		if tsrepo.SkipDir(filepath.Base(cur)) && (!first || isDir(filepath.Join(absRepo, filepath.FromSlash(cur)))) {
+			return "", true
 		}
 		parent := normalizePath(filepath.Dir(cur))
 		if parent == cur {
@@ -673,7 +703,12 @@ func longestPackagePrefix(rel string, packageKeys map[string]struct{}) string {
 		}
 		cur = parent
 	}
-	return ""
+	return "", false
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }
 
 func trimTSExt(path string) string {

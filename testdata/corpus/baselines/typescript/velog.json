@@ -1,8 +1,8 @@
 {
   "repo": "velog",
   "commit": "63dcace01e1c87b35a38027f681d9e7c0f210467",
-  "nodes": 214,
-  "edges": 242,
+  "nodes": 213,
+  "edges": 241,
   "wrongWay": [
     {
       "id": "typescript:apps__book-server__src__graphql__resolvers__typescript:apps__web__src",
@@ -143,10 +143,6 @@
     {
       "id": "typescript:apps__web__src__features__velog__components__VelogTag__typescript:apps__web__src__features__velog__components__VelogTagVerticalList",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__graphql__server__helpers__typescript:apps__web__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__web__src__lib__api__typescript:packages__commonjs__src__axios",
