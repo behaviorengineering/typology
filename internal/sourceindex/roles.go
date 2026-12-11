@@ -124,6 +124,7 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 	}
 	promoteHandlerAssemblers(paths, nodes, byPath, idx, importGraph)
 	markTestSupport(paths, nodes, byPath, idx, importGraph)
+	markAppRunners(paths, nodes, byPath, idx, importGraph)
 
 	edges := labelEdges(importGraph, byPath)
 	nodes = revisitNodes(nodes, edges, byPath)
