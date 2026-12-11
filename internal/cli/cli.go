@@ -525,9 +525,9 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 			_, _ = fmt.Fprintf(stderr, "assembly-graph: %v\n", err)
 			return 1
 		}
-		wrong, unclassified := countEdgeMarks(g)
-		_, _ = fmt.Fprintf(stdout, "assembly-graph: wrote %s (%d nodes, %d edges, %d wrong-way, %d unclassified)\n",
-			outPath, len(g.Nodes), len(g.Edges), wrong, unclassified)
+		marks := countEdgeMarks(g)
+		_, _ = fmt.Fprintf(stdout, "assembly-graph: wrote %s (%d nodes, %d edges, %d wrong-way, %d unclassified, %d contract)\n",
+			outPath, len(g.Nodes), len(g.Edges), marks.wrong, marks.unclassified, marks.contract)
 		return 0
 	}
 
@@ -559,9 +559,9 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 		_, _ = fmt.Fprintf(stdout,
-			"assembly-graph: wrote %s (slice %s: %d owned, %d boundary stubs, %d internal cables, %d boundary cables, %d missing bindings, %d wrong-way, %d unclassified)\n",
+			"assembly-graph: wrote %s (slice %s: %d owned, %d boundary stubs, %d internal cables, %d boundary cables, %d missing bindings, %d wrong-way, %d unclassified, %d contract)\n",
 			writePath, stats.SliceID, stats.OwnedNodes, stats.BoundaryNodes,
-			stats.InternalEdges, stats.BoundaryEdges, stats.MissingBindings, stats.WrongWay, stats.Unclassified)
+			stats.InternalEdges, stats.BoundaryEdges, stats.MissingBindings, stats.WrongWay, stats.Unclassified, stats.Contract)
 		return 0
 	}
 
@@ -620,17 +620,26 @@ func runSymbols(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// countEdgeMarks counts wrong-way and unclassified cables for the summary line.
-func countEdgeMarks(g assemblygraph.Graph) (wrong, unclassified int) {
+// edgeMarks counts the marked cables for the summary line.
+type edgeMarks struct {
+	wrong, unclassified, contract int
+}
+
+// countEdgeMarks counts wrong-way, unclassified and contract cables.
+func countEdgeMarks(g assemblygraph.Graph) edgeMarks {
+	var m edgeMarks
 	for _, e := range g.Edges {
 		if e.WrongWay {
-			wrong++
+			m.wrong++
 		}
 		if e.Unclassified {
-			unclassified++
+			m.unclassified++
+		}
+		if e.Contract {
+			m.contract++
 		}
 	}
-	return wrong, unclassified
+	return m
 }
 
 func runValidate(args []string, stdout, stderr io.Writer) int {

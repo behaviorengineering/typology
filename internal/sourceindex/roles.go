@@ -34,7 +34,10 @@ const (
 	RolePipeline      = "pipeline"
 	RoleView          = "view"
 	RoleExport        = "export"
-	RoleUnknown       = "unknown"
+	// RoleContract is generated API code (protobuf, gRPC, OpenAPI, GraphQL).
+	// Any package may import a contract, and a generator wrote its imports.
+	RoleContract = "contract"
+	RoleUnknown  = "unknown"
 )
 
 // Edge kinds after role revisit.
@@ -169,7 +172,7 @@ func promoteHandlerAssemblers(paths []string, nodes []RoleNode, byPath map[strin
 	for i, p := range paths {
 		ev := idx.Packages[p]
 		role := nodes[i].Role
-		if role == RoleHTTPSurface || role == RoleEntrypoint || !ev.ImportsNetHTTP || !ev.HTTPHandlerResult {
+		if role == RoleHTTPSurface || role == RoleEntrypoint || role == RoleContract || !ev.ImportsNetHTTP || !ev.HTTPHandlerResult {
 			continue
 		}
 		if !importsRole(importGraph[p], firstPass, RoleHTTPSurface) {
@@ -217,6 +220,16 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 		return RoleNode{
 			Path: path, Role: RoleEntrypoint, Confidence: confidenceStage1,
 			Evidence: []string{"has_main"}, InspectedStage: 1,
+		}
+	}
+	if ev.GeneratedContract {
+		evidence := []string{"generated_contract"}
+		for _, g := range ev.ContractGenerators {
+			evidence = append(evidence, "generator:"+g)
+		}
+		return RoleNode{
+			Path: path, Role: RoleContract, Confidence: confidenceStage1,
+			Evidence: evidence, InspectedStage: 1,
 		}
 	}
 	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
@@ -623,14 +636,15 @@ const maxShapeHelperExports = 6
 // these, so any of them rules the package out of the dto shape, whatever its exports.
 func hasBehaviourEvidence(ev PackageEvidence) bool {
 	return ev.ImportsOsExec || ev.ExportFileWrite || ev.CLIDispatchExport ||
-		ev.CLIFlagParse || ev.CLISubcommand
+		ev.CLIFlagParse || ev.CLISubcommand || ev.ConstructorReturnsInterface
 }
 
 // looksLikeShapePackage reports JSON/type carriers that may export a few helpers.
 // Pure dto (json tags, no exports) still matches. HTTP packages never match:
 // net/http importers are delivery or adapters, not shape wiring targets. Packages
 // with behaviour evidence never match: a few exported functions that run commands
-// or write files are a staging tool, not a shape carrier.
+// or write files are a staging tool, and a constructor that returns the package's
+// own interface hands out an implementation, so neither is a shape carrier.
 func looksLikeShapePackage(ev PackageEvidence) bool {
 	if !ev.JSONTags {
 		return false

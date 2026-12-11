@@ -188,6 +188,48 @@ func TestFromHarvest_unknownRoleIsUnclassifiedNotWrongWay(t *testing.T) {
 	}
 }
 
+// A cable with a generated contract at either end is classified as a contract
+// cable and never counts as wrong-way: any layer may import a contract, and a
+// generator wrote the contract's own imports.
+func TestFromHarvest_contractCablesAreNeverWrongWay(t *testing.T) {
+	t.Parallel()
+	h := evidence.Result{
+		Graph: map[string][]string{
+			"internal/shape":   {"api/adminv1"},
+			"api/adminv1":      {"internal/metrics", "internal/misc"},
+			"internal/metrics": {},
+			"internal/misc":    {"api/adminv1"},
+			"cmd/demo":         {"api/adminv1"},
+		},
+		Topo: sourceindex.RoleTopology{
+			Packages: []sourceindex.RoleNode{
+				{Path: "internal/shape", Role: sourceindex.RoleObservability, Confidence: 0.9},
+				{Path: "api/adminv1", Role: sourceindex.RoleContract, Confidence: 0.9},
+				{Path: "internal/metrics", Role: sourceindex.RoleHTTPSurface, Confidence: 0.9},
+				{Path: "internal/misc", Role: sourceindex.RoleUnknown, Confidence: 0.4},
+				{Path: "cmd/demo", Role: sourceindex.RoleEntrypoint, Confidence: 0.9},
+			},
+		},
+	}
+	g := assemblygraph.FromHarvest(h)
+	seen := 0
+	for _, e := range g.Edges {
+		if !strings.Contains(e.ID, "api__adminv1") {
+			continue
+		}
+		seen++
+		if e.WrongWay || e.WrongWayReason != "" {
+			t.Fatalf("contract cable %s must not be wrong-way: %+v", e.ID, e)
+		}
+		if !e.Contract || e.Unclassified {
+			t.Fatalf("contract cable %s must be marked contract and not unclassified: %+v", e.ID, e)
+		}
+	}
+	if seen != 5 {
+		t.Fatalf("saw %d contract cables, want 5: %+v", seen, g.Edges)
+	}
+}
+
 func TestBuild_jsonFieldContract(t *testing.T) {
 	t.Parallel()
 	repo, err := filepath.Abs(filepath.Join("..", "..", "testdata", "tiny-module"))

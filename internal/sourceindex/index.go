@@ -124,6 +124,14 @@ type PackageEvidence struct {
 	ExportSurface          bool   `json:"exportSurface,omitempty"`          // Export*/Marshal* exports
 	ExportFileWrite        bool   `json:"exportFileWrite,omitempty"`        // file writes (os.WriteFile/Create)
 	DeliveryHint           string `json:"deliveryHint,omitempty"`
+	// GeneratedContract marks generated API code: at least half of the
+	// production files carry the "Code generated ... DO NOT EDIT." header
+	// naming an API contract generator (protoc, go-swagger, oapi-codegen, ...).
+	GeneratedContract  bool     `json:"generatedContract,omitempty"`
+	ContractGenerators []string `json:"contractGenerators,omitempty"`
+	// ConstructorReturnsInterface marks an exported New* function that returns
+	// an interface declared in the same package: the package holds behaviour.
+	ConstructorReturnsInterface bool `json:"constructorReturnsInterface,omitempty"`
 }
 
 // HasStaticAnchor reports whether the package has at least one exported symbol
@@ -325,6 +333,8 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	httpSurfaceIdent := false
 	grpcServerIdent := false
 	handlerMethods := map[string]map[string]bool{} // receiver -> method names
+	contract := contractTally{generators: map[string]struct{}{}}
+	shape := constructorShapes{interfaces: map[string]struct{}{}, results: map[string]struct{}{}}
 	for _, file := range files {
 		// go list GoFiles omits tests; skip explicitly so serving signals stay production-only.
 		if strings.HasSuffix(file, "_test.go") {
@@ -347,6 +357,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 			return PackageEvidence{}, terrors.Wrap(err, terrors.CodeInvalid, "sourceindex.scanPackage", "parse file").
 				With("file", abs)
 		}
+		contract.add(parsed)
 		if ev.PackageDoc == "" && parsed.Doc != nil {
 			ev.PackageDoc = compactPackageDoc(parsed.Doc.Text())
 		}
@@ -430,6 +441,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 					}
 					collectHTTPFuncSurface(d.Type, httpAlias, &ev)
 					collectRoleFuncExport(d, &ev)
+					shape.noteFunc(d)
 				} else {
 					unexportedFuncs[d.Name.Name] = struct{}{}
 					privateBodies[d.Name.Name] = SymbolBody{Name: d.Name.Name, Kind: "func", Source: truncateBody(body)}
@@ -458,6 +470,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 						body := typeSpecSource(fset, src, d, s)
 						if ast.IsExported(s.Name.Name) {
 							exportedDecls[s.Name.Name] = struct{}{}
+							shape.noteType(s)
 							kind := "type"
 							if looksLikeErrorType(s.Name.Name, s.Type) {
 								errorTypes[s.Name.Name] = struct{}{}
@@ -528,6 +541,8 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 		ev.JobHandlerImpl = true
 	}
 	ev.DeliveryHint = deliveryHint(ev, httpSurfaceIdent)
+	ev.GeneratedContract, ev.ContractGenerators = contract.result()
+	ev.ConstructorReturnsInterface = shape.returnsOwnInterface()
 	return ev, nil
 }
 

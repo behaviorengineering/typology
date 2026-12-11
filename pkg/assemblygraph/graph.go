@@ -88,6 +88,10 @@ type Edge struct {
 	// cannot tell which way such a cable should run, so it never counts as
 	// wrong-way; the board lists it apart instead.
 	Unclassified bool `json:"unclassified,omitempty"`
+	// Contract marks a cable with a generated contract at either end. Any
+	// package may import a contract, and a generator wrote a contract's own
+	// imports, so the cable is classified but never counts as wrong-way.
+	Contract bool `json:"contract,omitempty"`
 }
 
 // BuildOptions configures an assembly graph harvest.
@@ -239,6 +243,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 				kind = kindByPair[n.Path+"->"+normPath(dest)]
 			}
 			ww, reason := wrongWay(roleByID[n.ID], layerByID[n.ID], roleByID[tgtID], layerByID[tgtID])
+			contract := isContract(roleByID[n.ID]) || isContract(roleByID[tgtID])
 			edges = append(edges, Edge{
 				ID:             n.ID + "__" + tgtID,
 				Source:         n.ID,
@@ -246,7 +251,8 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 				RoleKind:       kind,
 				WrongWay:       ww,
 				WrongWayReason: reason,
-				Unclassified:   isUnknown(roleByID[n.ID]) || isUnknown(roleByID[tgtID]),
+				Unclassified:   !contract && (isUnknown(roleByID[n.ID]) || isUnknown(roleByID[tgtID])),
+				Contract:       contract,
 			})
 		}
 	}
@@ -263,7 +269,8 @@ func roleLayer(role string) int {
 		return 1
 	case sourceindex.RoleAggregator, sourceindex.RoleAdapter, sourceindex.RoleExecRunner, sourceindex.RoleUnknown:
 		return 2
-	case sourceindex.RoleDTO:
+	case sourceindex.RoleDTO, sourceindex.RoleContract:
+		// A contract is drawn beside dto but never judged by layer.
 		return 3
 	case sourceindex.RoleConfig, sourceindex.RoleObservability:
 		return 4
@@ -276,10 +283,16 @@ func isUnknown(role string) bool {
 	return role == sourceindex.RoleUnknown
 }
 
+func isContract(role string) bool {
+	return role == sourceindex.RoleContract
+}
+
 // wrongWay reports a cable that runs outward. A cable with an unknown role at
-// either end never counts: its direction cannot be judged.
+// either end never counts: its direction cannot be judged. Nor does a cable
+// with a generated contract at either end: any package may import a contract,
+// and a generator wrote the contract's own imports.
 func wrongWay(srcRole string, srcLayer int, tgtRole string, tgtLayer int) (bool, string) {
-	if srcRole == "" || tgtRole == "" || isUnknown(srcRole) || isUnknown(tgtRole) {
+	if srcRole == "" || tgtRole == "" || isUnknown(srcRole) || isUnknown(tgtRole) || isContract(srcRole) || isContract(tgtRole) {
 		return false, ""
 	}
 	if srcLayer > tgtLayer {

@@ -39,9 +39,10 @@ MUST NOT use this skill as a substitute for [catalog/SKILL.md](../catalog/SKILL.
 | Cable / edge | One directed import (`source` → `target`), optionally with `roleKind` |
 | Wrong-way | A cable that climbs outward in role layer (inner imports outer) or a dto/config/observability package importing a surface/entrypoint/aggregator |
 | Unclassified | A cable with the role `unknown` at either end (`unclassified: true`). Typology cannot judge its direction, so it never counts as wrong-way; classify the package to bring the cable into the count |
+| Contract | A cable with a generated API package (protobuf, gRPC, OpenAPI or GraphQL output, role `contract`) at either end (`contract: true`). Any package may import a contract, and a generator wrote the contract's own imports, so it never counts as wrong-way. Change the schema, not the generated code |
 | Hub | High fan-in or fan-out package (board marks `isHub`) |
 | Leaf | Package with no outbound imports inside the board (`isLeaf`) |
-| Role | Observed package role from evidence (`entrypoint`, `http_surface`, `aggregator`, `adapter`, `exec_runner`, `dto`, `config`, `observability`, `unknown`) |
+| Role | Observed package role from evidence (`entrypoint`, `http_surface`, `aggregator`, `adapter`, `exec_runner`, `dto`, `contract`, `config`, `observability`, `unknown`) |
 | Slice board | Cable board projected through one catalog slice: owned packages plus boundary stubs |
 | Boundary stub | Lightweight node for a package outside the selected slice (`isBoundary`, `boundaryKind`, `ownerId`) |
 | Missing binding | Boundary cable with no matching `sliceBindings` / allowed `componentBindings` (`bindingStatus: missing`) |
@@ -253,7 +254,7 @@ Top level: `nodes`, `edges`, optional `slice` (set on projected boards).
 
 Node fields agents MUST read: `id`, `path`, `inDegree`, `outDegree`, `imports`, `importedBy`, `isHub`, `isLeaf`, `layer`, optional `role`, `roleConfidence`, and on stubs `isBoundary`, `boundaryKind`, `ownerId`.
 
-Edge fields agents MUST read: `id`, `source`, `target`, optional `roleKind`, `wrongWay`, `wrongWayReason`, `unclassified`, and on boundary cables `bindingStatus`, `boundaryKind`.
+Edge fields agents MUST read: `id`, `source`, `target`, optional `roleKind`, `wrongWay`, `wrongWayReason`, `unclassified`, `contract`, and on boundary cables `bindingStatus`, `boundaryKind`.
 
 Contract smoke: `scripts/check-assembly-graph.py` in this module.
 

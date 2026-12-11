@@ -25,6 +25,7 @@ type ProjectStats struct {
 	MissingBindings int
 	WrongWay        int
 	Unclassified    int
+	Contract        int
 }
 
 // Project keeps packages owned by one catalog slice as full nodes and turns
@@ -178,6 +179,9 @@ func Project(raw Graph, typ catalog.Typology, opts ProjectOptions) (Graph, Proje
 		}
 		if e.Unclassified {
 			stats.Unclassified++
+		}
+		if e.Contract {
+			stats.Contract++
 		}
 	}
 
