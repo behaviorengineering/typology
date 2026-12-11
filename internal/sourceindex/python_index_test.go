@@ -115,3 +115,33 @@ func TestBuildPython_importsInEveryBlock(t *testing.T) {
 		t.Fatalf("catalog parseFailures=%d want 0", n)
 	}
 }
+
+// TestBuildPython_fullModuleNames checks that packages are named from their
+// own project, or its src folder, and that an import lands on the longest
+// package its dotted name matches.
+func TestBuildPython_fullModuleNames(t *testing.T) {
+	t.Parallel()
+	repo := filepath.Join("..", "..", "testdata", "python_names")
+	idx, graph, err := sourceindex.BuildPython(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{
+		"backend/shop":             "shop",
+		"backend/shop/container":   "shop.container",
+		"backend/shop/forms":       "shop.forms",
+		"libs/pricing/src/pricing": "pricing",
+	} {
+		if got := idx.Packages[path].Name; got != want {
+			t.Fatalf("%s name=%q want %q", path, got, want)
+		}
+	}
+	for from, want := range map[string][]string{
+		"backend/shop/orders":  {"backend/shop/container", "libs/pricing/src/pricing"},
+		"backend/shop/billing": {"backend/shop/orders"},
+	} {
+		if got := graph[from]; strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Fatalf("%s imports=%v want %v", from, got, want)
+		}
+	}
+}

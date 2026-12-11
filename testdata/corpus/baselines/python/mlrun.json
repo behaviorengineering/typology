@@ -1,16 +1,20 @@
 {
   "repo": "mlrun",
   "commit": "6e3a643d10110f5cbf1155121569f06ad6455172",
-  "nodes": 114,
-  "edges": 113,
+  "nodes": 119,
+  "edges": 598,
   "wrongWay": [
     {
       "id": "python:automation__scripts__clean_pipelines__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:hack__benchmarks__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+      "id": "python:automation__scripts__clean_pipelines__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:hack__benchmarks__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__alerts__python:mlrun",
@@ -21,31 +25,23 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__artifacts__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__auth__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:mlrun__common__db__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+      "id": "python:mlrun__auth__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__common__formatters__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:mlrun__common__model_monitoring__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:mlrun__common__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:mlrun__common__runtimes__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:mlrun__common__schemas___shared__model_monitoring__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
@@ -65,6 +61,10 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__data_types__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__datastore__model_provider__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
@@ -73,20 +73,80 @@
       "reason": "config (layer 4) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__datastore__python:mlrun__artifacts",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__common__model_monitoring",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__common__schemas",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__data_types",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__datastore__model_provider",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__datastore__wasbfs",
+      "reason": "config (layer 4) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__platforms",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:mlrun__datastore__python:mlrun__utils",
+      "reason": "config (layer 4) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__db__python:mlrun",
-      "reason": "config (layer 4) imports outer entrypoint (layer 0)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__db__python:mlrun__runtimes__nuclio",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__db__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__feature_store__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__feature_store__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__feature_store__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__feature_store__retrieval__python:mlrun",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__feature_store__retrieval__python:mlrun__serving",
+      "reason": "locator (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__feature_store__retrieval__python:mlrun__utils",
+      "reason": "locator (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__frameworks___common__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__frameworks___common__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__frameworks___dl_common__loggers__python:mlrun",
@@ -105,12 +165,20 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__frameworks___ml_common__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__frameworks__auto_mlrun__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "python:mlrun__frameworks__huggingface__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__frameworks__huggingface__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__frameworks__lgbm__callbacks__python:mlrun",
@@ -125,12 +193,24 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__frameworks__lgbm__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__frameworks__onnx__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__frameworks__onnx__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__frameworks__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__frameworks__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__frameworks__pytorch__callbacks__python:mlrun",
@@ -139,6 +219,10 @@
     {
       "id": "python:mlrun__frameworks__pytorch__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__frameworks__pytorch__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__frameworks__sklearn__python:mlrun",
@@ -153,6 +237,10 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__frameworks__tf_keras__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__frameworks__xgboost__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
@@ -161,8 +249,16 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__hub__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__launcher__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__launcher__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__model_monitoring__applications__evidently__python:mlrun",
@@ -173,36 +269,72 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__model_monitoring__applications__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__model_monitoring__applications__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__model_monitoring__db__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__model_monitoring__db__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__model_monitoring__db__tsdb__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__model_monitoring__db__tsdb__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__model_monitoring__db__tsdb__timescaledb__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__model_monitoring__db__tsdb__timescaledb__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__model_monitoring__db__tsdb__timescaledb__queries__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__model_monitoring__db__tsdb__timescaledb__queries__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__model_monitoring__db__tsdb__timescaledb__utils__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:mlrun__model_monitoring__db__tsdb__v3io__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+      "id": "python:mlrun__model_monitoring__db__tsdb__v3io__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__model_monitoring__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__model_monitoring__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__model_monitoring__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__package__packagers__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__package__packagers__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__package__python:mlrun",
@@ -213,20 +345,48 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__package__utils__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__platforms__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__platforms__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__projects__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__projects__python:mlrun__runtimes__nuclio",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__projects__python:mlrun__serving",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__projects__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__runtimes__databricks_job__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__runtimes__databricks_job__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__runtimes__mpijob__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__runtimes__mpijob__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__runtimes__nuclio__python:mlrun",
@@ -235,6 +395,14 @@
     {
       "id": "python:mlrun__runtimes__python:mlrun",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__runtimes__python:mlrun__runtimes__nuclio",
+      "reason": "locator (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__runtimes__python:mlrun__utils",
+      "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__runtimes__sparkjob__python:mlrun",
@@ -249,8 +417,16 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:mlrun__track__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:mlrun__track__trackers__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__track__trackers__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__utils__notifications__notification__python:mlrun",
@@ -259,6 +435,14 @@
     {
       "id": "python:mlrun__utils__notifications__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__utils__notifications__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:mlrun__utils__notifications__python:mlrun__utils__notifications__notification",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__utils__python:mlrun",
@@ -273,8 +457,16 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:pipeline-adapters__mlrun-pipelines-kfp-v1-8__src__mlrun_pipelines__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:pipeline-adapters__mlrun-pipelines-kfp-v2__src__mlrun_pipelines__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:pipeline-adapters__mlrun-pipelines-kfp-v2__src__mlrun_pipelines__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__framework__api__python:mlrun",
@@ -285,24 +477,40 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__framework__db__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__framework__db__sqldb__python:mlrun",
       "reason": "config (layer 4) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__framework__db__sqldb__python:mlrun__common",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:server__py__framework__db__sqldb__python:mlrun__common__db",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:server__py__framework__db__sqldb__python:mlrun__common__runtimes",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:server__py__framework__db__sqldb__python:mlrun__common__schemas",
+      "reason": "config (layer 4) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:server__py__framework__db__sqldb__python:mlrun__utils",
+      "reason": "config (layer 4) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__framework__middlewares__python:mlrun",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:server__py__framework__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:server__py__framework__routers__python:mlrun",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:server__py__framework__rundb__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "python:server__py__framework__service__python:mlrun",
@@ -311,6 +519,10 @@
     {
       "id": "python:server__py__framework__utils__auth__providers__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__framework__utils__auth__providers__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__framework__utils__auth__python:mlrun",
@@ -325,8 +537,16 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__framework__utils__clients__iguazio__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__framework__utils__clients__orca__python:mlrun",
       "reason": "adapter (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__framework__utils__clients__orca__python:mlrun__utils",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__framework__utils__clients__protocols__python:mlrun",
@@ -341,12 +561,28 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__framework__utils__db__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__framework__utils__notifications__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__framework__utils__notifications__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:server__py__framework__utils__notifications__python:mlrun__utils__notifications__notification",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__framework__utils__projects__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__framework__utils__projects__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__framework__utils__projects__remotes__python:mlrun",
@@ -361,16 +597,32 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__framework__utils__runtimes__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__framework__utils__singletons__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__framework__utils__singletons__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__framework__utils__telemetry__python:mlrun",
       "reason": "observability (layer 4) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__framework__utils__telemetry__python:mlrun__utils",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__services__alerts__crud__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__services__alerts__crud__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__services__api__api__endpoints__python:mlrun",
@@ -393,36 +645,64 @@
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:server__py__services__api__migrations__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+      "id": "python:server__py__services__api__crud__runtimes__nuclio__python:mlrun__runtimes__nuclio",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:server__py__services__api__migrations__versions__python:mlrun",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+      "id": "python:server__py__services__api__crud__runtimes__nuclio__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:server__py__services__api__migrations__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__services__api__runtime_handlers__mpijob__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__services__api__runtime_handlers__mpijob__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__services__api__runtime_handlers__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__services__api__runtime_handlers__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__services__api__runtime_handlers__sparkjob__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__services__api__runtime_handlers__sparkjob__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__services__api__utils__builder__python:mlrun",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__services__api__utils__builder__python:mlrun__utils",
+      "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__services__api__utils__db__python:mlrun",
       "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:server__py__services__api__utils__db__python:mlrun__utils",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
       "id": "python:server__py__services__api__utils__events__python:mlrun",
       "reason": "adapter (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__services__api__utils__events__python:mlrun__utils",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:server__py__services__api__utils__python:mlrun",
@@ -435,6 +715,10 @@
     {
       "id": "python:server__py__services__api__utils__telemetry__python:mlrun",
       "reason": "observability (layer 4) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:server__py__services__api__utils__telemetry__python:mlrun__utils",
+      "reason": "observability (layer 4) imports outer server (layer 1)"
     }
   ]
 }

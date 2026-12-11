@@ -21,6 +21,7 @@ type Root struct {
 
 // FindRoots walks repoRoot for Python project markers.
 // Markers: pyproject.toml, setup.cfg, setup.py. Nested .git / venv / node_modules skipped.
+// A setup.py in a folder that also holds __init__.py is a module, not a marker.
 func FindRoots(repoRoot string) ([]Root, error) {
 	repo := strings.TrimSpace(repoRoot)
 	if repo == "" {
@@ -58,6 +59,11 @@ func FindRoots(repoRoot string) ([]Root, error) {
 			return nil
 		}
 		dir := filepath.Dir(path)
+		if d.Name() == "setup.py" && dir != absRepo && Exists(filepath.Join(dir, "__init__.py")) {
+			// A setup.py beside __init__.py is a module of that package, such
+			// as a forms or constants setup step, not a project marker.
+			return nil
+		}
 		if _, ok := seen[dir]; ok {
 			return nil
 		}
