@@ -59,6 +59,7 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 			return Index{}, nil, err
 		}
 	}
+	allRoots := roots
 	roots = tsrepo.OutermostRoots(roots)
 	if len(roots) == 0 {
 		return Index{Packages: map[string]PackageEvidence{}}, map[string][]string{}, nil
@@ -102,6 +103,9 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 		}
 	}
 
+	if err := markBinEntrypoints(absRepo, allRoots, index); err != nil {
+		return Index{}, nil, err
+	}
 	graph, counts := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
 	for key, c := range counts {
 		ev := index.Packages[key]
@@ -255,6 +259,9 @@ func scanTypeScriptPackage(
 			defer tree.Release()
 			root := tree.RootNode()
 			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
+			if hasTopLevelEntryCall(root, lang, raw) {
+				ev.HasMain = true
+			}
 			if symbolFactsByPkg != nil {
 				walkTSNodeSymbols(root, lang, raw, normalizePath(ev.Path), normalizePath(rel))
 			}
@@ -615,6 +622,102 @@ func markTypeScriptImport(ev *PackageEvidence, spec string) {
 	case "prom-client":
 		ev.ImportsPrometheus = true
 	}
+}
+
+// tsEntryCalls are the functions whose top-level call marks an entry file.
+var tsEntryCalls = map[string]struct{}{
+	"main": {}, "bootstrap": {}, "start": {}, "run": {}, "serve": {}, "NestFactory.create": {},
+}
+
+// hasTopLevelEntryCall reports whether a file's own statements, not a
+// function body, call main, bootstrap, start, run, serve or
+// NestFactory.create. The call may sit behind void or await, or start a
+// chain such as main().catch(...).
+func hasTopLevelEntryCall(root *gts.Node, lang *gts.Language, src []byte) bool {
+	for i := 0; i < root.NamedChildCount(); i++ {
+		stmt := root.NamedChild(i)
+		if stmt == nil || stmt.Type(lang) != "expression_statement" || stmt.NamedChildCount() == 0 {
+			continue
+		}
+		if isTSEntryCall(stmt.NamedChild(0), lang, src) {
+			return true
+		}
+	}
+	return false
+}
+
+func isTSEntryCall(expr *gts.Node, lang *gts.Language, src []byte) bool {
+	for expr != nil {
+		switch expr.Type(lang) {
+		case "await_expression", "unary_expression", "parenthesized_expression":
+			if expr.Type(lang) == "unary_expression" && !strings.HasPrefix(expr.Text(src), "void") {
+				return false
+			}
+			if expr.NamedChildCount() == 0 {
+				return false
+			}
+			expr = expr.NamedChild(expr.NamedChildCount() - 1)
+		case "call_expression":
+			fn := expr.ChildByFieldName("function", lang)
+			if fn == nil {
+				return false
+			}
+			if _, ok := tsEntryCalls[strings.Join(strings.Fields(fn.Text(src)), "")]; ok {
+				return true
+			}
+			if fn.Type(lang) != "member_expression" {
+				return false
+			}
+			expr = fn.ChildByFieldName("object", lang)
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// markBinEntrypoints marks the package holding each source file that a
+// package.json bin names. A bin that points at built output, such as
+// dist/cli.js, has no source file and marks nothing. The main field and
+// start scripts are not read.
+func markBinEntrypoints(absRepo string, roots []tsrepo.Root, index Index) error {
+	for _, root := range roots {
+		bins, err := ReadNPMBin(root.Dir)
+		if err != nil {
+			return err
+		}
+		for _, bin := range bins {
+			file := tsSourceFile(filepath.Join(root.Dir, filepath.FromSlash(bin)))
+			if file == "" {
+				continue
+			}
+			rel, err := filepath.Rel(absRepo, filepath.Dir(file))
+			if err != nil {
+				continue
+			}
+			key := normalizePath(rel)
+			ev, ok := index.Packages[key]
+			if !ok {
+				continue
+			}
+			ev.HasMain = true
+			ev.DeliveryHint = DeliveryCLI
+			index.Packages[key] = ev
+		}
+	}
+	return nil
+}
+
+// tsSourceFile returns the TypeScript source file an import or bin target
+// names, mapping a .js name to its .ts source, or "" when there is none.
+func tsSourceFile(abs string) string {
+	base := trimTSExt(abs)
+	for _, ext := range []string{".ts", ".tsx", ".mts", ".cts"} {
+		if isFile(base + ext) {
+			return base + ext
+		}
+	}
+	return ""
 }
 
 // tsImportCounts are the imports of one package that got no edge, by reason.

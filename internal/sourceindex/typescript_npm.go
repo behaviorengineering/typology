@@ -4,13 +4,15 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 type npmPackageJSON struct {
-	Name string `json:"name"`
+	Name string          `json:"name"`
+	Bin  json.RawMessage `json:"bin"`
 }
 
 // ReadNPMPackageName returns package.json "name" for dir, or empty if missing.
@@ -30,6 +32,42 @@ func ReadNPMPackageName(dir string) (string, error) {
 			With("dir", dir)
 	}
 	return strings.TrimSpace(meta.Name), nil
+}
+
+// ReadNPMBin returns the files package.json "bin" names in dir, relative to
+// dir. bin may be one path or a map from command name to path. A missing
+// package.json or bin returns none.
+func ReadNPMBin(dir string) ([]string, error) {
+	const op = "sourceindex.ReadNPMBin"
+	//nolint:gosec // G304: dir is a harvest root; basename is the fixed package.json.
+	raw, err := os.ReadFile(filepath.Join(filepath.Clean(dir), "package.json"))
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, terrors.Wrap(err, terrors.CodeUnavailable, op, "read").With("dir", dir)
+	}
+	var meta npmPackageJSON
+	if err := json.Unmarshal(raw, &meta); err != nil {
+		return nil, terrors.Wrap(err, terrors.CodeInvalid, op, "parse").With("dir", dir)
+	}
+	if len(meta.Bin) == 0 {
+		return nil, nil
+	}
+	var one string
+	if err := json.Unmarshal(meta.Bin, &one); err == nil {
+		return []string{one}, nil
+	}
+	var named map[string]string
+	if err := json.Unmarshal(meta.Bin, &named); err != nil {
+		return nil, nil //nolint:nilerr // a bin that is neither a path nor a map names no file.
+	}
+	out := make([]string, 0, len(named))
+	for _, path := range named {
+		out = append(out, path)
+	}
+	sort.Strings(out)
+	return out, nil
 }
 
 // ReadNPMPackageNameUp returns the nearest package.json "name" from dir up to stopAt.
