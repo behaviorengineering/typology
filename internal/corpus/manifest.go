@@ -5,7 +5,9 @@ package corpus
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -40,6 +42,7 @@ type Repo struct {
 	Reason string `yaml:"reason"`
 	// Modules is the repository-relative Go module scope, for repositories
 	// with a go.work file or several modules. Empty means the root module.
+	// It scopes Go modules only, so other languages leave it empty.
 	Modules []string `yaml:"modules,omitempty"`
 }
 
@@ -68,6 +71,42 @@ func LoadManifest(path string) (Manifest, error) {
 		return Manifest{}, err
 	}
 	return m, nil
+}
+
+// Language is one corpus list. Name comes from the file name, so
+// typescript.yaml is the "typescript" list and its baselines live in
+// baselines/typescript/.
+type Language struct {
+	Name     string
+	Manifest Manifest
+}
+
+// LoadManifests reads and checks every <language>.yaml in dir, sorted by
+// language name.
+func LoadManifests(dir string) ([]Language, error) {
+	const op = "corpus.LoadManifests"
+	paths, err := filepath.Glob(filepath.Join(dir, "*.yaml"))
+	if err != nil {
+		return nil, terrors.Wrap(err, terrors.CodeInvalid, op, "list manifests").With("dir", dir)
+	}
+	if len(paths) == 0 {
+		return nil, terrors.New(terrors.CodeNotFound, op, "no corpus manifests").With("dir", dir)
+	}
+	sort.Strings(paths)
+	langs := make([]Language, 0, len(paths))
+	for _, path := range paths {
+		name := strings.TrimSuffix(filepath.Base(path), ".yaml")
+		if !namePattern.MatchString(name) {
+			return nil, terrors.New(terrors.CodeInvalid, op, "manifest name must be lowercase letters, digits and hyphens").
+				With("path", path)
+		}
+		m, err := LoadManifest(path)
+		if err != nil {
+			return nil, err
+		}
+		langs = append(langs, Language{Name: name, Manifest: m})
+	}
+	return langs, nil
 }
 
 func (m Manifest) check() error {

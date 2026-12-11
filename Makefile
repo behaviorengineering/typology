@@ -37,7 +37,7 @@ test:
 vet: ## Run go vet
 	go vet ./...
 
-# Corpus check: fetches each pinned repo in testdata/corpus/go.yaml (network,
+# Corpus check: fetches each pinned repo in every testdata/corpus/<language>.yaml (network,
 # several minutes on a cold cache). Cache: TYPOLOGY_CORPUS_CACHE or the user cache dir.
 corpus: ## Compare the pinned public corpus with its baselines
 	TYPOLOGY_CORPUS=1 go test ./internal/corpus -run TestCorpus -v -timeout 70m

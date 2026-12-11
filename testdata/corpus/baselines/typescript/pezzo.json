@@ -1,0 +1,68 @@
+{
+  "repo": "pezzo",
+  "commit": "5bd81aa054800f876d0924f867382565dbc7ca1e",
+  "nodes": 91,
+  "edges": 194,
+  "wrongWay": [
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSelector__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSettings__typescript:apps__console__src__components__prompts",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__prompts__editor__ProviderSettings__typescript:apps__console__src__components__prompts__editor__ProviderSettings__providers",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__requests__typescript:apps__console__src__components__common",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__components__requests__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__features__chat__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__graphql__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__console__src__lib__utils__typescript:apps__server__src__app__analytics",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:apps__console__src__pages__requests__typescript:libs__types__src",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__server__src__app__identity__inputs__typescript:apps__server__src",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:apps__server__src__app__identity__models__typescript:apps__server__src",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:apps__server__src__app__metrics__queries__typescript:apps__server__src__app__metrics__inputs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:apps__server__src__app__prompts__inputs__typescript:apps__server__src",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:apps__server__src__app__reporting__object-types__typescript:apps__server__src__lib",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:libs__kafka__src__typescript:libs__kafka__src__lib",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    }
+  ]
+}
