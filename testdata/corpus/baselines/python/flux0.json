@@ -2,7 +2,7 @@
   "repo": "flux0",
   "commit": "8d04176642b091ddb5c5020486f353d4e824460b",
   "nodes": 26,
-  "edges": 56,
+  "edges": 58,
   "wrongWay": [
     {
       "id": "python:packages__api__src__flux0_api__python:packages__core__src__flux0_core",
@@ -38,7 +38,15 @@
     },
     {
       "id": "python:packages__stream__src__flux0_stream__python:packages__core__src__flux0_core",
-      "reason": "config (layer 4) imports outer entrypoint (layer 0)"
+      "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__stream__src__flux0_stream__python:packages__stream__src__flux0_stream__emitter",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "python:packages__stream__src__flux0_stream__python:packages__stream__src__flux0_stream__store",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "python:packages__stream__src__flux0_stream__store__python:packages__core__src__flux0_core",

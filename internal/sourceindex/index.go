@@ -86,10 +86,11 @@ type PackageEvidence struct {
 	// alias (a tsconfig paths pattern matched, or the import starts with @/,
 	// ~/, ~ or #) but resolve to no file in the repository. They get no edge.
 	UnresolvedAliasImports int `json:"unresolvedAliasImports,omitempty"`
-	// UnresolvedRelativeImports counts relative TypeScript imports whose
-	// target and its folder do not exist, such as an uncommitted codegen
-	// folder. They get no edge, rather than one to the nearest package above
-	// the path.
+	// UnresolvedRelativeImports counts relative imports that get no edge.
+	// In TypeScript the target and its folder do not exist, such as an
+	// uncommitted codegen folder, so the import gets no edge rather than one
+	// to the nearest package above the path. In Python the leading dots
+	// climb above the top-level package.
 	UnresolvedRelativeImports int `json:"unresolvedRelativeImports,omitempty"`
 	// ParseFailures counts Python files the parser rejected. They stay in
 	// Files, but their declarations and imports are missing.

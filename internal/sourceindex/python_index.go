@@ -58,7 +58,12 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 		}
 	}
 
-	graph := collectPythonImportGraph(imports, names)
+	graph, unresolved := collectPythonImportGraph(index, imports, names)
+	for path, n := range unresolved {
+		ev := index.Packages[path]
+		ev.UnresolvedRelativeImports = n
+		index.Packages[path] = ev
+	}
 	return index, graph, nil
 }
 
@@ -690,14 +695,23 @@ func (n pythonPackageNames) add(name, path string) {
 }
 
 // collectPythonImportGraph builds first-party edges from the imports each
-// package's scan recorded, keyed by package path.
-func collectPythonImportGraph(imports map[string][]pythonImport, names pythonPackageNames) map[string][]string {
+// package's scan recorded, keyed by package path. It also returns, per
+// package, the relative imports that climb above the top-level package and
+// so get no edge.
+func collectPythonImportGraph(index Index, imports map[string][]pythonImport, names pythonPackageNames) (map[string][]string, map[string]int) {
 	graph := map[string][]string{}
+	unresolved := map[string]int{}
 	for path, list := range imports {
+		pkg := index.Packages[path].Name
 		seen := map[string]struct{}{}
 		var targets []string
 		for _, imp := range list {
-			for _, target := range names.resolve(imp) {
+			abs, ok := absolutePythonImport(pkg, imp)
+			if !ok {
+				unresolved[path]++
+				continue
+			}
+			for _, target := range names.resolve(abs) {
 				if target == path {
 					continue
 				}
@@ -713,15 +727,38 @@ func collectPythonImportGraph(imports map[string][]pythonImport, names pythonPac
 			graph[path] = targets
 		}
 	}
-	return graph
+	return graph, unresolved
+}
+
+// absolutePythonImport turns a relative import made in package pkg into an
+// absolute one. One dot means pkg itself and each further dot one package
+// up, so `from ..container import x` in shop.orders reads shop.container.
+// It reports false when the dots climb above the top-level package.
+func absolutePythonImport(pkg string, imp pythonImport) (pythonImport, bool) {
+	if imp.Level == 0 {
+		return imp, true
+	}
+	parts := strings.Split(pkg, ".")
+	up := imp.Level - 1
+	if pkg == "" || up >= len(parts) {
+		return pythonImport{}, false
+	}
+	base := strings.Join(parts[:len(parts)-up], ".")
+	abs := imp
+	abs.Level = 0
+	abs.Module = base
+	if imp.Module != "" {
+		abs.Module = base + "." + imp.Module
+	}
+	return abs, true
 }
 
 // resolve finds the first-party packages an absolute import lands on.
 // `from shop import orders` lands on the shop.orders package when one
-// exists, and on shop otherwise. Relative imports are left for later.
+// exists, and on shop otherwise.
 func (n pythonPackageNames) resolve(imp pythonImport) []string {
-	if imp.Module == "" || imp.Level > 0 {
-		return n.resolveLegacy(imp)
+	if imp.Module == "" {
+		return nil
 	}
 	var out []string
 	for _, name := range imp.Names {
@@ -754,22 +791,6 @@ func (n pythonPackageNames) longestPrefix(mod string) (string, bool) {
 	}
 	target, ok := n.byFirst[strings.Split(mod, ".")[0]]
 	return target, ok
-}
-
-// resolveLegacy keeps the old lookup for relative imports, which read the
-// module name as if it were absolute, until they are resolved from the
-// importing package.
-func (n pythonPackageNames) resolveLegacy(imp pythonImport) []string {
-	if imp.Module == "" {
-		return nil
-	}
-	if target, ok := n.byFirst[strings.Split(imp.Module, ".")[0]]; ok {
-		return []string{target}
-	}
-	if target, ok := n.byName[imp.Module]; ok {
-		return []string{target}
-	}
-	return nil
 }
 
 func extractPythonDocstring(mod *parser2.Module) string {
