@@ -91,3 +91,19 @@ func mustWrite(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 }
+
+func TestFindRoots_setupModuleInPackage(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	mustWrite(t, filepath.Join(root, "pyproject.toml"), "[project]\nname = \"root\"\n")
+	mustWrite(t, filepath.Join(root, "app", "forms", "__init__.py"), "")
+	mustWrite(t, filepath.Join(root, "app", "forms", "setup.py"), "def setup():\n    return None\n")
+
+	roots, err := pyrepo.FindRoots(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(roots) != 1 || roots[0].Rel != "." {
+		t.Fatalf("roots=%+v want only the repo root", roots)
+	}
+}

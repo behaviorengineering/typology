@@ -1,9 +1,49 @@
 {
   "repo": "flux0",
   "commit": "8d04176642b091ddb5c5020486f353d4e824460b",
-  "nodes": 12,
-  "edges": 25,
+  "nodes": 26,
+  "edges": 56,
   "wrongWay": [
+    {
+      "id": "python:packages__api__src__flux0_api__python:packages__core__src__flux0_core",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__cli__src__flux0_cli__cmds__python:packages__cli__src__flux0_cli",
+      "reason": "cli (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__core__src__flux0_core__agent_runners__python:packages__core__src__flux0_core",
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__core__src__flux0_core__storage__python:packages__core__src__flux0_core",
+      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__nanodb__src__flux0_nanodb__python:packages__core__src__flux0_core",
+      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__server__src__flux0_server__replay_agent__python:packages__core__src__flux0_core",
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__stream__src__flux0_stream__emitter__python:packages__core__src__flux0_core",
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__stream__src__flux0_stream__frameworks__python:packages__core__src__flux0_core",
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__stream__src__flux0_stream__python:packages__core__src__flux0_core",
+      "reason": "config (layer 4) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:packages__stream__src__flux0_stream__store__python:packages__core__src__flux0_core",
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+    },
     {
       "id": "typescript:chat__src__components__chat__typescript:chat__src__components",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"

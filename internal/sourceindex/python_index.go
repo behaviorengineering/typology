@@ -36,7 +36,10 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 	}
 
 	index := Index{Packages: make(map[string]PackageEvidence)}
-	nameToPath := map[string]string{}      // importable top-level name -> package path
+	names := pythonPackageNames{
+		byName:  map[string]string{},
+		byFirst: map[string]string{},
+	}
 	imports := map[string][]pythonImport{} // package path -> imports its files make
 	for _, root := range roots {
 		pkgs, err := listPythonPackages(absRepo, root.Dir)
@@ -51,20 +54,11 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 			key := normalizePath(ev.Path)
 			index.Packages[key] = ev
 			imports[key] = imps
-			top := strings.Split(pkg.Name, ".")[0]
-			if top != "" {
-				// Prefer shortest path for top-level name (package root over subpackages).
-				if prev, ok := nameToPath[top]; !ok || len(key) < len(prev) {
-					nameToPath[top] = key
-				}
-			}
-			if pkg.Name != "" {
-				nameToPath[pkg.Name] = key
-			}
+			names.add(pkg.Name, key)
 		}
 	}
 
-	graph := collectPythonImportGraph(imports, nameToPath)
+	graph := collectPythonImportGraph(imports, names)
 	return index, graph, nil
 }
 
@@ -144,18 +138,9 @@ func listPythonPackages(absRepo, projectRoot string) ([]pythonPkg, error) {
 				return nil
 			}
 			seen[relSlash] = struct{}{}
-			importName := filepath.Base(path)
-			// src/foo -> foo; nested src/pkg/sub -> still base name for top-level only
-			if strings.Contains(relSlash, "/") {
-				parts := strings.Split(relSlash, "/")
-				if len(parts) >= 2 && parts[0] == "src" {
-					importName = parts[1]
-					if len(parts) > 2 {
-						importName = strings.Join(parts[1:], ".")
-					}
-				} else {
-					importName = strings.ReplaceAll(relSlash, "/", ".")
-				}
+			importName, err := pythonImportName(search, path)
+			if err != nil {
+				return err
 			}
 			sort.Strings(pyFiles)
 			out = append(out, pythonPkg{
@@ -172,6 +157,22 @@ func listPythonPackages(absRepo, projectRoot string) ([]pythonPkg, error) {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].RelPath < out[j].RelPath })
 	return out, nil
+}
+
+// pythonImportName is the dotted name code uses to import the package in
+// dir: its path below the search root, which is the project root or the
+// project's src folder. A search root that is itself a package takes its
+// folder name.
+func pythonImportName(search, dir string) (string, error) {
+	rel, err := filepath.Rel(search, dir)
+	if err != nil {
+		return "", terrors.Wrap(err, terrors.CodeInternal, "sourceindex.pythonImportName", "rel").
+			With("dir", dir)
+	}
+	if rel == "." {
+		return filepath.Base(dir), nil
+	}
+	return strings.ReplaceAll(filepath.ToSlash(rel), "/", "."), nil
 }
 
 func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []pythonImport, error) {
@@ -668,23 +669,44 @@ func snippetAround(src string, p parser2.Pos) string {
 	return strings.Join(lines[start:end], "\n")
 }
 
+// pythonPackageNames maps import names to first-party package paths.
+type pythonPackageNames struct {
+	// byName holds each package's full dotted name.
+	byName map[string]string
+	// byFirst holds the shortest package path under each first segment. It
+	// stands in for a top-level namespace folder that is not a package.
+	byFirst map[string]string
+}
+
+func (n pythonPackageNames) add(name, path string) {
+	if name == "" {
+		return
+	}
+	n.byName[name] = path
+	first := strings.Split(name, ".")[0]
+	if prev, ok := n.byFirst[first]; !ok || len(path) < len(prev) {
+		n.byFirst[first] = path
+	}
+}
+
 // collectPythonImportGraph builds first-party edges from the imports each
 // package's scan recorded, keyed by package path.
-func collectPythonImportGraph(imports map[string][]pythonImport, nameToPath map[string]string) map[string][]string {
+func collectPythonImportGraph(imports map[string][]pythonImport, names pythonPackageNames) map[string][]string {
 	graph := map[string][]string{}
 	for path, list := range imports {
 		seen := map[string]struct{}{}
 		var targets []string
 		for _, imp := range list {
-			target, ok := resolvePythonModule(imp.Module, nameToPath)
-			if !ok || target == path {
-				continue
+			for _, target := range names.resolve(imp) {
+				if target == path {
+					continue
+				}
+				if _, dup := seen[target]; dup {
+					continue
+				}
+				seen[target] = struct{}{}
+				targets = append(targets, target)
 			}
-			if _, dup := seen[target]; dup {
-				continue
-			}
-			seen[target] = struct{}{}
-			targets = append(targets, target)
 		}
 		if len(targets) > 0 {
 			sort.Strings(targets)
@@ -694,17 +716,60 @@ func collectPythonImportGraph(imports map[string][]pythonImport, nameToPath map[
 	return graph
 }
 
-// resolvePythonModule finds the first-party package a module name lands on:
-// the package for its first segment, else the one for the full dotted name.
-func resolvePythonModule(mod string, nameToPath map[string]string) (string, bool) {
-	if mod == "" {
-		return "", false
+// resolve finds the first-party packages an absolute import lands on.
+// `from shop import orders` lands on the shop.orders package when one
+// exists, and on shop otherwise. Relative imports are left for later.
+func (n pythonPackageNames) resolve(imp pythonImport) []string {
+	if imp.Module == "" || imp.Level > 0 {
+		return n.resolveLegacy(imp)
 	}
-	if target, ok := nameToPath[strings.Split(mod, ".")[0]]; ok {
-		return target, true
+	var out []string
+	for _, name := range imp.Names {
+		if target, ok := n.byName[imp.Module+"."+name]; ok {
+			out = append(out, target)
+		}
 	}
-	target, ok := nameToPath[mod]
+	if len(out) > 0 {
+		return out
+	}
+	if target, ok := n.longestPrefix(imp.Module); ok {
+		return []string{target}
+	}
+	return nil
+}
+
+// longestPrefix finds the package for the full dotted name, then for each
+// shorter prefix in turn, and last for the first segment, so
+// shop.container.build lands on shop.container when no build package exists.
+func (n pythonPackageNames) longestPrefix(mod string) (string, bool) {
+	for name := mod; name != ""; {
+		if target, ok := n.byName[name]; ok {
+			return target, true
+		}
+		i := strings.LastIndexByte(name, '.')
+		if i < 0 {
+			break
+		}
+		name = name[:i]
+	}
+	target, ok := n.byFirst[strings.Split(mod, ".")[0]]
 	return target, ok
+}
+
+// resolveLegacy keeps the old lookup for relative imports, which read the
+// module name as if it were absolute, until they are resolved from the
+// importing package.
+func (n pythonPackageNames) resolveLegacy(imp pythonImport) []string {
+	if imp.Module == "" {
+		return nil
+	}
+	if target, ok := n.byFirst[strings.Split(imp.Module, ".")[0]]; ok {
+		return []string{target}
+	}
+	if target, ok := n.byName[imp.Module]; ok {
+		return []string{target}
+	}
+	return nil
 }
 
 func extractPythonDocstring(mod *parser2.Module) string {
