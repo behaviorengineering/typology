@@ -16,21 +16,69 @@ import (
 var update = flag.Bool("update", false, "write fresh corpus baselines instead of comparing")
 
 const (
-	manifestPath = "../../testdata/corpus/go.yaml"
-	baselineDir  = "../../testdata/corpus/baselines/go"
-	// The budget bounds the whole run: eight shallow fetches plus module
-	// downloads for each repository on a cold cache.
+	corpusDir   = "../../testdata/corpus"
+	baselineDir = "../../testdata/corpus/baselines"
+	// The budget bounds the whole run: a shallow fetch of every repository
+	// in every language list, plus Go module downloads, on a cold cache.
 	corpusBudget = 60 * time.Minute
 )
 
-func TestLoadManifest_goCorpusIsValid(t *testing.T) {
+func TestLoadManifests_everyCorpusIsValid(t *testing.T) {
 	t.Parallel()
-	m, err := corpus.LoadManifest(manifestPath)
+	langs, err := corpus.LoadManifests(corpusDir)
 	if err != nil {
-		t.Fatalf("load manifest: %v", err)
+		t.Fatalf("load manifests: %v", err)
 	}
-	if len(m.Repos) < 4 {
-		t.Fatalf("want a corpus of several repositories, got %d", len(m.Repos))
+	seen := map[string]bool{}
+	for _, lang := range langs {
+		seen[lang.Name] = true
+		if len(lang.Manifest.Repos) < 4 {
+			t.Errorf("%s: want a corpus of several repositories, got %d", lang.Name, len(lang.Manifest.Repos))
+		}
+	}
+	for _, want := range []string{"go", "typescript"} {
+		if !seen[want] {
+			t.Errorf("no %s corpus list in %s", want, corpusDir)
+		}
+	}
+}
+
+func TestLoadManifests_namesEachListByItsFile(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	body := `repos:
+  - name: sample
+    url: https://example.com/sample
+    commit: 0123456789abcdef0123456789abcdef01234567
+    licence: MIT
+    pattern: framework
+    reason: shows a container
+`
+	for _, name := range []string{"typescript.yaml", "go.yaml", "notes.md"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	langs, err := corpus.LoadManifests(dir)
+	if err != nil {
+		t.Fatalf("load manifests: %v", err)
+	}
+	if len(langs) != 2 || langs[0].Name != "go" || langs[1].Name != "typescript" {
+		t.Fatalf("languages = %+v", langs)
+	}
+}
+
+func TestLoadManifests_rejectsAnEmptyFolderAndABadList(t *testing.T) {
+	t.Parallel()
+	if _, err := corpus.LoadManifests(t.TempDir()); err == nil {
+		t.Fatal("a folder with no lists must fail")
+	}
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "typescript.yaml"), []byte("repos: []\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := corpus.LoadManifests(dir); err == nil {
+		t.Fatal("an empty list must fail")
 	}
 }
 
@@ -150,17 +198,18 @@ func TestCheckout_needsDeadline(t *testing.T) {
 	}
 }
 
-// TestCorpus fetches every pinned repository, builds its cable board and
-// compares it with the stored baseline. It runs only when TYPOLOGY_CORPUS=1,
+// TestCorpus fetches every pinned repository in every language list, builds
+// its cable board and compares it with the stored baseline in
+// baselines/<language>/. It runs only when TYPOLOGY_CORPUS=1,
 // because it needs the network and several minutes. With -update it writes
 // the fresh results as the new baselines for a person to review.
 func TestCorpus(t *testing.T) {
 	if os.Getenv("TYPOLOGY_CORPUS") != "1" {
 		t.Skip("set TYPOLOGY_CORPUS=1 to run the corpus check")
 	}
-	m, err := corpus.LoadManifest(manifestPath)
+	langs, err := corpus.LoadManifests(corpusDir)
 	if err != nil {
-		t.Fatalf("load manifest: %v", err)
+		t.Fatalf("load manifests: %v", err)
 	}
 	cache := os.Getenv("TYPOLOGY_CORPUS_CACHE")
 	if cache == "" {
@@ -173,34 +222,45 @@ func TestCorpus(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), corpusBudget)
 	defer cancel()
 	checkout := corpus.CheckoutConfig{CacheDir: cache}
-	for _, repo := range m.Repos {
-		t.Run(repo.Name, func(t *testing.T) {
-			dir, err := checkout.Checkout(ctx, repo)
-			if err != nil {
-				t.Fatalf("checkout: %v", err)
-			}
-			g, err := assemblygraph.Build(assemblygraph.BuildOptions{RepoRoot: dir, Modules: repo.Modules})
-			if err != nil {
-				t.Fatalf("build cable board: %v", err)
-			}
-			fresh := corpus.Measure(repo, g)
-			path := filepath.Join(baselineDir, repo.Name+".json")
-			if *update {
-				if err := corpus.WriteBaseline(path, fresh); err != nil {
-					t.Fatal(err)
-				}
-				t.Logf("baseline written: %d nodes, %d edges, %d wrong-way", fresh.Nodes, fresh.Edges, len(fresh.WrongWay))
-				return
-			}
-			stored, err := corpus.ReadBaseline(path)
-			if err != nil {
-				t.Fatalf("no baseline for %s; run make corpus-update and review it: %v", repo.Name, err)
-			}
-			d := corpus.Compare(stored, fresh)
-			t.Log("\n" + d.Report())
-			if d.Blocking() {
-				t.Errorf("%s changed; review the diff above, then run make corpus-update and commit the baseline", repo.Name)
+	for _, lang := range langs {
+		t.Run(lang.Name, func(t *testing.T) {
+			for _, repo := range lang.Manifest.Repos {
+				t.Run(repo.Name, func(t *testing.T) {
+					measureRepo(ctx, t, checkout, filepath.Join(baselineDir, lang.Name), repo)
+				})
 			}
 		})
+	}
+}
+
+// measureRepo checks out one pinned repository, measures its cable board and
+// compares it with the baseline in baselines, or rewrites it under -update.
+func measureRepo(ctx context.Context, t *testing.T, checkout corpus.CheckoutConfig, baselines string, repo corpus.Repo) {
+	t.Helper()
+	dir, err := checkout.Checkout(ctx, repo)
+	if err != nil {
+		t.Fatalf("checkout: %v", err)
+	}
+	g, err := assemblygraph.Build(assemblygraph.BuildOptions{RepoRoot: dir, Modules: repo.Modules})
+	if err != nil {
+		t.Fatalf("build cable board: %v", err)
+	}
+	fresh := corpus.Measure(repo, g)
+	path := filepath.Join(baselines, repo.Name+".json")
+	if *update {
+		if err := corpus.WriteBaseline(path, fresh); err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("baseline written: %d nodes, %d edges, %d wrong-way", fresh.Nodes, fresh.Edges, len(fresh.WrongWay))
+		return
+	}
+	stored, err := corpus.ReadBaseline(path)
+	if err != nil {
+		t.Fatalf("no baseline for %s; run make corpus-update and review it: %v", repo.Name, err)
+	}
+	d := corpus.Compare(stored, fresh)
+	t.Log("\n" + d.Report())
+	if d.Blocking() {
+		t.Errorf("%s changed; review the diff above, then run make corpus-update and commit the baseline", repo.Name)
 	}
 }

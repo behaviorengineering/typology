@@ -1,0 +1,52 @@
+{
+  "repo": "jina-reader",
+  "commit": "a9c8d46c1e4f8a2f4a4fe19e0f154c115d2aa974",
+  "nodes": 14,
+  "edges": 46,
+  "wrongWay": [
+    {
+      "id": "typescript:src__3rd-party__typescript:src__lib",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__3rd-party__typescript:src__services",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__db__typescript:src__dto",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__db__typescript:src__services",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__scripts__typescript:src__services",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__services__common-iminterrogate__typescript:src__services",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__services__common-llm__typescript:src__lib",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__services__common-llm__typescript:src__services",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__services__proxy-provider__typescript:src__services",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__services__serp__typescript:src__services",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "typescript:src__typescript:src__dto",
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
+    }
+  ]
+}

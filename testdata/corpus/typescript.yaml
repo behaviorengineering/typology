@@ -1,0 +1,82 @@
+# TypeScript corpus: public repositories that typology is measured against
+# before a change to its TypeScript reader or recogniser merges. Between them
+# they show a NestJS app, an InversifyJS app, a tsyringe app, exported
+# module-level containers, monorepos that import through tsconfig paths, and a
+# generated client folder.
+#
+# Rules for adding a repository:
+#   - Public, with a permissive licence (MIT, BSD or Apache-2.0) over the
+#     whole repository, with no folder under another licence.
+#   - Pinned to a full commit sha, never a branch or tag.
+#   - The reason says where the pattern shows, after reading the code.
+#   - No modules field: it scopes Go modules only.
+#
+# Baselines live in testdata/corpus/baselines/typescript/<name>.json.
+# Run: make corpus. Accept a reviewed diff: make corpus-update.
+repos:
+  - name: pezzo
+    url: https://github.com/pezzolabs/pezzo
+    commit: 5bd81aa054800f876d0924f867382565dbc7ca1e
+    licence: Apache-2.0
+    pattern: framework
+    reason: >-
+      NestJS: apps/server/src/main.ts calls NestFactory.create(AppModule) and
+      17 files declare @Module. An Nx monorepo whose tsconfig.base.json maps
+      @pezzo/kafka and @pezzo/ui, which have no package.json, and ~/* for the
+      console; about 200 files import only through those paths.
+
+  - name: vscode-js-debug
+    url: https://github.com/microsoft/vscode-js-debug
+    commit: 466d5510f891d63128fb2b6e1e9fd1139fff4f1f
+    licence: MIT
+    pattern: framework
+    reason: >-
+      InversifyJS: src/ioc.ts builds containers in createGlobalContainer,
+      createTopLevelSessionContainer and createTargetContainer and binds the
+      services; 116 files import inversify, with @injectable() classes and
+      @inject() constructor parameters, and src/binder.ts calls container.get.
+
+  - name: jina-reader
+    url: https://github.com/jina-ai/reader
+    commit: a9c8d46c1e4f8a2f4a4fe19e0f154c115d2aa974
+    licence: Apache-2.0
+    pattern: framework
+    reason: >-
+      tsyringe: 46 @singleton() services; src/config.ts calls
+      container.registerSingleton on the global container, and the entry files
+      under src/stand-alone end with container.resolve.
+
+  - name: velog
+    url: https://github.com/velog-io/velog
+    commit: 63dcace01e1c87b35a38027f681d9e7c0f210467
+    licence: MIT
+    pattern: framework
+    reason: >-
+      tsyringe in apps/server: 41 files declare @injectable() services and 52
+      GraphQL resolvers call container.resolve. A pnpm and Turbo monorepo
+      whose apps map @lib/*, @services/* and @graphql/* through tsconfig
+      paths. apps/web/src/graphql/server/generated holds a graphql-codegen
+      client that 66 web files import.
+
+  - name: powersync-service
+    url: https://github.com/powersync-ja/powersync-service
+    commit: 6b7b26d17173be49429666976e26d5cd4813cbe2
+    licence: Apache-2.0
+    pattern: accessor
+    reason: >-
+      libs/lib-services/src/container.ts exports a hand-written module-level
+      container = new Container(). service/src registers implementations into
+      it, and packages/service-core and the modules read them with
+      container.getImplementation; 38 files import it by the workspace name
+      @powersync/lib-services-framework.
+
+  - name: vimmatic
+    url: https://github.com/ueokande/vimmatic
+    commit: ad7f0c03cf89d3041831cdfb9a016d9a4208633f
+    licence: MIT
+    pattern: accessor
+    reason: >-
+      src/background/di.ts and src/content/di.ts each build a module-level
+      InversifyJS container with autobind, bind the implementations and
+      export it; each index.ts calls container.get(Application). An app's own
+      exported InversifyJS container falls under the module singleton rules.

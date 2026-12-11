@@ -9,6 +9,7 @@ on:
       - "internal/sourceindex/**"
       - "internal/discover/**"
       - "internal/evidence/**"
+      - "internal/tsrepo/**"
       - "internal/corpus/**"
       - "pkg/assemblygraph/**"
       - "testdata/corpus/**"
@@ -40,7 +41,7 @@ jobs:
           path: |
             ${{ github.workspace }}/../corpus-cache
             ~/go/pkg/mod
-          key: corpus-${{ runner.os }}-${{ hashFiles('testdata/corpus/go.yaml', 'go.sum') }}
+          key: corpus-${{ runner.os }}-${{ hashFiles('testdata/corpus/*.yaml', 'go.sum') }}
           restore-keys: corpus-${{ runner.os }}-
 
       - name: Compare the corpus with its baselines
