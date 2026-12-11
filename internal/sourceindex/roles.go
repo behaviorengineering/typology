@@ -37,7 +37,10 @@ const (
 	// RoleContract is generated API code (protobuf, gRPC, OpenAPI, GraphQL).
 	// Any package may import a contract, and a generator wrote its imports.
 	RoleContract = "contract"
-	RoleUnknown  = "unknown"
+	// RoleTestSupport is code that only tests use, such as a harness that
+	// starts the servers it tests. It sits in the outer ring with entrypoints.
+	RoleTestSupport = "test_support"
+	RoleUnknown     = "unknown"
 )
 
 // Edge kinds after role revisit.
@@ -120,6 +123,7 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 		indexRoleNode(byPath, p, ev, node)
 	}
 	promoteHandlerAssemblers(paths, nodes, byPath, idx, importGraph)
+	markTestSupport(paths, nodes, byPath, idx, importGraph)
 
 	edges := labelEdges(importGraph, byPath)
 	nodes = revisitNodes(nodes, edges, byPath)

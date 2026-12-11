@@ -40,9 +40,10 @@ MUST NOT use this skill as a substitute for [catalog/SKILL.md](../catalog/SKILL.
 | Wrong-way | A cable that climbs outward in role layer (inner imports outer) or a dto/config/observability package importing a surface/entrypoint/aggregator |
 | Unclassified | A cable with the role `unknown` at either end (`unclassified: true`). Typology cannot judge its direction, so it never counts as wrong-way; classify the package to bring the cable into the count |
 | Contract | A cable with a generated API package (protobuf, gRPC, OpenAPI or GraphQL output, role `contract`) at either end (`contract: true`). Any package may import a contract, and a generator wrote the contract's own imports, so it never counts as wrong-way. Change the schema, not the generated code |
+| Test support | A package only test code uses (role `test_support`, layer 0), such as a harness that starts the servers it tests. It has test-framework imports in production files, and every first-party importer is itself test support. A composition root inside test support is expected: never raise it as a second root |
 | Hub | High fan-in or fan-out package (board marks `isHub`) |
 | Leaf | Package with no outbound imports inside the board (`isLeaf`) |
-| Role | Observed package role from evidence (`entrypoint`, `http_surface`, `aggregator`, `adapter`, `exec_runner`, `dto`, `contract`, `config`, `observability`, `unknown`) |
+| Role | Observed package role from evidence (`entrypoint`, `http_surface`, `aggregator`, `adapter`, `exec_runner`, `dto`, `contract`, `config`, `observability`, `test_support`, `unknown`) |
 | Slice board | Cable board projected through one catalog slice: owned packages plus boundary stubs |
 | Boundary stub | Lightweight node for a package outside the selected slice (`isBoundary`, `boundaryKind`, `ownerId`) |
 | Missing binding | Boundary cable with no matching `sliceBindings` / allowed `componentBindings` (`bindingStatus: missing`) |

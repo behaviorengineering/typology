@@ -132,6 +132,9 @@ type PackageEvidence struct {
 	// ConstructorReturnsInterface marks an exported New* function that returns
 	// an interface declared in the same package: the package holds behaviour.
 	ConstructorReturnsInterface bool `json:"constructorReturnsInterface,omitempty"`
+	// ImportsTestFramework marks a production file importing testing, testify,
+	// ginkgo, gomega or gomock: evidence the package exists to support tests.
+	ImportsTestFramework bool `json:"importsTestFramework,omitempty"`
 }
 
 // HasStaticAnchor reports whether the package has at least one exported symbol
@@ -399,6 +402,9 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 			}
 			if isExternalDriverImport(path) {
 				ev.ImportsExternalDriver = true
+			}
+			if isTestFrameworkImport(path) {
+				ev.ImportsTestFramework = true
 			}
 		}
 		for _, decl := range parsed.Decls {

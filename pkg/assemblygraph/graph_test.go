@@ -230,6 +230,37 @@ func TestFromHarvest_contractCablesAreNeverWrongWay(t *testing.T) {
 	}
 }
 
+// Test support sits in the outer ring with entrypoints, so its imports of
+// production servers and containers point inward and never read as wrong-way.
+func TestFromHarvest_testSupportIsOuterRing(t *testing.T) {
+	t.Parallel()
+	h := evidence.Result{
+		Graph: map[string][]string{
+			"tests/harness":   {"internal/server", "internal/wiring"},
+			"internal/server": {},
+			"internal/wiring": {},
+		},
+		Topo: sourceindex.RoleTopology{
+			Packages: []sourceindex.RoleNode{
+				{Path: "tests/harness", Role: sourceindex.RoleTestSupport, Confidence: 0.9},
+				{Path: "internal/server", Role: sourceindex.RoleHTTPSurface, Confidence: 0.9},
+				{Path: "internal/wiring", Role: sourceindex.RoleContainer, Confidence: 0.9},
+			},
+		},
+	}
+	g := assemblygraph.FromHarvest(h)
+	for _, n := range g.Nodes {
+		if n.Path == "tests/harness" && n.Layer != 0 {
+			t.Fatalf("test support layer=%d want 0", n.Layer)
+		}
+	}
+	for _, e := range g.Edges {
+		if e.WrongWay {
+			t.Fatalf("test support cable %s must not be wrong-way: %+v", e.ID, e)
+		}
+	}
+}
+
 func TestBuild_jsonFieldContract(t *testing.T) {
 	t.Parallel()
 	repo, err := filepath.Abs(filepath.Join("..", "..", "testdata", "tiny-module"))

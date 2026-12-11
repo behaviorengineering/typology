@@ -263,7 +263,8 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 // roleLayer: lower = outer (may import inward); higher = inner (must not import outer).
 func roleLayer(role string) int {
 	switch role {
-	case sourceindex.RoleEntrypoint:
+	case sourceindex.RoleEntrypoint, sourceindex.RoleTestSupport:
+		// Test support imports production code and nothing imports it back.
 		return 0
 	case sourceindex.RoleHTTPSurface, sourceindex.RoleContainer:
 		return 1
