@@ -1,0 +1,44 @@
+{
+  "repo": "flux0",
+  "commit": "8d04176642b091ddb5c5020486f353d4e824460b",
+  "nodes": 12,
+  "edges": 25,
+  "wrongWay": [
+    {
+      "id": "typescript:chat__src__components__chat__typescript:chat__src__components",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__components__chat__typescript:chat__src__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__components__chat__typescript:chat__src__lib",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__components__ui__typescript:chat__src__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__components__ui__typescript:chat__src__lib",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__typescript:chat__src__routes",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__typescript:chat__src__routes___chat___layout",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__typescript:chat__src__routes___chat___layout__agent",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:chat__src__typescript:chat__src__routes___chat___layout__session",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    }
+  ]
+}

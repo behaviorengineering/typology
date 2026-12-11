@@ -10,6 +10,7 @@ on:
       - "internal/discover/**"
       - "internal/evidence/**"
       - "internal/tsrepo/**"
+      - "internal/pyrepo/**"
       - "internal/corpus/**"
       - "pkg/assemblygraph/**"
       - "testdata/corpus/**"
