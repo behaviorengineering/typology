@@ -54,7 +54,15 @@
     },
     {
       "id": "typescript:src__adapter__templates__typescript:src__adapter",
-      "reason": "unknown (layer 2) imports outer container (layer 1)"
+      "reason": "dto (layer 3) imports outer container (layer 1)"
+    },
+    {
+      "id": "typescript:src__adapter__templates__typescript:src__cdp",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:src__adapter__templates__typescript:src__common",
+      "reason": "dto (layer 3) imports outer view (layer 2)"
     },
     {
       "id": "typescript:src__common__logging__typescript:src",
@@ -95,10 +103,6 @@
     {
       "id": "typescript:src__diagnosticTool__typescript:src__adapter",
       "reason": "unknown (layer 2) imports outer container (layer 1)"
-    },
-    {
-      "id": "typescript:src__statistics__typescript:src__dap",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:src__targets__browser__spawn__typescript:src",
@@ -146,67 +150,11 @@
     },
     {
       "id": "typescript:src__ui__typescript:src",
-      "reason": "config (layer 4) imports outer container (layer 1)"
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
     },
     {
       "id": "typescript:src__ui__typescript:src__adapter",
-      "reason": "config (layer 4) imports outer container (layer 1)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__adapter__dwarf",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__adapter__resourceProvider",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__cdp",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__common",
-      "reason": "config (layer 4) imports outer view (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__common__logging",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__dap",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__targets",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__targets__browser",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__targets__delegate",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__targets__node",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__telemetry",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__ui__configuration",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__ui__processTree",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__ui__typescript:src__ui__profiling",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
+      "reason": "unknown (layer 2) imports outer container (layer 1)"
     }
   ]
 }

@@ -22,6 +22,7 @@ func TestCollectTypeScriptSymbolFacts_fixture(t *testing.T) {
 	}
 	var (
 		injectExt        bool
+		nestInjectExt    bool
 		implementsExt    bool
 		sessionTitle     bool
 		widgetTitle      bool
@@ -31,6 +32,8 @@ func TestCollectTypeScriptSymbolFacts_fixture(t *testing.T) {
 		switch {
 		case f.Kind == sourceindex.SymbolKindInject && f.Confidence == sourceindex.SymbolConfidenceExtracted && f.Identifier == "ServiceToken":
 			injectExt = true
+		case f.Kind == sourceindex.SymbolKindInject && f.Confidence == sourceindex.SymbolConfidenceExtracted && f.Identifier == "OrdersRepository":
+			nestInjectExt = true
 		case f.Kind == sourceindex.SymbolKindImplements && f.Confidence == sourceindex.SymbolConfidenceExtracted && f.Identifier == "LabelPart":
 			implementsExt = true
 		case f.Kind == sourceindex.SymbolKindMemberAccess && f.Object == "session" && f.Member == "title" && f.Confidence == sourceindex.SymbolConfidenceExtracted:
@@ -44,6 +47,9 @@ func TestCollectTypeScriptSymbolFacts_fixture(t *testing.T) {
 	missing := []string{}
 	if !injectExt {
 		missing = append(missing, "EXTRACTED inject ServiceToken")
+	}
+	if !nestInjectExt {
+		missing = append(missing, "EXTRACTED Inject OrdersRepository")
 	}
 	if !implementsExt {
 		missing = append(missing, "EXTRACTED implements LabelPart")

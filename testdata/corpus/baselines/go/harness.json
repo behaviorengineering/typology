@@ -489,39 +489,11 @@
       "reason": "unknown (layer 2) imports outer container (layer 1)"
     },
     {
-      "id": "typescript:web__src__ar__app__typescript:web__src__ar____mocks____components",
+      "id": "typescript:web__src__ar____mocks____contexts__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__app__typescript:web__src__ar____mocks____contexts",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__app__typescript:web__src__ar____mocks____hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__app__typescript:web__src__ar____mocks____utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__app__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__app__typescript:web__src__ar__pages__version-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__app__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__components__Badge__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__components__CleanupPolicyList__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar____mocks____contexts__typescript:web__src__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -537,27 +509,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__components__MetadataFilterSelector__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__components__MultiTypeSecretInput__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__components__PackageTypeSelector__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__components__PageTitle__typescript:web__src__ar____mocks____components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__components__PageTitle__typescript:web__src__ar__components__MultiTagsInput",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__components__PageTitle__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -566,10 +518,6 @@
     },
     {
       "id": "typescript:web__src__ar__components__PropertiesForm__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__components__RouteProvider__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -589,15 +537,31 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__frameworks__strings__typescript:web__src__ar__pages__digest-list",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__frameworks__strings__typescript:web__src__ar__pages__exemption-details",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__frameworks__strings__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__frameworks__strings__typescript:web__src__ar__pages__exemption-list",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__ar__frameworks__strings__typescript:web__src__ar__pages__version-details",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__frameworks__strings__typescript:web__src__ar__pages__violations-list",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__frameworks__strings__typescript:web__src__ar__pages__webhook-details",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__gitness__typescript:web__src__ar__app",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -609,11 +573,27 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__gitness__typescript:web__src__pages__SecretList__components__SecretFormInput",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__gitness__typescript:web__src__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__artifact-details__components__ArtifactDetailsHeader__typescript:web__src__ar__components__Badge",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__artifact-details__components__ArtifactDetailsHeader__typescript:web__src__ar__components__Breadcrumbs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__artifact-details__components__ArtifactDetailsHeader__typescript:web__src__ar__components__PageTitle",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__artifact-details__components__ArtifactDetailsHeader__typescript:web__src__ar__components__SetupClientButton",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -629,19 +609,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__artifact-details__components__ArtifactTreeNode__typescript:web__src__ar__components__TreeView",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__artifact-details__components__ArtifactTreeNode__typescript:web__src__ar__frameworks__Version",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__artifact-details__context__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__artifact-details__context__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__pages__artifact-details__typescript:web__src__ar__components__RouteProvider",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -657,7 +629,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__artifact-details__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__pages__artifact-details__typescript:web__src__ar__pages__repository-details__components__FormContent",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -665,19 +637,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__artifact-list__components__LabelsSelector__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__artifact-list__components__RepositorySelector__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__artifact-list__hooks__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__artifact-list__hooks__typescript:web__src__ar__pages__artifact-list__components__RegistryArtifactListTable",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -686,6 +646,18 @@
     },
     {
       "id": "typescript:web__src__ar__pages__artifact-list__typescript:web__src__ar__components__Breadcrumbs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__artifact-list__typescript:web__src__ar__components__ButtonTabs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__artifact-list__typescript:web__src__ar__components__MetadataFilterSelector",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__artifact-list__typescript:web__src__ar__components__PackageTypeSelector",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -701,7 +673,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__artifact-list__typescript:web__src__ar__pages__artifact-list__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__dependency-firewall__typescript:web__src__ar__components__Breadcrumbs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__dependency-firewall__typescript:web__src__ar__components__RouteProvider",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -710,6 +690,14 @@
     },
     {
       "id": "typescript:web__src__ar__pages__dependency-firewall__typescript:web__src__ar__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__dependency-firewall__typescript:web__src__ar__pages__exemption-list",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__dependency-firewall__typescript:web__src__ar__pages__violations-list",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -729,63 +717,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__digest-list__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__digest-list__typescript:web__src__ar__pages__digest-list__components__DigestListTable",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-details__components__ExemptionDetailsHeader__typescript:web__src__ar__components__Breadcrumbs",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-details__components__ExemptionDetailsHeader__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-details__components__ExemptionDetailsHeader__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-details__components__ExemptionDetailsHeader__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__exemption-details__context__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-details__hooks__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-list__components__ExemptionActions__typescript:web__src__ar__components__ActionButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-list__components__ExemptionActions__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-list__components__ExemptionActions__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-list__hooks__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-list__typescript:web__src__ar____mocks____hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-list__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__exemption-list__typescript:web__src__ar__pages__exemption-list__components__TableCells",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -793,19 +725,19 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__labels-list__components__LabelActions__typescript:web__src__ar__components__ActionButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__labels-list__components__LabelActions__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__labels-list__components__LabelActions__typescript:web__src__services__code",
+      "id": "typescript:web__src__ar__pages__labels-list__components__CreateLabelButton__typescript:web__src__ar__pages__labels-list__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__ar__pages__labels-list__components__LabelForm__typescript:web__src__ar__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__labels-list__components__LabelForm__typescript:web__src__ar__pages__labels-list__components__LabelValuesList",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__labels-list__components__LabelForm__typescript:web__src__pages__Labels__LabelModal",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -814,26 +746,6 @@
     },
     {
       "id": "typescript:web__src__ar__pages__labels-list__components__LabelForm__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__labels-list__components__LabelValuesList__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__labels-list__components__LabelValuesList__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__labels-list__components__LabelValuesList__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__labels-list__hooks__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__labels-list__hooks__typescript:web__src__services__code",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -849,7 +761,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__labels-list__typescript:web__src__ar__pages__labels-list__components__LabelValuesList",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__labels-list__typescript:web__src__ar__pages__labels-list__components__TableCells",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__labels-list__typescript:web__src__components__ResourceListingPagination",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -858,6 +778,10 @@
     },
     {
       "id": "typescript:web__src__ar__pages__manage-registries__typescript:web__src__ar__components__Breadcrumbs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__manage-registries__typescript:web__src__ar__components__RouteProvider",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -873,51 +797,19 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-details__DockerRepository__DockerRedirectPage__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__repository-details__DockerRepository__DockerRedirectPage__typescript:web__src__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-details__components__Actions__typescript:web__src__ar__components__ActionButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__Actions__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__Actions__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__Actions__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__FormContent__typescript:web__src__ar__components__Separator",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__FormContent__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__FormContent__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__FormContent__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__FormContent__typescript:web__src__ar__pages__repository-details__hooks__useCheckRequiredConfigForScan",
+      "id": "typescript:web__src__ar__pages__repository-details__components__Forms__typescript:web__src__ar__components__CleanupPolicyList",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__ar__pages__repository-details__components__Forms__typescript:web__src__ar__components__Separator",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__components__Forms__typescript:web__src__ar__components__ThumbnailLabel",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -929,7 +821,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-details__components__Forms__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__pages__repository-details__components__Forms__typescript:web__src__ar__pages__repository-details__components__FormContent",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -937,43 +829,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-details__components__RepositoryDetailsHeader__typescript:web__src__ar__components__Breadcrumbs",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__RepositoryDetailsHeader__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__RepositoryDetailsHeader__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__RepositoryDetailsHeader__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__RepositoryTreeNode__typescript:web__src__ar__components__TreeView",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__RepositoryTreeNode__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__SetupClientContent__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__components__SetupClientContent__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__repository-details__components__UpstreamProxiesSelect__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-details__components__UpstreamProxiesSelect__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__pages__repository-details__components__UpstreamProxiesSelect__typescript:web__src__ar__pages__upstream-proxy-details__hooks__useCreateUpstreamProxyModal",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -985,19 +845,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-details__context__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__repository-details__hooks__useCreateRepositoryModal__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__hooks__useCreateRepositoryModal__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__repository-details__hooks__useDeleteRepositoryModal__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1009,19 +857,135 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-details__hooks__useSoftDeleteRepositoryModal__typescript:web__src__ar__hooks",
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__components__RouteProvider",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-list__components__CreateRepository__typescript:web__src__ar__hooks",
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__components__TabsContainer",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-list__components__CreateRepository__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__frameworks__RepositoryStep",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-list__hooks__typescript:web__src__ar__hooks",
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__CargoRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__ComposerRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__CondaRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__DartRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__DockerRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__GenericRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__GoRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__HelmRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__HuggingfaceRepositoryType",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__MavenRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__NpmRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__NuGetRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__PythonRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__RPMRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__RawRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__SwiftRepository",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__repository-details__components__FormContent",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-details__typescript:web__src__ar__pages__version-details__components__ArtifactFileListV3",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__components__RouteProvider",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__components__TreeView",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__frameworks__RepositoryStep",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__frameworks__Version",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__pages__artifact-details__components__ArtifactTreeNode",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__pages__digest-list",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__pages__repository-details__components__RepositoryTreeNode",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__pages__version-details__DockerVersion",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__ar__pages__version-details__components__VersionTreeNode",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView__typescript:web__src__components__Split",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1033,7 +997,27 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__components__ButtonTabs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__components__MetadataFilterSelector",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__components__PackageTypeSelector",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__components__TableFilterCheckbox",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__pages__repository-list__components__CreateRepository",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1041,7 +1025,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__pages__repository-list__components__RepositoryListTreeView",
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__pages__repository-list__components__RepositoryScopeSelector",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__pages__repository-list__components__RepositoryTypeSelector",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__repository-list__typescript:web__src__ar__pages__repository-list__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1053,179 +1045,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyActions__typescript:web__src__ar__components__ActionButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyActions__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyActions__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyActions__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyDetailsHeader__typescript:web__src__ar__components__Breadcrumbs",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyDetailsHeader__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyDetailsHeader__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__components__UpstreamProxyDetailsHeader__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__hooks__useCreateUpstreamProxyModal__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__hooks__useCreateUpstreamProxyModal__typescript:web__src__ar__pages__upstream-proxy-details__components__Forms",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__hooks__useDeleteUpstreamProxyModal__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__upstream-proxy-details__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__CargoVersion__pages__overview__typescript:web__src__ar__pages__version-details__CargoVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__ComposerVersion__pages__overview__typescript:web__src__ar__pages__version-details__ComposerVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__CondaVersion__pages__overview__typescript:web__src__ar__pages__version-details__CondaVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__DartVersion__pages__overview__typescript:web__src__ar__pages__version-details__DartVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__DockerVersion__DockerVersionOSSContent__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__DockerVersion__DockerVersionOSSContent__typescript:web__src__ar__pages__version-details__DockerVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__DockerVersion__DockerVersionOSSContent__typescript:web__src__ar__pages__version-details__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__version-details__DockerVersion__components__ArchitectureSelector__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__DockerVersion__components__DockerVersionName__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__DockerVersion__components__LayersTable__typescript:web__src__ar__pages__version-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__GenericVersion__pages__overview__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__GenericVersion__pages__overview__typescript:web__src__ar__pages__version-details__GenericVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__GoVersion__pages__overview__typescript:web__src__ar__pages__version-details__GoVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__HelmVersion__HelmVersionOSSContent__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__HelmVersion__HelmVersionOSSContent__typescript:web__src__ar__pages__version-details__HelmVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__HelmVersion__components__HelmVersionDetailsHeaderContent__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__HelmVersion__components__HelmVersionDetailsHeaderContent__typescript:web__src__ar__frameworks__Version",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__HelmVersion__components__HelmVersionDetailsHeaderContent__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__HelmVersion__components__HelmVersionDetailsHeaderContent__typescript:web__src__ar__pages__version-details__HelmVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__HuggingfaceVersion__pages__overview__typescript:web__src__ar__pages__version-details__HuggingfaceVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__MavenVersion__pages__overview__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__MavenVersion__pages__overview__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__MavenVersion__pages__overview__typescript:web__src__ar__pages__version-details__MavenVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__NpmVersion__pages__overview__typescript:web__src__ar__pages__version-details__NpmVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__NuGetVersion__pages__overview__typescript:web__src__ar__pages__version-details__NuGetVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__PythonVersion__pages__overview__typescript:web__src__ar__pages__version-details__PythonVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__RPMVersion__pages__overview__typescript:web__src__ar__pages__version-details__RPMVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__SwiftVersion__pages__overview__typescript:web__src__ar__pages__version-details__SwiftVersion",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__ArtifactDependencyListTable__typescript:web__src__ar____mocks____hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__ArtifactDependencyListTable__typescript:web__src__ar__components__TableCells",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__ArtifactDependencyListTable__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__DeploymentsCard__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1233,7 +1053,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__version-details__components__DeploymentsContent__typescript:web__src__ar__components__EnvironmentTypeSelector",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__version-details__components__DeploymentsContent__typescript:web__src__ar__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__version-details__components__DeploymentsContent__typescript:web__src__ar__pages__version-details__components__DeploymentsContent__DeploymentOverviewCards",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1245,59 +1073,23 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__version-details__components__ManifestDetails__typescript:web__src__ar__pages__version-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__OCIVersionSelector__typescript:web__src__ar__components__ManageMetadata",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__OCIVersionSelector__typescript:web__src__ar__components__TabsContainer",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__OCIVersionSelector__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__version-details__components__OverviewCards__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__version-details__components__SupplyChainCard__typescript:web__src__ar__pages__version-details__hooks",
+      "id": "typescript:web__src__ar__pages__version-details__components__OverviewCards__typescript:web__src__ar__pages__version-details__components__DeploymentsCard",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsHeaderContent__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsHeaderContent__typescript:web__src__ar__frameworks__Version",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsHeaderContent__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsHeader__typescript:web__src__ar__components__Breadcrumbs",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsHeader__typescript:web__src__ar__frameworks__Version",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsHeader__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsHeader__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__pages__version-details__components__OverviewCards__typescript:web__src__ar__pages__version-details__components__SupplyChainCard",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsTabs__typescript:web__src__ar____mocks____hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__version-details__components__VersionDetailsTabs__typescript:web__src__ar__components__RouteProvider",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1321,22 +1113,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionSelector__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionTreeNode__typescript:web__src__ar__components__TreeView",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionTreeNode__typescript:web__src__ar__frameworks__Version",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-details__components__VersionTreeNode__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__version-details__context__typescript:web__src__ar____mocks____hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -1345,11 +1121,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__version-details__context__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__pages__version-details__context__typescript:web__src__ar__pages__version-details__DockerVersion",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__version-details__context__typescript:web__src__ar__pages__version-details__DockerVersion",
+      "id": "typescript:web__src__ar__pages__version-details__context__typescript:web__src__ar__pages__version-details__components__ArtifactDependencyListTable",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1377,7 +1153,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__version-list__DockerVersion__VersionListTable__typescript:web__src__ar__pages__digest-list",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__version-list__DockerVersion__VersionListTable__typescript:web__src__ar__pages__version-list__components__VersionListTable",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__version-list__hooks__typescript:web__src__ar__components__MetadataFilterSelector",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1389,23 +1173,19 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__version-list__typescript:web__src__ar__components__ButtonTabs",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__version-list__typescript:web__src__ar__components__MetadataFilterSelector",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__version-list__typescript:web__src__ar__frameworks__Version",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__ar__pages__version-list__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__version-list__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__violations-list__components__CreateExemptionForm__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__violations-list__components__EditExemptionForm__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1417,23 +1197,19 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__violations-list__components__TableCells__typescript:web__src__ar__components__TableCells",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__violations-list__components__TableCells__typescript:web__src__ar__frameworks__RepositoryStep",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__violations-list__components__TableCells__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__violations-list__components__ViolationActions__typescript:web__src__ar__components__ActionButton",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__ar__pages__violations-list__components__ViolationActions__typescript:web__src__ar__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__violations-list__components__ViolationActions__typescript:web__src__ar__pages__violations-list__components__CreateExemptionForm",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__pages__violations-list__components__ViolationDetailsContent__typescript:web__src__ar__components__Badge",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1457,38 +1233,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__violations-list__typescript:web__src__ar____mocks____hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__violations-list__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-details__components__WebhookConfigurationForm__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-details__components__WebhookConfigurationForm__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-details__components__WebhookDetailsPageHeader__typescript:web__src__ar__components__Breadcrumbs",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-details__components__WebhookDetailsPageHeader__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-details__components__WebhookDetailsPageHeader__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-details__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__webhook-execution-list__components__WebhookExecutionDetailsDrawer__typescript:web__src__ar__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -1509,34 +1253,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__pages__webhook-list__components__Actions__typescript:web__src__ar__components__ActionButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-list__components__Actions__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-list__components__Actions__typescript:web__src__ar__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-list__components__CreateWebhookButton__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-list__components__CreateWebhookButton__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-list__components__Forms__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__pages__webhook-list__components__Forms__typescript:web__src__ar__pages__upstream-proxy-details__components__Forms",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__ar__pages__webhook-list__typescript:web__src__ar____mocks____hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -1545,7 +1261,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__ar__pages__webhook-list__typescript:web__src__ar__pages__webhook-list__components__CreateWebhookButton",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__ar__pages__webhook-list__typescript:web__src__ar__pages__webhook-list__components__WebhookListTable",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__ar__routes__typescript:web__src__ar__components__RouteProvider",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1561,11 +1285,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__routes__typescript:web__src__ar__pages__repository-details",
+      "id": "typescript:web__src__ar__routes__typescript:web__src__ar__pages__version-details",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__routes__typescript:web__src__ar__pages__version-details",
+      "id": "typescript:web__src__ar__routes__typescript:web__src__ar__pages__webhook-details",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1573,11 +1297,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__typescript:web__src__ar____mocks____contexts",
+      "id": "typescript:web__src__ar__typescript:web__src__ar____mocks____hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__typescript:web__src__ar____mocks____hooks",
+      "id": "typescript:web__src__ar__typescript:web__src__ar__app",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1586,10 +1310,6 @@
     },
     {
       "id": "typescript:web__src__ar__utils__testUtils__typescript:web__src__ar____mocks____components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__utils__testUtils__typescript:web__src__ar____mocks____contexts",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1605,43 +1325,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__ar__views__CreateRegistryButton__typescript:web__src__ar____mocks____components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__views__CreateRegistryButton__typescript:web__src__ar__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__ar__views__CreateRegistryButton__typescript:web__src__ar__pages__repository-details",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__atoms__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__AITaskListing__typescript:web__src__cde-gitness__components__CopyButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__AITaskListing__typescript:web__src__cde-gitness__constants",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__AITaskListing__typescript:web__src__cde-gitness__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__AITaskListing__typescript:web__src__cde-gitness__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__AITaskListing__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__AITaskListing__typescript:web__src__services__cde",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1649,67 +1333,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__cde-gitness__components__AllowedImagePaths__typescript:web__src__cde-gitness__pages__AdminSettings__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__CDEIDESelect__typescript:web__src__cde-gitness__components__IDEDropdownSection",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__CDEIDESelect__typescript:web__src__cde-gitness__constants",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__CDESSHSelect__typescript:web__src__cde-gitness__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__CDESSHSelect__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__CDESSHSelect__typescript:web__src__services__cde",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__CDESSHSelect__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__cde-gitness__components__CustomInput__typescript:web__src__cde-gitness__components__FormError",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__DefaultGitspaceImage__typescript:web__src__cde-gitness__pages__AdminSettings__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__DefaultGitspaceImage__typescript:web__src__services__cde",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__EditGitspace__typescript:web__src__cde-gitness__constants",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__EditGitspace__typescript:web__src__cde-gitness__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__EditGitspace__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__EditGitspace__typescript:web__src__services__cde",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__EditGitspace__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__GitspaceOwnerDropdown__typescript:web__src__cde-gitness__constants",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1793,10 +1417,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__cde-gitness__components__RegionTable__typescript:web__src__cde-gitness__constants",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__cde-gitness__components__RegionsPanel__typescript:web__src__cde-gitness__pages__AdminSettings__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -1821,11 +1441,23 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__cde-gitness__components__SelectContextDialog__typescript:web__src__components__SearchInputWithSpinner",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__cde-gitness__components__SelectContextDialog__typescript:web__src__services__cde",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__cde-gitness__components__SelectEditMachine__typescript:web__src__cde-gitness__components__CDECustomDropdown",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__cde-gitness__components__SelectEditMachine__typescript:web__src__services__cde",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__components__SelectInfraProviderType__typescript:web__src__cde-gitness__components__CDECustomDropdown",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1841,27 +1473,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__cde-gitness__components__SelectMachine__typescript:web__src__cde-gitness__components__CDECustomDropdown",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__cde-gitness__components__SelectMachine__typescript:web__src__services__cde",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__SelectRegion__typescript:web__src__cde-gitness__constants",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__SelectRegion__typescript:web__src__services__cde",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__SortByDropdown__typescript:web__src__cde-gitness__constants",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__SortByDropdown__typescript:web__src__services__cde",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__cde-gitness__components__StatusDropdown__typescript:web__src__cde-gitness__constants",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1902,6 +1518,10 @@
     },
     {
       "id": "typescript:web__src__cde-gitness__pages__AITaskCreate__typescript:web__src__utils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__AITaskListing__typescript:web__src__cde-gitness__components__AITaskListing",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -1957,6 +1577,14 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__cde-gitness__pages__AdminSettings__GitspaceImages__typescript:web__src__cde-gitness__components__AllowedImagePaths",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__AdminSettings__GitspaceImages__typescript:web__src__cde-gitness__components__DefaultGitspaceImage",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__cde-gitness__pages__AdminSettings__GitspaceImages__typescript:web__src__services__cde",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -1965,7 +1593,19 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__cde-gitness__pages__GitspaceCreate__typescript:web__src__cde-gitness__components__CDEIDESelect",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__GitspaceCreate__typescript:web__src__cde-gitness__components__CDESSHSelect",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__cde-gitness__pages__GitspaceCreate__typescript:web__src__cde-gitness__components__GitnessRepoImportForm",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__GitspaceCreate__typescript:web__src__cde-gitness__components__GitspaceSelect",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2073,6 +1713,18 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__cde-gitness__pages__GitspaceListing__typescript:web__src__cde-gitness__components__GitspaceOwnerDropdown",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__GitspaceListing__typescript:web__src__cde-gitness__components__SortByDropdown",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__GitspaceListing__typescript:web__src__cde-gitness__components__StatusDropdown",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__cde-gitness__pages__GitspaceListing__typescript:web__src__cde-gitness__constants",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -2098,6 +1750,10 @@
     },
     {
       "id": "typescript:web__src__cde-gitness__pages__InfraConfigure__AWS__InfraDetails__typescript:web__src__cde-gitness__components__CustomSelectDropdown",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__InfraConfigure__AWS__InfraDetails__typescript:web__src__cde-gitness__components__RegionTable",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2129,6 +1785,10 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__cde-gitness__pages__InfraConfigure__InfraDetails__typescript:web__src__cde-gitness__components__RegionTable",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__cde-gitness__pages__InfraConfigure__InfraDetails__typescript:web__src__cde-gitness__constants",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -2150,6 +1810,14 @@
     },
     {
       "id": "typescript:web__src__cde-gitness__pages__UsageDashboard__typescript:web__src__cde-gitness__components__GitspaceListing",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__UsageDashboard__typescript:web__src__cde-gitness__components__SortByDropdown",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__cde-gitness__pages__UsageDashboard__typescript:web__src__cde-gitness__components__StatusDropdown",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2177,7 +1845,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__components__Changes__CommitRangeDropdown__typescript:web__src__components__Changes",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__components__Changes__CommitRangeDropdown__typescript:web__src__services__code",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__Changes__ReviewSplitButton__typescript:web__src__components__Changes",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2189,79 +1865,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__Changes__typescript:web__src__components__PipeSeparator",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Changes__typescript:web__src__components__PlainButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Changes__typescript:web__src__components__PullReqSuggestionsBatch",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Changes__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Changes__typescript:web__src__pages__PullRequest",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Changes__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Changes__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CloneButtonTooltip__typescript:web__src__components__CloneCredentialDialog",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CloneButtonTooltip__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentSecondarySaveButton__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentSecondarySaveButton__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentSecondarySaveButton__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentStatusButton__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentStatusButton__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentStatusButton__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentStatusSelect__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentStatusSelect__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CodeCommentStatusSelect__typescript:web__src__utils",
+      "id": "typescript:web__src__components__CodeSearchBar__typescript:web__src__components__SearchInputWithSpinner",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__components__CodeSearchBar__typescript:web__src__utils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__CodeSearch__typescript:web__src__components__SearchInputWithSpinner",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2274,6 +1886,10 @@
     },
     {
       "id": "typescript:web__src__components__CommentBox__typescript:web__src__components__MarkdownEditorWithPreview",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__CommentBox__typescript:web__src__components__MarkdownViewer",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2297,23 +1913,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__CommitActions__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CommitsView__typescript:web__src__components__ThreadSection",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CommitsView__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CommitsView__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ConsoleLogs__typescript:web__src__services__code",
+      "id": "typescript:web__src__components__ConsoleStep__typescript:web__src__components__ConsoleLogs",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2337,35 +1937,27 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__CopyButton__typescript:web__src__utils",
+      "id": "typescript:web__src__components__DiffViewer__typescript:web__src__components__CodeCommentSecondarySaveButton",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__CreateRefModal__CreateBranchModal__typescript:web__src__hooks",
+      "id": "typescript:web__src__components__DiffViewer__typescript:web__src__components__CodeCommentStatusButton",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__CreateRefModal__CreateBranchModal__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CreateRefModal__CreateBranchModal__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CreateRefModal__CreateTagModal__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CreateRefModal__CreateTagModal__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__CreateRefModal__CreateTagModal__typescript:web__src__utils",
+      "id": "typescript:web__src__components__DiffViewer__typescript:web__src__components__CodeCommentStatusSelect",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__components__DiffViewer__typescript:web__src__components__CommentThreadTopDecoration",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__DiffViewer__typescript:web__src__components__CopyButton",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__DiffViewer__typescript:web__src__components__NavigationCheck",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2385,31 +1977,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__components__Editor__typescript:web__src__services",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__components__Editor__typescript:web__src__services__code",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:web__src__components__Editor__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ExecutionPageHeader__typescript:web__src__components__PipeSeparator",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ExecutionPageHeader__typescript:web__src__components__RepositoryArchivedBanner",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ExecutionPageHeader__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ExecutionPageHeader__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ExecutionPageHeader__typescript:web__src__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2422,6 +1998,10 @@
     },
     {
       "id": "typescript:web__src__components__ExecutionStageList__typescript:web__src__utils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__ExecutionText__typescript:web__src__components__CommitActions",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2441,7 +2021,19 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__components__KeywordSearchbar__typescript:web__src__components__SearchInputWithSpinner",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__Label__LabelSelector__typescript:web__src__components__Label",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__components__Label__LabelSelector__typescript:web__src__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__Label__LabelSelector__typescript:web__src__services",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2450,26 +2042,6 @@
     },
     {
       "id": "typescript:web__src__components__Label__LabelSelector__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Label__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__Label__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__LatestCommit__typescript:web__src__components__PipeSeparator",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__LatestCommit__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__LatestCommit__typescript:web__src__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2486,30 +2058,6 @@
     },
     {
       "id": "typescript:web__src__components__LogViewer__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__MarkdownViewer__typescript:web__src__components__CommitModalButton",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__MarkdownViewer__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__MarkdownViewer__typescript:web__src__pages__PullRequest",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__MarkdownViewer__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__MarkdownViewer__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__NavigationCheck__typescript:web__src__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2585,14 +2133,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__NoResultCard__typescript:web__src__images",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__NoResultCard__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__components__PipelineSettingsPageHeader__typescript:web__src__components__PipelineSettings",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -2617,6 +2157,10 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__components__PipelineTriggersTab__typescript:web__src__components__LoadingSpinner",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__components__PipelineTriggersTab__typescript:web__src__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -2626,6 +2170,14 @@
     },
     {
       "id": "typescript:web__src__components__PipelineTriggersTab__typescript:web__src__utils",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__PluginsPanel__typescript:web__src__components__MultiList",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__components__PluginsPanel__typescript:web__src__components__MultiMap",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2641,27 +2193,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesForm__components__typescript:web__src__components__ProtectionRules",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesForm__components__typescript:web__src__components__ProtectionRules__ProtectionRulesForm",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesForm__components__typescript:web__src__components__ScopeBadge",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesForm__components__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesForm__components__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesForm__components__typescript:web__src__utils",
+      "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesHeader__typescript:web__src__components__SearchInputWithSpinner",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2670,26 +2202,6 @@
     },
     {
       "id": "typescript:web__src__components__ProtectionRules__ProtectionRulesHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ProvideDefaultImage__typescript:web__src__cde-gitness__pages__AdminSettings__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__RepositoryPageHeader__typescript:web__src__components__RepositoryArchivedBanner",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__RepositoryPageHeader__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__RepositoryPageHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__ResourceListingPagination__typescript:web__src__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2725,22 +2237,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__components__SearchDropDown__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__SpaceSelector__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__SpaceSelector__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__components__SpaceSelector__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__contexts__typescript:web__src__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -2753,23 +2249,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__layouts__menu__typescript:web__src__hooks",
+      "id": "typescript:web__src__pages__AddUpdatePipeline__typescript:web__src__components__LoadingSpinner",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__layouts__menu__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__layouts__menu__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__layouts__typescript:web__src__components__HarnessLogo",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__layouts__typescript:web__src__hooks",
+      "id": "typescript:web__src__pages__AddUpdatePipeline__typescript:web__src__components__RepositoryPageHeader",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2809,47 +2293,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__components__Aida",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__components__MarkdownEditorWithPreview",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__components__TabContentWrapper",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__components__TabTitleWithCount",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__images",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Compare__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Labels__LabelModal__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Labels__LabelModal__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Labels__LabelModal__typescript:web__src__utils",
+      "id": "typescript:web__src__pages__Labels__LabelsHeader__typescript:web__src__components__SearchInputWithSpinner",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2858,22 +2302,6 @@
     },
     {
       "id": "typescript:web__src__pages__Labels__LabelsHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__CodeOwners__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__CodeOwners__typescript:web__src__pages__PullRequest",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__CodeOwners__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__CodeOwners__typescript:web__src__utils",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2889,6 +2317,10 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestActionsBox__typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestActionsBox__typescript:web__src__services__code",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -2897,27 +2329,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections__typescript:web__src__components__GitRefLink",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections__typescript:web__src__images",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections__typescript:web__src__pages__PullRequest",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections__typescript:web__src__utils",
+      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__typescript:web__src__components__CopyButton",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2929,6 +2341,10 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__sections",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestOverviewPanel__typescript:web__src__services__code",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -2937,7 +2353,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestSideBar__typescript:web__src__components__Label",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestSideBar__typescript:web__src__pages__PullRequest",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__PullRequest__Conversation__PullRequestSideBar__typescript:web__src__services",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -2949,67 +2373,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__components__Aida",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__components__CommentThreadTopDecoration",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__components__GitRefLink",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__components__MarkdownEditorWithPreview",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__components__PipeSeparator",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__components__ThreadSection",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__pages__PullRequest",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__Conversation__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__DefaultReviewers__typescript:web__src__pages__PullRequest",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__DefaultReviewers__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__DefaultReviewers__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__PullRequestCommits__typescript:web__src__pages__PullRequest",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__PullRequestCommits__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__PullRequest__PullRequestCommits__typescript:web__src__utils",
+      "id": "typescript:web__src__pages__RepositoriesListing__typescript:web__src__components__NoResultCard",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3017,11 +2381,23 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__RepositoriesListing__typescript:web__src__components__ResourceListingPagination",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__RepositoriesListing__typescript:web__src__components__ScopeBadge",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__RepositoriesListing__typescript:web__src__components__SearchInputWithSpinner",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__RepositoriesListing__typescript:web__src__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__RepositoriesListing__typescript:web__src__services",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3033,23 +2409,11 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__RepositoryBranches__RepositoryBranchesContent__BranchesContentHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryBranches__RepositoryBranchesContent__BranchesContent__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryBranches__RepositoryBranchesContent__BranchesContent__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryBranches__RepositoryBranchesContent__BranchesContent__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__pages__RepositoryFileEdit__FileEditor__typescript:web__src__components__CommitModalButton",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__RepositoryFileEdit__FileEditor__typescript:web__src__components__NavigationCheck",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3069,14 +2433,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__RepositoryFileEdit__RepositoryFileEditHeader__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryFileEdit__RepositoryFileEditHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__pages__RepositorySettings__GeneralSettingsContent__DefaultBranchModal__typescript:web__src__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -3086,6 +2442,10 @@
     },
     {
       "id": "typescript:web__src__pages__RepositorySettings__GeneralSettingsContent__typescript:web__src__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__RepositorySettings__GeneralSettingsContent__typescript:web__src__pages__RepositorySettings",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3105,6 +2465,14 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__RepositorySettings__SecurityScanSettings__typescript:web__src__components__LoadingSpinner",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__RepositorySettings__SecurityScanSettings__typescript:web__src__components__NavigationCheck",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__RepositorySettings__SecurityScanSettings__typescript:web__src__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -3117,35 +2485,7 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__RepositorySettings__typescript:web__src__components__ProtectionRules",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositorySettings__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositorySettings__typescript:web__src__pages__Labels",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositorySettings__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryTags__RepositoryTagsContentHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryTags__TagsContent__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryTags__TagsContent__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__RepositoryTags__TagsContent__typescript:web__src__utils",
+      "id": "typescript:web__src__pages__Repository__RepositoryContent__FileContent__typescript:web__src__components__CommitActions",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3153,7 +2493,19 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__Repository__RepositoryContent__FileContent__typescript:web__src__components__CommitsView",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Repository__RepositoryContent__FileContent__typescript:web__src__components__LatestCommit",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__Repository__RepositoryContent__FileContent__typescript:web__src__components__PlainButton",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Repository__RepositoryContent__FileContent__typescript:web__src__components__ResourceListingPagination",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3189,6 +2541,18 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__pages__Repository__RepositoryContent__FolderContent__typescript:web__src__components__CommitActions",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Repository__RepositoryContent__FolderContent__typescript:web__src__components__LatestCommit",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Repository__RepositoryContent__FolderContent__typescript:web__src__components__MarkdownViewer",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__pages__Repository__RepositoryContent__FolderContent__typescript:web__src__components__PlainButton",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -3209,19 +2573,23 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__Repository__RepositoryHeader__typescript:web__src__components__RepoTypeLabel",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Repository__RepositoryHeader__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Repository__RepositoryHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__pages__Search__typescript:web__src__components__DefaultUsefulOrNot",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Search__typescript:web__src__components__LoadingSpinner",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Search__typescript:web__src__components__NoResultCard",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Search__typescript:web__src__components__RepositoryPageHeader",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__pages__Search__typescript:web__src__components__SearchInputWithSpinner",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3242,10 +2610,6 @@
     },
     {
       "id": "typescript:web__src__pages__Search__typescript:web__src__utils__codemirror",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__SecretList__components__SecretFormInput__typescript:web__src__pages__SecretList__hooks",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3277,38 +2641,6 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
-      "id": "typescript:web__src__pages__WebhookExecutions__WebhookExecutionLogs__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__WebhookExecutions__WebhookExecutionLogs__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__WebhookExecutions__WebhookExecutionLogs__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__WebhookNew__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__WebhookNew__typescript:web__src__services__code",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__WebhookNew__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Webhooks__WebhooksHeader__typescript:web__src__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:web__src__pages__Webhooks__WebhooksHeader__typescript:web__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:web__src__typescript:web__src__cde-gitness__pages__GitspaceDetails",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -3330,6 +2662,14 @@
     },
     {
       "id": "typescript:web__src__typescript:web__src__hooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__typescript:web__src__layouts",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__typescript:web__src__pages__Compare",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
@@ -3381,6 +2721,10 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__typescript:web__src__pages__RepositorySettings",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__typescript:web__src__pages__RepositoryTags",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
@@ -3421,7 +2765,15 @@
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
+      "id": "typescript:web__src__typescript:web__src__pages__WebhookNew",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
       "id": "typescript:web__src__typescript:web__src__pages__Webhooks",
+      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+    },
+    {
+      "id": "typescript:web__src__typescript:web__src__services",
       "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {

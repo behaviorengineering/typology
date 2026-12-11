@@ -17,6 +17,9 @@ import (
 
 const maxTypeScriptFileBytes int64 = 8 << 20
 
+// tsIdentifierNode is the tree-sitter node type of a plain name.
+const tsIdentifierNode = "identifier"
+
 type typescriptPkg struct {
 	RelPath string
 	AbsDir  string
@@ -322,6 +325,11 @@ func walkTSNode(
 	if n == nil {
 		return
 	}
+	// A block is a function, method or static body. Declarations inside it
+	// are local, even when the function or class around it is exported.
+	if n.Type(lang) == "statement_block" {
+		exported = false
+	}
 	if walkTSContainer(n, lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport) {
 		return
 	}
@@ -482,7 +490,7 @@ func inspectTSCall(
 		return
 	}
 	fnType := fn.Type(lang)
-	if fnType == "identifier" && fn.Text(src) == "require" {
+	if fnType == tsIdentifierNode && fn.Text(src) == "require" {
 		if spec := firstTSStringArg(n, lang, src); spec != "" {
 			recordTSImport(spec, imports, seenImport)
 			markTypeScriptImport(ev, spec)
@@ -522,7 +530,7 @@ func tsMemberTail(n *gts.Node, lang *gts.Language, src []byte) string {
 		return ""
 	}
 	switch n.Type(lang) {
-	case "identifier", "property_identifier":
+	case tsIdentifierNode, "property_identifier":
 		return n.Text(src)
 	case "member_expression", "optional_member_expression":
 		if prop := n.ChildByFieldName("property", lang); prop != nil {
