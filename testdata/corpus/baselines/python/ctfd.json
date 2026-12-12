@@ -3,5 +3,14 @@
   "commit": "794de5d3bb366118673a39bb5467f48f3c289983",
   "nodes": 55,
   "edges": 284,
-  "wrongWay": []
+  "wrongWay": [
+    {
+      "id": "python:CTFd__utils__exports__python:CTFd",
+      "reason": "export (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__exports__python:CTFd__plugins",
+      "reason": "export (layer 2) imports outer server (layer 1)"
+    }
+  ]
 }

@@ -232,3 +232,44 @@ func TestBuildPython_dunderMainFile(t *testing.T) {
 		}
 	}
 }
+
+// TestBuildPython_serverFromServingCode checks that a Python package is a
+// server only when it builds an app or router and registers routes, not when
+// it merely imports a web framework or uses a decorator named like a route.
+func TestBuildPython_serverFromServingCode(t *testing.T) {
+	t.Parallel()
+	repo := filepath.Join("..", "..", "testdata", "python_servers")
+	idx, graph, err := sourceindex.BuildPython(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	topo := sourceindex.BuildRoleTopology(idx, graph)
+	byPath := map[string]sourceindex.RoleNode{}
+	for _, n := range topo.Packages {
+		byPath[n.Path] = n
+	}
+	cases := []struct {
+		path   string
+		server bool
+	}{
+		{path: "src/storefront", server: true},
+		{path: "src/orders_api", server: true},
+		{path: "src/settings", server: false},
+		{path: "src/hooks", server: false},
+	}
+	for _, c := range cases {
+		n, ok := byPath[c.path]
+		if !ok {
+			t.Fatalf("%s missing from topology", c.path)
+		}
+		if got := n.Role == sourceindex.RoleHTTPSurface; got != c.server {
+			t.Errorf("%s role=%q evidence=%v, want server=%t", c.path, n.Role, n.Evidence, c.server)
+		}
+	}
+	if ev := idx.Packages["src/settings"]; !ev.ImportsHTTPFramework || ev.HTTPFrameworkRoute {
+		t.Errorf("settings importsHttpFramework=%t httpFrameworkRoute=%t, want true and false", ev.ImportsHTTPFramework, ev.HTTPFrameworkRoute)
+	}
+	if ev := idx.Packages["src/hooks"]; ev.HTTPFrameworkRoute {
+		t.Error("hooks httpFrameworkRoute=true, want false without a web framework import")
+	}
+}
