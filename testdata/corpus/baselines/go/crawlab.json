@@ -9,8 +9,36 @@
       "reason": "cli (layer 2) imports outer server (layer 1)"
     },
     {
+      "id": "go:core__ds__go:core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:core__grpc__client__go:core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:core__grpc__server__go:core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:core__models__client__go:core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
       "id": "go:core__models__models__v2__go:core__entity",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:core__schedule__go:core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:core__spider__admin__go:core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
+    },
+    {
+      "id": "go:core__user__go:core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
     }
   ]
 }

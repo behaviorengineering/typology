@@ -5,104 +5,20 @@
   "edges": 2112,
   "wrongWay": [
     {
-      "id": "go:internal__api__core__dynamicfield__go:internal__business__core__dynamicfields",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+      "id": "go:internal__business__domain__nginx__go:internal__business__core__container",
+      "reason": "exec_runner (layer 2) imports outer container (layer 1)"
     },
     {
-      "id": "go:internal__api__core__dynamicfield__go:internal__business__core__i18n",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+      "id": "go:internal__database__core__database__go:internal__business__core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
     },
     {
-      "id": "go:internal__api__core__go:internal__api__core__server",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__core__pagination__go:internal__api__core__apierror",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__accesslist",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__backup",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__cache",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__certificate",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__frontend",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__healthcheck",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__host",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__i18n",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__integration",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__nginx",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__ratelimit",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__settings",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__stream",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__user",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__api__domain__go:internal__api__domain__vpn",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__database__core__go:internal__database__core__migrations",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__database__core__testutils__go:internal__database__core__migrations",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__core__context",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__core__repository",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
+      "id": "go:internal__database__core__migrations__go:internal__business__core__container",
+      "reason": "adapter (layer 2) imports outer container (layer 1)"
     },
     {
       "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain",
       "reason": "dto (layer 3) imports outer container (layer 1)"
-    },
-    {
-      "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain__configuration",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain__user",
@@ -115,18 +31,6 @@
     {
       "id": "typescript:frontend__src__core__components__notification__typescript:frontend__src__core__i18n",
       "reason": "dto (layer 3) imports outer view (layer 2)"
-    },
-    {
-      "id": "typescript:frontend__src__domain__certificate__model__typescript:frontend__src__core__apiclient",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:frontend__src__domain__settings__model__typescript:frontend__src__domain__host__model",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:frontend__src__typescript:frontend__src__domain",
-      "reason": "unknown (layer 2) imports outer container (layer 1)"
     }
   ]
 }

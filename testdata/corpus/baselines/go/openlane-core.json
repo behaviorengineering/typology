@@ -5,548 +5,20 @@
   "edges": 1976,
   "wrongWay": [
     {
-      "id": "go:config__go:internal__ent__entconfig",
-      "reason": "config (layer 4) imports outer dto (layer 3)"
-    },
-    {
       "id": "go:config__go:internal__httpserve__handlers",
-      "reason": "config (layer 4) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:config__go:internal__integrations__definitions__catalog",
-      "reason": "config (layer 4) imports outer dto (layer 3)"
-    },
-    {
-      "id": "go:config__go:internal__workflows",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:config__go:pkg__middleware__cachecontrol",
-      "reason": "config (layer 4) imports outer dto (layer 3)"
-    },
-    {
-      "id": "go:config__go:pkg__middleware__cors",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
+      "reason": "config must not import server"
     },
     {
       "id": "go:config__go:pkg__middleware__csrf",
-      "reason": "config (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:config__go:pkg__middleware__mime",
-      "reason": "config (layer 4) imports outer dto (layer 3)"
+      "reason": "config must not import adapter"
     },
     {
       "id": "go:config__go:pkg__middleware__ratelimit",
-      "reason": "config (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:config__go:pkg__middleware__secure",
-      "reason": "config (layer 4) imports outer dto (layer 3)"
+      "reason": "config must not import adapter"
     },
     {
       "id": "go:config__go:pkg__objects__storage",
-      "reason": "config (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:config__go:pkg__shortlinks",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:fga__modelversion__go:fga__model",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__entconfig__go:internal__ent__validator",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__entconfig__go:pkg__summarizer",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:fga__model",
-      "reason": "observability (layer 4) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__controls",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__entityops",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__exportablegenerated",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated",
-      "reason": "observability (layer 4) imports outer validation (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__actionplan",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__assessment",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__assessmentresponse",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__campaign",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__campaigntarget",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__contact",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__control",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__customdomain",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__customtypeenum",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__directoryaccount",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__discussion",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__dnsverification",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__documentdata",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__emailtemplate",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__entity",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__entitytype",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__evidence",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__file",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__group",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__groupmembership",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__groupsetting",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__hook",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__identityholder",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__integration",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__internalpolicy",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__invite",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__mappabledomain",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__mappedcontrol",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__migrate",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__note",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__notification",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__onboarding",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__organization",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__organizationsetting",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__orgmembership",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__orgmodule",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__orgsubscription",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__predicate",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__privacy",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__program",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__programmembership",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__remediation",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__report",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__reportmembership",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__review",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__risk",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__scan",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__sladefinition",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__standard",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__subcontrol",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__subprocessor",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__subscriber",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__tagdefinition",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__task",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__template",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__trustcenter",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__trustcentercompliance",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__trustcenterdoc",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__trustcenterndarequest",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__trustcentersetting",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__trustcentersubprocessor",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__trustcenterwatermarkconfig",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__user",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__usersetting",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__vendorriskscore",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__vendorscoringconfig",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__workflowassignment",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__workflowassignmenttarget",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__workflowinstance",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__generated__workflowproposal",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__hooks__contextx",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__interceptors",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__privacy__policy",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__privacy__rule",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__privacy__token",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__privacy__utils",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__taskrules",
-      "reason": "observability (layer 4) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__tx",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__ent__validator",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__entitlements__reconciler",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__favicon",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__graphapi__generated",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__graphapi__gqlerrors",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__graphsubscriptions",
-      "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__httpserve__authmanager",
-      "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__integrations__definitions__cloudflare",
-      "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__integrations__definitions__email",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__integrations__definitions__objectstore",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__integrations__definitions__slack",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__integrations__runtime",
-      "reason": "observability (layer 4) imports outer container (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__integrations__types",
-      "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__oauthserver",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__oauthserver__store",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__objects",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__objects__store",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__objects__upload",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__trustcenterurl",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__workflows",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:internal__workflows__engine",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__celx",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__metrics",
-      "reason": "observability (layer 4) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__objects",
-      "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__objects__storage",
-      "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__objects__storage__proxy",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__slateparser",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__ssoutils",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__hooks__go:pkg__urlx",
-      "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__ent__interceptors__go:fga__model",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__privacy__rule__go:fga__model",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__schema__go:fga__model",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__schema__go:internal__ent__taskrules",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__ent__validator__go:pkg__metrics",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__entdb__go:db",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__entitlements__go:pkg__catalog",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__entitlements__reconciler__go:pkg__catalog",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__graphapi__common__go:pkg__metrics",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
+      "reason": "config must not import adapter"
     },
     {
       "id": "go:internal__httpserve__config__go:internal__httpserve__handlers",
@@ -569,10 +41,6 @@
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "go:internal__httpserve__server__go:pkg__metrics",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "go:internal__httpserve__serveropts__go:internal__graphapi",
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
@@ -589,22 +57,6 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__auth__go:pkg__oidc",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__authentik__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__awssecurityhub__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__awssecurityhub__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__awssecurityhub__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -613,16 +65,8 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__azureentraid__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__azureentraid__go:internal__integrations__definitions__microsoft",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azureentraid__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__azureentraid__go:internal__integrations__registry",
@@ -633,16 +77,8 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__azuresecuritycenter__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__azuresecuritycenter__go:internal__integrations__definitions__microsoft",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azuresecuritycenter__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__azuresecuritycenter__go:internal__integrations__registry",
@@ -653,48 +89,16 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__authentik",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__cloudflare",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__email",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__fossa",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__githubapp",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__objectstore",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__okta",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__onedrive",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__scim",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__slack",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__system",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__webhook",
@@ -709,38 +113,6 @@
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "go:internal__integrations__definitions__email__go:internal__integrations__definitions__email__themes",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__email__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__fossa__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__gcpscc__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__gcpscc__go:internal__ent__generated__finding",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__gcpscc__go:internal__ent__generated__risk",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__gcpscc__go:internal__ent__generated__vulnerability",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__gcpscc__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__gcpscc__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -749,24 +121,8 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__gcpscc__go:pkg__strx",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__githubapp__go:internal__integrations__registry",
       "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__googledrive__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__googledrive__go:internal__integrations__operations",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__googledrive__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__googledrive__go:internal__integrations__registry",
@@ -777,32 +133,12 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__googledrive__go:pkg__ssoutils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__googleworkspace__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__googleworkspace__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__googleworkspace__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
       "id": "go:internal__integrations__definitions__googleworkspace__go:internal__integrations__types",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__keycloak__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__keycloak__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__keycloak__go:internal__integrations__registry",
@@ -825,32 +161,12 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__operations",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
       "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__types",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__objectstore__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__oci__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__oci__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__oci__go:internal__integrations__registry",
@@ -861,10 +177,6 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__oidclocal__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__oidclocal__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -873,32 +185,8 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__definitions__okta__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "go:internal__integrations__definitions__onedrive__go:internal__integrations__registry",
       "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__scim__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__slack__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__system__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__tailscale__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__tailscale__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__tailscale__go:internal__integrations__registry",
@@ -913,14 +201,6 @@
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "go:internal__integrations__definitions__zitadel__go:internal__ent__entityops",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__zitadel__go:internal__integrations__providerkit",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__zitadel__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -933,68 +213,8 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:internal__integrations__operations__go:internal__integrations__registry",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__oauthserver__go:fga__model",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__objects__go:pkg__metrics",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__objects__upload__go:pkg__metrics",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__onboarding__go:pkg__catalog",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__workflows__engine__go:internal__integrations__runtime",
-      "reason": "unknown (layer 2) imports outer container (layer 1)"
-    },
-    {
-      "id": "go:internal__workflows__observability__go:pkg__metrics",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:pkg__catalog__gencatalog__go:pkg__catalog",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "go:pkg__entitlements__go:pkg__urlx",
       "reason": "observability (layer 4) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:pkg__gala__go:pkg__version",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:pkg__middleware__auth__go:pkg__metrics",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:pkg__objects__storage__providers__database__go:pkg__metrics",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:pkg__objects__storage__providers__disk__go:pkg__metrics",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:pkg__objects__storage__providers__gcs__go:pkg__metrics",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:pkg__objects__storage__providers__r2__go:pkg__metrics",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:pkg__objects__storage__providers__s3__go:pkg__metrics",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
     }
   ]
 }

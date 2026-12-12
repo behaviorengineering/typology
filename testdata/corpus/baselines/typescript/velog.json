@@ -9,10 +9,6 @@
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "typescript:apps__book-server__src__graphql__transformer__typescript:apps__book-server__src__common__interfaces",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "typescript:apps__book-server__src__graphql__typescript:apps__book-server__src",
       "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
     },
@@ -21,88 +17,16 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__book-server__src__graphql__typescript:apps__server__src__graphql",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__graphql__typescript:packages__commonjs__src__graphql-tools",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__graphql__typescript:packages__database__src__velog-redis",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__lib__cloudflare__R2__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__lib__cookie__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "typescript:apps__book-server__src__lib__discord__typescript:apps__book-server__src",
       "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__lib__discord__typescript:packages__library__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__lib__jwt__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__lib__mongo__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__lib__mq__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__lib__redis__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__book-server__src__routes__files__v3__typescript:apps__book-server__src",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "typescript:apps__book-server__src__services__BookDeployService__typescript:apps__book-server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__services__WriterService__typescript:apps__book-server__src__common__interfaces",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__book-web__src__lib__typescript:apps__book-web__src",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__book-web__src__lib__typescript:packages__markdown-editor__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__book-web__src__provider__typescript:apps__book-web__src",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__cron__src__common__plugins__global__typescript:apps__cron__src",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__cron__src__lib__db__typescript:apps__cron__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__cron__src__lib__discord__typescript:apps__cron__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__cron__src__lib__redis__typescript:apps__cron__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "typescript:apps__cron__src__routes__posts__v1__typescript:apps__cron__src",
@@ -117,74 +41,6 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__server__src__graphql__helpers__typescript:apps__server__src__graphql",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__server__src__graphql__helpers__typescript:packages__database__src__velog-redis",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__server__src__graphql__resolvers__typescript:apps__server__src__services__AuthService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__graphql__resolvers__typescript:apps__server__src__services__UserService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__graphql__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__aws__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__b2Manager__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__cloudflare__turnstile__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__cookie__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__db__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__discord__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__elasticSearch__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__elasticSearch__typescript:apps__server__src__services__UserService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__graphcdn__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__jwt__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__redis__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__lib__utils__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "typescript:apps__server__src__routes__auth__v3__social__typescript:apps__server__src",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
@@ -193,116 +49,16 @@
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "typescript:apps__server__src__services__AdService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "typescript:apps__server__src__services__AuthService__typescript:apps__server__src",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__ExternalIntegrationService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__FollowUser__typescript:apps__server__src__services__UserService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__ImageService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__ImageService__typescript:apps__server__src__services__UserService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__NotificationService__typescript:apps__server__src__services__UserService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__PostApiService__typescript:apps__server__src__services__UserService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__PostReadLogService__typescript:apps__server__src__lib__db",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__PostReadLogService__typescript:packages__database__src__velog-redis",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__PostService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__SearchService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__SocialService__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__services__TagService__typescript:apps__server__src__services__UserService",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__server__src__services__UserService__typescript:apps__server__src",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "typescript:apps__server__src__template__typescript:apps__server__src",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__web__src__app__(list)__feed__typescript:apps__web__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__app__(list)__feed__typescript:apps__web__src__features__home__components__FeedPosts",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__app__(list)__trending__[timeframe]__typescript:apps__web__src__app__(list)",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__app__notifications__not-read__typescript:apps__web__src__app__notifications",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Button__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Error__ErrorScreenTemplate__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__components__FlatPost__FlatPostCardList__typescript:apps__web__src__components__FlatPost__FlatPostCard",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__FlatPost__FlatPostCardList__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__FollowButton__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__FollowButton__typescript:apps__web__src__state",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Header__HeaderIcon__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Header__HeaderSkeleton__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:apps__web__src__components__Header__HeaderUserMenu__typescript:apps__web__src__components__Header__HeaderUserMenuItem",
@@ -311,26 +67,6 @@
     {
       "id": "typescript:apps__web__src__components__Header__HeaderUserMenu__typescript:apps__web__src__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Header__HeaderUserMenu__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Header__HeaderUserMenu__typescript:apps__web__src__state",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Jazzbar__hooks__typescript:apps__web__src__providers",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Jazzbar__typescript:apps__web__src__lib",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Jazzbar__typescript:apps__web__src__providers",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__web__src__components__Layouts__BasicLayout__typescript:apps__web__src__components__Header",
@@ -345,18 +81,6 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__components__Layouts__BasicLayout__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Layouts__BasicLayout__typescript:apps__web__src__state",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Layouts__CenterLayout__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__components__Layouts__HomeLayout__typescript:apps__web__src__components__Header",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -369,136 +93,24 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__components__Layouts__HomeLayout__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Layouts__SettingLayout__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Layouts__TrendingWriterLayout__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Layouts__VelogLayout__typescript:apps__web__src__features__velog__components__MobileSeparator",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__components__Layouts__VelogLayout__typescript:apps__web__src__features__velog__components__VelogTab",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Layouts__VelogLayout__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__MarkdownEditor__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__MarkdownEditor__typescript:apps__web__src__state",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__MarkdownRender__typescript:apps__web__src__lib",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Modal__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__OpaqueLayer__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__PopupBase__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__PopupOKCancel__typescript:apps__web__src__components__SpinnerBlock",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__PopupOKCancel__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__RoundButton__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Skeleton__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:apps__web__src__components__Tag__TagItem__typescript:apps__web__src__lib",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__components__Tag__TagItem__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Tag__TagList__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__ToggleSwitch__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__Typography__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__components__VLink__typescript:apps__web__src",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__components__VLink__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthEmailForm__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthEmailForm__typescript:apps__web__src__state",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthEmailSuccess__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthForm__typescript:apps__web__src__hooks",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthForm__typescript:apps__web__src__lib",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthSocialButton__typescript:apps__web__src",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthSocialButton__typescript:apps__web__src__assets__icons__components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthSocialButton__typescript:apps__web__src__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthSocialButton__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__auth__components__AuthModal__AuthSocialButton__typescript:apps__web__src__state",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:apps__web__src__features__home__components__RecentPosts__typescript:apps__web__src__features__home__components__PostCardGrid",
@@ -509,26 +121,6 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__notification__components__NotificationItem__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__notification__utils__typescript:apps__web__src__features__notification__hooks",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__post__components__PostViewer__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__components__SettingEditButton__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__components__SettingEmailRow__typescript:apps__web__src__features__setting__components__SettingEmailSuccess",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__setting__components__SettingEmailRow__typescript:apps__web__src__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -537,40 +129,12 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__setting__components__SettingEmailRow__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__components__SettingEmailRulesRow__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__components__SettingInput__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__components__SettingRow__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__components__SettingSocialInfoRow__typescript:apps__web__src__assets__icons__components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__setting__components__SettingSocialInfoRow__typescript:apps__web__src__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__setting__components__SettingSocialInfoRow__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__setting__components__SettingTitleRow__typescript:apps__web__src__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__components__SettingTitleRow__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:apps__web__src__features__setting__components__SettingUserProfile__typescript:apps__web__src__components__Thumbnail",
@@ -581,64 +145,20 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__setting__components__SettingUserProfile__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__setting__components__SettingUserProfile__typescript:apps__web__src__providers",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__setting__hooks__typescript:apps__web__src__lib",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__web__src__features__trendingWriter__components__TrendingWriterGrid__typescript:apps__web__src__features__trendingWriter__components__TrendingWriterCard",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__trendingWriter__components__TrendingWriterGrid__typescript:apps__web__src__features__trendingWriter__hooks",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__trendingWriter__components__TrendingWriterGrid__typescript:apps__web__src__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__trendingWriter__components__TrendingWriterGrid__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__trendingWriter__hooks__typescript:apps__web__src__hooks",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__SeriesList__typescript:apps__web__src__assets__vectors__components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__velog__components__SeriesList__typescript:apps__web__src__features__velog__components__SeriesItem",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__SeriesList__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogAboutButton__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogAboutContent__typescript:apps__web__src__assets__vectors__components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogAboutContent__typescript:apps__web__src__components__MarkdownRender",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogAboutContent__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:apps__web__src__features__velog__components__VelogAbout__typescript:apps__web__src__features__velog__components__VelogAboutEdit",
@@ -649,20 +169,8 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__velog__components__VelogAbout__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__velog__components__VelogFollowList__typescript:apps__web__src__features__velog__components__VelogFollowItem",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogFollowList__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogFollowers__typescript:apps__web__src__assets__vectors__components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:apps__web__src__features__velog__components__VelogFollowers__typescript:apps__web__src__features__velog__hooks",
@@ -673,14 +181,6 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__velog__components__VelogFollowers__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogPosts__typescript:apps__web__src__assets__vectors__components",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__velog__components__VelogPosts__typescript:apps__web__src__features__velog__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -689,16 +189,8 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__features__velog__components__VelogPosts__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "typescript:apps__web__src__features__velog__components__VelogSearchPosts__typescript:apps__web__src__hooks",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__features__velog__components__VelogSearchPosts__typescript:apps__web__src__lib__styles",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:apps__web__src__features__velog__components__VelogTag__typescript:apps__web__src__features__velog__components__VelogTagHorizontalList",
@@ -709,96 +201,12 @@
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__graphql__bookServer__helpers__typescript:apps__web__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__graphql__bookServer__helpers__typescript:apps__web__src__lib",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__graphql__server__helpers__typescript:apps__web__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__graphql__server__helpers__typescript:apps__web__src__lib",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "typescript:apps__web__src__lib__api__typescript:apps__web__src",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
-      "id": "typescript:apps__web__src__lib__api__typescript:packages__commonjs__src__axios",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:apps__web__src__prefetch__typescript:apps__web__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__src__prefetch__typescript:apps__web__src__lib",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:apps__web__typescript:apps__web__src",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__api__routes__typescript:packages__commonjs__src__axios",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__api__routes__typescript:packages__markdown-editor__src__api",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__components__markdown-editor__toolbar__typescript:packages__markdown-editor__src__hooks",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__components__sidebar__utils__typescript:packages__markdown-editor__src__components__sidebar__sortable-tree",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__components__sidebar__utils__typescript:packages__markdown-editor__src__nextra",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__contexts__typescript:packages__markdown-editor__src__nextra",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__layouts__typescript:packages__markdown-editor__src__components",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__layouts__typescript:packages__markdown-editor__src__components__markdown-editor",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__layouts__typescript:packages__markdown-editor__src__nextra",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__layouts__typescript:packages__markdown-editor__src__nextra__hooks",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__nextra__mdx-plugins__typescript:packages__markdown-editor__src__nextra",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__components",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__contexts",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__layouts",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__nextra",
@@ -807,18 +215,6 @@
     {
       "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__nextra__components",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__nextra__icons",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__nextra__mdx-plugins",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:packages__markdown-editor__src__typescript:packages__markdown-editor__src__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     }
   ]
 }

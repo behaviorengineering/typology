@@ -9,34 +9,6 @@
       "reason": "adapter (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:private_gpt__arq__tasks__chat__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__arq__tasks__chat__python:private_gpt__arq",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__arq__tasks__chat__python:private_gpt__server__chat",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__arq__tasks__python:private_gpt__arq",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__artifact_index__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__artifact_index__python:private_gpt__celery",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__artifact_index__python:private_gpt__server__ingest",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "python:private_gpt__celery__python:private_gpt",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
     },
@@ -73,44 +45,12 @@
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__cli__commands__python:private_gpt__worker",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__chat__models__python:private_gpt__server__utils",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__chat__processors__chat_history__documents__python:private_gpt__server__files",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__chat__processors__chat_history__memory__python:private_gpt__events",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__chat__processors__chat_history__memory__strategies__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:private_gpt__components__chat__processors__chat_history__multimodality__python:private_gpt__server__files",
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__components__chunk__python:private_gpt__server__ingest",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__concurrency__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:private_gpt__components__embedding__factories__python:private_gpt__components__model_discovery",
       "reason": "dto (layer 3) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__embedding__factories__python:private_gpt__utils",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
     },
     {
       "id": "python:private_gpt__components__engines__chat__python:private_gpt",
@@ -129,64 +69,12 @@
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__components__engines__citations__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__ingest__progress__python:private_gpt__celery",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__ingest__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__ingest__python:private_gpt__celery",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__ingest__python:private_gpt__components__readers__docling",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "python:private_gpt__components__ingest__transformations__python:private_gpt",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:private_gpt__components__ingestion__python:private_gpt__celery",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__ingestion__python:private_gpt__server__ingest",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__ingestion__python:private_gpt__server__utils",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "python:private_gpt__components__llm__factories__python:private_gpt",
-      "reason": "config (layer 4) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm",
-      "reason": "config (layer 4) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm__custom",
-      "reason": "config (layer 4) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm__factories__completions",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm__factories__responses",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm__tokenizers",
-      "reason": "config (layer 4) imports outer locator (layer 2)"
+      "reason": "config must not import entrypoint"
     },
     {
       "id": "python:private_gpt__components__llm__python:private_gpt",
@@ -195,66 +83,6 @@
     {
       "id": "python:private_gpt__components__llm__tokenizers__python:private_gpt__components__llm__tokenizers__models",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__multimodality__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__multimodality__python:private_gpt__events",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__node_store__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__prompts__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__factories__python:private_gpt__components__readers__docling",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__nodes__python:private_gpt__components__ingest",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__nodes__python:private_gpt__components__ingest__processors",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__nodes__python:private_gpt__components__readers__nodes__v2",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__nodes__python:private_gpt__utils",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__pptx2md__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__pptx2md__python:private_gpt__celery",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__vision__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__readers__vision__python:private_gpt__celery",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__sandbox__python:private_gpt__components__code_execution",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__sandbox__python:private_gpt__server__ingest",
-      "reason": "observability (layer 4) imports outer server (layer 1)"
     },
     {
       "id": "python:private_gpt__components__skills__models__python:private_gpt__components__skills",
@@ -267,22 +95,6 @@
     {
       "id": "python:private_gpt__components__sqlite__python:private_gpt",
       "reason": "adapter (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__streaming__tasks__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__streaming__tasks__python:private_gpt__server__chat",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__tabular__python:private_gpt__components__llm",
-      "reason": "config (layer 4) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__tabular__python:private_gpt__utils",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
     },
     {
       "id": "python:private_gpt__components__tools__builders__python:private_gpt",
@@ -301,10 +113,6 @@
       "reason": "view (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__components__tools__processors__python:private_gpt__server__utils",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "python:private_gpt__components__tools__python:private_gpt",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
@@ -317,48 +125,12 @@
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__components__vector_store__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__web__web_search__processors__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__web__web_search__python:private_gpt__components__web__web_search__providers",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__workflows__others__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__workflows__others__python:private_gpt__server__content",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__components__workflows__retrieval__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__components__workflows__tabular__python:private_gpt__server__utils",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "python:private_gpt__events__models__python:private_gpt__events",
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:private_gpt__events__models__python:private_gpt__server__ingest",
       "reason": "locator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:private_gpt__observability__python:private_gpt__events__models",
-      "reason": "observability (layer 4) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__observability__python:private_gpt__utils",
-      "reason": "observability (layer 4) imports outer unknown (layer 2)"
     },
     {
       "id": "python:private_gpt__server__chat__interceptors__python:private_gpt__events",
@@ -382,11 +154,7 @@
     },
     {
       "id": "python:private_gpt__settings__python:private_gpt",
-      "reason": "config (layer 4) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:private_gpt__utils__python:private_gpt",
-      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "config must not import entrypoint"
     }
   ]
 }
