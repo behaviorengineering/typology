@@ -37,36 +37,41 @@ type SymbolBody struct {
 
 // SymbolBody kinds the Python reader writes.
 const (
-	symbolBodyFunc = "func"
-	symbolBodyType = "type"
+	symbolBodyFunc  = "func"
+	symbolBodyType  = "type"
+	symbolBodyValue = "value"
 )
 
 // PackageEvidence summarizes static source evidence for one package.
 type PackageEvidence struct {
-	Path                string       `json:"path"`
-	Name                string       `json:"name"`
-	Language            string       `json:"language,omitempty"` // go|python|typescript
-	Files               []string     `json:"files,omitempty"`
-	PackageDoc          string       `json:"packageDoc,omitempty"`
-	ExportedDecls       []string     `json:"exportedDecls,omitempty"`
-	ExportedFuncs       []string     `json:"exportedFuncs,omitempty"`
-	ExportedMethods     []string     `json:"exportedMethods,omitempty"`
-	UnexportedDecls     []string     `json:"unexportedDecls,omitempty"`
-	UnexportedFuncs     []string     `json:"unexportedFuncs,omitempty"`
-	UnexportedMethods   []string     `json:"unexportedMethods,omitempty"`
-	ErrorTypes          []string     `json:"errorTypes,omitempty"`
-	ExportedBodies      []SymbolBody `json:"exportedBodies,omitempty"`
-	PrivateOneHopBodies []SymbolBody `json:"privateOneHopBodies,omitempty"`
-	HasMain             bool         `json:"hasMain,omitempty"`
-	JSONTags            bool         `json:"jsonTags,omitempty"` // Go tags or Python typed fields
-	GoEmbed             bool         `json:"goEmbed,omitempty"`
-	EmbedsStatic        bool         `json:"embedsStatic,omitempty"`
-	ImportsNetHTTP      bool         `json:"importsNetHTTP,omitempty"`
-	ImportsOsExec       bool         `json:"importsOsExec,omitempty"`
-	ImportsGRPC         bool         `json:"importsGrpc,omitempty"`
-	ImportsOTel         bool         `json:"importsOtel,omitempty"`
-	ImportsPrometheus   bool         `json:"importsPrometheus,omitempty"`
-	HTTPSurfaceIdent    bool         `json:"httpSurfaceIdent,omitempty"`
+	Path            string   `json:"path"`
+	Name            string   `json:"name"`
+	Language        string   `json:"language,omitempty"` // go|python|typescript
+	Files           []string `json:"files,omitempty"`
+	PackageDoc      string   `json:"packageDoc,omitempty"`
+	ExportedDecls   []string `json:"exportedDecls,omitempty"`
+	ExportedFuncs   []string `json:"exportedFuncs,omitempty"`
+	ExportedMethods []string `json:"exportedMethods,omitempty"`
+	// DeclCalls maps a module-level name in ExportedDecls to the name its
+	// value calls, such as container to Injector. A name bound to a literal
+	// or to another name has no entry. Only the Python reader fills it.
+	DeclCalls           map[string]string `json:"declCalls,omitempty"`
+	UnexportedDecls     []string          `json:"unexportedDecls,omitempty"`
+	UnexportedFuncs     []string          `json:"unexportedFuncs,omitempty"`
+	UnexportedMethods   []string          `json:"unexportedMethods,omitempty"`
+	ErrorTypes          []string          `json:"errorTypes,omitempty"`
+	ExportedBodies      []SymbolBody      `json:"exportedBodies,omitempty"`
+	PrivateOneHopBodies []SymbolBody      `json:"privateOneHopBodies,omitempty"`
+	HasMain             bool              `json:"hasMain,omitempty"`
+	JSONTags            bool              `json:"jsonTags,omitempty"` // Go tags or Python typed fields
+	GoEmbed             bool              `json:"goEmbed,omitempty"`
+	EmbedsStatic        bool              `json:"embedsStatic,omitempty"`
+	ImportsNetHTTP      bool              `json:"importsNetHTTP,omitempty"`
+	ImportsOsExec       bool              `json:"importsOsExec,omitempty"`
+	ImportsGRPC         bool              `json:"importsGrpc,omitempty"`
+	ImportsOTel         bool              `json:"importsOtel,omitempty"`
+	ImportsPrometheus   bool              `json:"importsPrometheus,omitempty"`
+	HTTPSurfaceIdent    bool              `json:"httpSurfaceIdent,omitempty"`
 	// Mechanical HTTP serving signals (production .go only; never from _test.go).
 	HTTPMuxParam         bool `json:"httpMuxParam,omitempty"`         // exported func takes *http.ServeMux
 	HTTPRouteRegister    bool `json:"httpRouteRegister,omitempty"`    // Handle / HandleFunc registration
