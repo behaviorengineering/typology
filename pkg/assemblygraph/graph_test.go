@@ -356,3 +356,44 @@ func mustWrite(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 }
+
+// A config package is judged by what it imports, not by its layer: it may
+// read leaf helpers such as dto, observability and locator, but not a
+// server, entrypoint, aggregator, container or adapter.
+func TestFromHarvest_configJudgedByTarget(t *testing.T) {
+	t.Parallel()
+	targets := map[string]string{
+		"internal/shapes":    sourceindex.RoleDTO,
+		"internal/telemetry": sourceindex.RoleObservability,
+		"internal/paths":     sourceindex.RoleLocator,
+		"internal/cluster":   sourceindex.RoleAdapter,
+		"internal/api":       sourceindex.RoleHTTPSurface,
+		"internal/runtime":   sourceindex.RoleContainer,
+		"internal/compose":   sourceindex.RoleAggregator,
+	}
+	wantWrong := map[string]bool{
+		"internal/cluster": true, "internal/api": true, "internal/runtime": true, "internal/compose": true,
+	}
+	h := evidence.Result{Graph: map[string][]string{"internal/config": {}}}
+	h.Topo.Packages = append(h.Topo.Packages, sourceindex.RoleNode{Path: "internal/config", Role: sourceindex.RoleConfig, Confidence: 0.9})
+	for path, role := range targets {
+		h.Graph["internal/config"] = append(h.Graph["internal/config"], path)
+		h.Graph[path] = nil
+		h.Topo.Packages = append(h.Topo.Packages, sourceindex.RoleNode{Path: path, Role: role, Confidence: 0.9})
+	}
+	g := assemblygraph.FromHarvest(h)
+	seen := 0
+	for _, e := range g.Edges {
+		if e.Source != assemblygraph.NormalizeID("internal/config") {
+			continue
+		}
+		seen++
+		target := strings.ReplaceAll(e.Target, "__", "/")
+		if e.WrongWay != wantWrong[target] {
+			t.Errorf("config -> %s: wrong-way %v, want %v (%s)", target, e.WrongWay, wantWrong[target], e.WrongWayReason)
+		}
+	}
+	if seen != len(targets) {
+		t.Fatalf("saw %d config cables, want %d: %+v", seen, len(targets), g.Edges)
+	}
+}

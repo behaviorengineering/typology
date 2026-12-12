@@ -296,14 +296,33 @@ func wrongWay(srcRole string, srcLayer int, tgtRole string, tgtLayer int) (bool,
 	if srcRole == "" || tgtRole == "" || isUnknown(srcRole) || isUnknown(tgtRole) || isContract(srcRole) || isContract(tgtRole) {
 		return false, ""
 	}
+	if srcRole == sourceindex.RoleConfig {
+		if configMustNotImport(tgtRole) {
+			return true, fmt.Sprintf("%s must not import %s", srcRole, tgtRole)
+		}
+		return false, ""
+	}
 	if srcLayer > tgtLayer {
 		return true, fmt.Sprintf("%s (layer %d) imports outer %s (layer %d)", srcRole, srcLayer, tgtRole, tgtLayer)
 	}
-	if (srcRole == sourceindex.RoleDTO || srcRole == sourceindex.RoleConfig || srcRole == sourceindex.RoleObservability) &&
+	if (srcRole == sourceindex.RoleDTO || srcRole == sourceindex.RoleObservability) &&
 		(tgtRole == sourceindex.RoleHTTPSurface || tgtRole == sourceindex.RoleEntrypoint || tgtRole == sourceindex.RoleAggregator || tgtRole == sourceindex.RoleContainer) {
 		return true, fmt.Sprintf("%s must not import %s", srcRole, tgtRole)
 	}
 	return false, ""
+}
+
+// configMustNotImport reports whether a config package importing a package
+// with this role is wrong-way. Config is judged by what it imports, not by its
+// layer: it may read dto, observability, locator and other leaf helpers, but
+// not a server, entrypoint, aggregator, container or adapter.
+func configMustNotImport(tgtRole string) bool {
+	switch tgtRole {
+	case sourceindex.RoleHTTPSurface, sourceindex.RoleEntrypoint, sourceindex.RoleAggregator,
+		sourceindex.RoleContainer, sourceindex.RoleAdapter:
+		return true
+	}
+	return false
 }
 
 // NormalizeID maps a package path to a stable node id (slashes -> __).
