@@ -70,43 +70,11 @@
     },
     {
       "id": "python:mlrun__datastore__python:mlrun",
-      "reason": "config (layer 4) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__artifacts",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__common",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__common__model_monitoring",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__common__schemas",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__data_types",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__datastore__model_provider",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__datastore__wasbfs",
-      "reason": "config (layer 4) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__platforms",
-      "reason": "config (layer 4) imports outer unknown (layer 2)"
+      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "python:mlrun__datastore__python:mlrun__utils",
-      "reason": "config (layer 4) imports outer server (layer 1)"
+      "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__db__python:mlrun",
@@ -134,15 +102,15 @@
     },
     {
       "id": "python:mlrun__feature_store__retrieval__python:mlrun",
-      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "unknown (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "python:mlrun__feature_store__retrieval__python:mlrun__serving",
-      "reason": "locator (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__feature_store__retrieval__python:mlrun__utils",
-      "reason": "locator (layer 2) imports outer server (layer 1)"
+      "reason": "unknown (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "python:mlrun__frameworks___common__python:mlrun",
