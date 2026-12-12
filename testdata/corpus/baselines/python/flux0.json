@@ -13,10 +13,6 @@
       "reason": "cli (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:packages__core__src__flux0_core__storage__python:packages__core__src__flux0_core",
-      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:packages__nanodb__src__flux0_nanodb__python:packages__core__src__flux0_core",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
