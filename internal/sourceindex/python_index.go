@@ -196,6 +196,12 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	}
 
 	for _, file := range pkg.Files {
+		if file == pythonMainFile {
+			// `python -m pkg` runs pkg/__main__.py, so the package is an
+			// entrypoint even when the file has no __name__ guard and even when
+			// it does not parse.
+			ev.HasMain = true
+		}
 		abs := filepath.Join(pkg.AbsDir, file)
 		rel, err := filepath.Rel(absRepo, abs)
 		if err != nil {
@@ -257,6 +263,9 @@ type pythonImport struct {
 	// for the type checker.
 	TypeOnly bool
 }
+
+// pythonMainFile is the file `python -m pkg` runs.
+const pythonMainFile = "__main__.py"
 
 // pythonClientSuffix marks a public class as a client constructor, such as
 // Client or PaymentsClient.
