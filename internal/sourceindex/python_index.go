@@ -237,9 +237,14 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	if len(w.declCalls) > 0 {
 		ev.DeclCalls = w.declCalls
 	}
+	// Serving code counts only in a package that imports a web framework, so
+	// a decorator or call that merely shares a route name makes no server.
+	if !ev.ImportsHTTPFramework {
+		ev.HTTPFrameworkRoute = false
+	}
 	if ev.HasMain {
 		ev.DeliveryHint = DeliveryCLI
-	} else if ev.ImportsNetHTTP && ev.HTTPSurfaceIdent {
+	} else if looksLikeHTTPServer(ev, false) {
 		ev.DeliveryHint = DeliveryServerHTTP
 	} else if looksLikeShapePackage(ev) {
 		ev.DeliveryHint = DeliveryDTO
@@ -520,6 +525,23 @@ func nestedPythonBodies(st parser2.Stmt) [][]parser2.Stmt {
 	}
 }
 
+// pythonRouteDecorators are decorators that register a route, such as
+// @app.get or @blueprint.route. They count only with a web framework import.
+var pythonRouteDecorators = []string{
+	"get", "post", "put", "patch", "delete", "head", "options",
+	"route", "api_route", "websocket", "api_view",
+}
+
+// pythonServingCalls build an app or router object, or register routes on
+// one. They count only with a web framework import. Generic names such as
+// add_route stay out: other libraries use them for their own graphs, and an
+// aiohttp or Starlette server already shows through its constructor.
+var pythonServingCalls = []string{
+	"FastAPI", "APIRouter", "Flask", "Blueprint", "Starlette", "Application",
+	"add_url_rule", "register_blueprint", "add_api_route", "add_api_websocket_route",
+	"include_router",
+}
+
 func markPythonImport(ev *PackageEvidence, mod string) {
 	mod = strings.TrimSpace(mod)
 	if mod == "" {
@@ -528,8 +550,9 @@ func markPythonImport(ev *PackageEvidence, mod string) {
 	top := strings.Split(mod, ".")[0]
 	switch top {
 	case "fastapi", "flask", "starlette", "aiohttp", "django":
-		ev.ImportsNetHTTP = true
-		ev.HTTPSurfaceIdent = true
+		// An import alone makes no server: a package that only reads
+		// current_app or raises HTTPException imports the framework too.
+		ev.ImportsHTTPFramework = true
 	case "subprocess":
 		ev.ImportsOsExec = true
 	case "grpc", "grpcio":
@@ -558,10 +581,8 @@ func markPythonImport(ev *PackageEvidence, mod string) {
 
 func inspectDecorators(decorators []parser2.Expr, ev *PackageEvidence) {
 	for _, d := range decorators {
-		if nameLooksLike(d, "app.get", "app.post", "app.put", "app.delete", "router.get", "router.post",
-			"get", "post", "put", "delete", "route", "api_view") {
-			ev.HTTPSurfaceIdent = true
-			ev.ImportsNetHTTP = true
+		if nameLooksLike(d, pythonRouteDecorators...) {
+			ev.HTTPFrameworkRoute = true
 		}
 		if nameLooksLike(d, "dataclass") {
 			ev.JSONTags = true
@@ -581,9 +602,8 @@ func inspectDecorators(decorators []parser2.Expr, ev *PackageEvidence) {
 func inspectExpr(expr parser2.Expr, ev *PackageEvidence) {
 	switch n := expr.(type) {
 	case *parser2.Call:
-		if nameLooksLike(n.Func, "FastAPI", "Flask", "Starlette", "APIRouter", "Application") {
-			ev.ImportsNetHTTP = true
-			ev.HTTPSurfaceIdent = true
+		if nameLooksLike(n.Func, pythonServingCalls...) {
+			ev.HTTPFrameworkRoute = true
 		}
 		if nameLooksLike(n.Func, "delay", "apply_async", "enqueue", "enqueue_job") {
 			ev.JobEnqueueExport = true
