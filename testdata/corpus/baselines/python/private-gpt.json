@@ -45,11 +45,55 @@
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__components__chat__processors__chat_history__multimodality__python:private_gpt__server__files",
-      "reason": "locator (layer 2) imports outer server (layer 1)"
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__python:private_gpt__events",
+      "reason": "dto (layer 3) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__python:private_gpt__events__models",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__python:private_gpt__observability",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__strategies__python:private_gpt",
+      "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__strategies__python:private_gpt__components__llm",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__strategies__python:private_gpt__components__tools__builders",
+      "reason": "dto (layer 3) imports outer view (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__chunk__python:private_gpt__events__models",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__chunk__python:private_gpt__server__ingest",
+      "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
       "id": "python:private_gpt__components__embedding__factories__python:private_gpt__components__model_discovery",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__components__context__models",
+      "reason": "dto (layer 3) imports outer view (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__components__llm",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__components__llm__custom",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__events__models",
       "reason": "dto (layer 3) imports outer locator (layer 2)"
     },
     {
@@ -74,7 +118,19 @@
     },
     {
       "id": "python:private_gpt__components__llm__factories__python:private_gpt",
-      "reason": "config must not import entrypoint"
+      "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm__custom",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__llm__factories__python:private_gpt__components__llm__tokenizers",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
     },
     {
       "id": "python:private_gpt__components__llm__python:private_gpt",
@@ -123,6 +179,30 @@
     {
       "id": "python:private_gpt__components__tools__python:private_gpt__server__files",
       "reason": "locator (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:private_gpt__components__web__web_search__python:private_gpt__components__llm",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__web__web_search__python:private_gpt__components__tools__builders",
+      "reason": "dto (layer 3) imports outer view (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__web__web_search__python:private_gpt__components__web__web_search__providers",
+      "reason": "dto (layer 3) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:private_gpt__components__web__web_search__python:private_gpt__observability",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__workflows__tabular__python:private_gpt__events__models",
+      "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__workflows__tabular__python:private_gpt__server__utils",
+      "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
       "id": "python:private_gpt__events__models__python:private_gpt__events",

@@ -6,22 +6,10 @@
   "wrongWay": [
     {
       "id": "python:mlrun__datastore__python:mlrun",
-      "reason": "config must not import entrypoint"
-    },
-    {
-      "id": "python:mlrun__datastore__python:mlrun__utils",
-      "reason": "config must not import server"
-    },
-    {
-      "id": "python:mlrun__feature_store__retrieval__python:mlrun",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:mlrun__feature_store__retrieval__python:mlrun__serving",
-      "reason": "locator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "python:mlrun__feature_store__retrieval__python:mlrun__utils",
+      "id": "python:mlrun__datastore__python:mlrun__utils",
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {

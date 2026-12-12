@@ -172,3 +172,35 @@ func TestBuildPython_relativeImports(t *testing.T) {
 		t.Fatalf("orders unresolvedRelativeImports=%d want 0", n)
 	}
 }
+
+func TestBuildPython_topLevelDeclarations(t *testing.T) {
+	t.Parallel()
+	repo := filepath.Join("..", "..", "testdata", "python_decls")
+	idx, _, err := sourceindex.BuildPython(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkg := idx.Packages["kitchen"]
+	for name, want := range map[string][]string{
+		"exportedDecls":   {"Basket", "Larder", "backoff", "container", "fast_json", "logger", "retries", "shelf_limit", "timeout"},
+		"exportedFuncs":   {"restock", "stock"},
+		"exportedMethods": {"Larder.open_door"},
+	} {
+		got := map[string][]string{
+			"exportedDecls":   pkg.ExportedDecls,
+			"exportedFuncs":   pkg.ExportedFuncs,
+			"exportedMethods": pkg.ExportedMethods,
+		}[name]
+		if strings.Join(got, ",") != strings.Join(want, ",") {
+			t.Fatalf("%s=%v want %v", name, got, want)
+		}
+	}
+	for name, want := range map[string]string{"container": "Injector", "logger": "logging.getLogger"} {
+		if got := pkg.DeclCalls[name]; got != want {
+			t.Fatalf("declCalls[%s]=%q want %q", name, got, want)
+		}
+	}
+	if _, ok := pkg.DeclCalls["timeout"]; ok {
+		t.Fatalf("declCalls has timeout, which is bound to a literal: %v", pkg.DeclCalls)
+	}
+}

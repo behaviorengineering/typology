@@ -192,6 +192,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		exportedDecls:   map[string]struct{}{},
 		exportedFuncs:   map[string]struct{}{},
 		exportedMethods: map[string]struct{}{},
+		declCalls:       map[string]string{},
 	}
 
 	for _, file := range pkg.Files {
@@ -227,6 +228,9 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	ev.ExportedFuncs = sortedKeys(w.exportedFuncs)
 	ev.ExportedMethods = sortedKeys(w.exportedMethods)
 	ev.ExportedBodies = w.bodies
+	if len(w.declCalls) > 0 {
+		ev.DeclCalls = w.declCalls
+	}
 	if ev.HasMain {
 		ev.DeliveryHint = DeliveryCLI
 	} else if ev.ImportsNetHTTP && ev.HTTPSurfaceIdent {
@@ -266,15 +270,28 @@ type pythonWalk struct {
 	exportedDecls   map[string]struct{}
 	exportedFuncs   map[string]struct{}
 	exportedMethods map[string]struct{}
+	declCalls       map[string]string
 	bodies          []SymbolBody
 	imports         []pythonImport
 	typeOnly        bool
+	// depth counts the def and class statements around the current one. Only
+	// statements at depth 0 export: module level, including the bodies of
+	// module-level if, try, with and loop blocks.
+	depth int
 }
 
 func (w *pythonWalk) walk(stmts []parser2.Stmt) {
 	for _, st := range stmts {
 		w.stmt(st)
 	}
+}
+
+// nested walks the body of a def or class one level deeper, so nothing in it
+// exports. Imports and evidence inside it still count.
+func (w *pythonWalk) nested(stmts []parser2.Stmt) {
+	w.depth++
+	w.walk(stmts)
+	w.depth--
 }
 
 func (w *pythonWalk) stmt(st parser2.Stmt) {
@@ -295,12 +312,19 @@ func (w *pythonWalk) stmt(st parser2.Stmt) {
 		inspectExpr(n.Value, w.ev)
 		for _, t := range n.Targets {
 			inspectExpr(t, w.ev)
+			w.assign(t, n.Value, n.P)
 		}
 	case *parser2.ExprStmt:
 		inspectExpr(n.Value, w.ev)
 	case *parser2.AnnAssign:
 		inspectExpr(n.Value, w.ev)
 		inspectExpr(n.Annotation, w.ev)
+		w.assign(n.Target, n.Value, n.P)
+	case *parser2.TypeAlias:
+		if n.Name != nil && w.depth == 0 && isPublicPythonName(n.Name.Id) {
+			w.exportedDecls[n.Name.Id] = struct{}{}
+			w.bodies = append(w.bodies, SymbolBody{Name: n.Name.Id, Kind: symbolBodyType, Source: snippetAround(w.src, n.P)})
+		}
 	default:
 		for _, body := range nestedPythonBodies(st) {
 			w.walk(body)
@@ -327,19 +351,60 @@ func (w *pythonWalk) importFromStmt(n *parser2.ImportFrom) {
 	w.imports = append(w.imports, pythonImport{Module: mod, Level: n.Level, Names: names, TypeOnly: w.typeOnly})
 }
 
+// assign records a module-level binding such as `container = Injector()` or
+// `timeout: int = 30` as a declaration. A tuple or list target binds each name
+// in it. For a single name bound to a call, declCalls keeps the called name, so
+// a later reader can tell an instance from a constant.
+func (w *pythonWalk) assign(target, value parser2.Expr, p parser2.Pos) {
+	if w.depth != 0 {
+		return
+	}
+	switch t := target.(type) {
+	case *parser2.Name:
+		if !isPublicPythonName(t.Id) {
+			return
+		}
+		if _, seen := w.exportedDecls[t.Id]; !seen {
+			w.bodies = append(w.bodies, SymbolBody{Name: t.Id, Kind: symbolBodyValue, Source: snippetAround(w.src, p)})
+		}
+		w.exportedDecls[t.Id] = struct{}{}
+		if call, ok := value.(*parser2.Call); ok {
+			if name := exprName(call.Func); name != "" {
+				if _, seen := w.declCalls[t.Id]; !seen {
+					w.declCalls[t.Id] = name
+				}
+			}
+		}
+	case *parser2.Tuple:
+		for _, e := range t.Elts {
+			w.assign(e, nil, p)
+		}
+	case *parser2.List:
+		for _, e := range t.Elts {
+			w.assign(e, nil, p)
+		}
+	case *parser2.Starred:
+		w.assign(t.Value, nil, p)
+	}
+}
+
 func (w *pythonWalk) funcDef(name string, p parser2.Pos, decorators []parser2.Expr, body []parser2.Stmt) {
-	if isPublicPythonName(name) {
+	if w.depth == 0 && isPublicPythonName(name) {
 		w.exportedFuncs[name] = struct{}{}
 		w.bodies = append(w.bodies, SymbolBody{Name: name, Kind: symbolBodyFunc, Source: snippetAround(w.src, p)})
 		collectRoleFuncName(name, w.ev)
 	}
 	inspectDecorators(decorators, w.ev)
-	w.walk(body)
+	w.nested(body)
 }
 
+// classDef records a module-level class and its public methods. A class
+// inside a def or another class exports nothing, though its bases and
+// decorators still count as evidence.
 func (w *pythonWalk) classDef(n *parser2.ClassDef) {
 	ev := w.ev
-	if isPublicPythonName(n.Name) {
+	top := w.depth == 0
+	if top && isPublicPythonName(n.Name) {
 		w.exportedDecls[n.Name] = struct{}{}
 		w.bodies = append(w.bodies, SymbolBody{Name: n.Name, Kind: symbolBodyType, Source: snippetAround(w.src, n.P)})
 		if strings.HasSuffix(n.Name, pythonClientSuffix) {
@@ -363,6 +428,16 @@ func (w *pythonWalk) classDef(n *parser2.ClassDef) {
 			ev.JSONTags = true
 		}
 	}
+	if top {
+		w.classMethods(n)
+	}
+	w.nested(n.Body)
+}
+
+// classMethods records the public methods of a module-level class and the
+// job handler evidence their names give.
+func (w *pythonWalk) classMethods(n *parser2.ClassDef) {
+	ev := w.ev
 	methods := map[string]bool{}
 	for _, bodyStmt := range n.Body {
 		var name string
@@ -385,7 +460,6 @@ func (w *pythonWalk) classDef(n *parser2.ClassDef) {
 	if methods["kind"] && methods["validate"] && methods["run"] {
 		ev.JobHandlerImpl = true
 	}
-	w.walk(n.Body)
 }
 
 // ifStmt walks both branches. The body of `if TYPE_CHECKING:` (or
