@@ -237,6 +237,14 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 			Evidence: evidence, InspectedStage: 1,
 		}
 	}
+	// Telemetry plumbing: HTTP that only serves or wraps telemetry is
+	// observability, whatever its first-party import count.
+	if isTelemetryPlumbing(ev) {
+		return RoleNode{
+			Path: path, Role: RoleObservability, Confidence: confidenceStage1,
+			Evidence: telemetryPlumbingEvidence(ev), InspectedStage: 1,
+		}
+	}
 	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
 		evidence := []string{"delivery:http"}
 		if ev.GoEmbed {
@@ -561,6 +569,33 @@ func hasCLISignal(ev PackageEvidence) bool {
 
 func hasIngestSignal(ev PackageEvidence) bool {
 	return looksLikeIngest(ev)
+}
+
+// isTelemetryPlumbing reports whether a Go package's HTTP is only telemetry
+// plumbing: every handler it registers comes from a telemetry library, or it
+// only wraps traffic with otelhttp and starts no server of its own. A package
+// that embeds a UI or serves gRPC stays a server.
+func isTelemetryPlumbing(ev PackageEvidence) bool {
+	if !hasObservabilitySignal(ev) || ev.EmbedsStatic || (ev.ImportsGRPC && ev.GRPCServerIdent) {
+		return false
+	}
+	return ev.TelemetryServesOnly || (ev.TelemetryWrapsOnly && !ev.HTTPListenServe)
+}
+
+func telemetryPlumbingEvidence(ev PackageEvidence) []string {
+	evidence := []string{"telemetry_plumbing"}
+	if ev.TelemetryServesOnly {
+		evidence = append(evidence, "telemetry_handlers_only")
+	} else {
+		evidence = append(evidence, "telemetry_wrapper_only")
+	}
+	if ev.ImportsOTel {
+		evidence = append(evidence, "imports_otel")
+	}
+	if ev.ImportsPrometheus {
+		evidence = append(evidence, "imports_prometheus")
+	}
+	return evidence
 }
 
 func hasObservabilitySignal(ev PackageEvidence) bool {

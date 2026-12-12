@@ -135,6 +135,14 @@ type PackageEvidence struct {
 	// ImportsTestFramework marks a production file importing testing, testify,
 	// ginkgo, gomega or gomock: evidence the package exists to support tests.
 	ImportsTestFramework bool `json:"importsTestFramework,omitempty"`
+	// TelemetryServesOnly marks a package whose registered handlers all come
+	// from a telemetry or profiling library (promhttp, echoprometheus, pprof,
+	// expvar).
+	TelemetryServesOnly bool `json:"telemetryServesOnly,omitempty"`
+	// TelemetryWrapsOnly marks a package that calls otelhttp.NewHandler or
+	// NewTransport, registers no other handler, and whose every ServeHTTP
+	// method hands the request to a handler field.
+	TelemetryWrapsOnly bool `json:"telemetryWrapsOnly,omitempty"`
 	// HoldsDIContainer marks a package that creates a DI framework container
 	// (dig, fx or do) and keeps it in a package-level variable or a field.
 	HoldsDIContainer bool `json:"holdsDIContainer,omitempty"`
@@ -355,6 +363,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	contract := contractTally{generators: map[string]struct{}{}}
 	shape := constructorShapes{interfaces: map[string]struct{}{}, results: map[string]struct{}{}}
 	containers := newContainerShapes()
+	telemetry := newTelemetryShapes()
 	for _, file := range files {
 		// go list GoFiles omits tests; skip explicitly so serving signals stay production-only.
 		if strings.HasSuffix(file, "_test.go") {
@@ -379,6 +388,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 		}
 		contract.add(parsed)
 		containers.add(parsed)
+		telemetry.add(parsed)
 		if ev.PackageDoc == "" && parsed.Doc != nil {
 			ev.PackageDoc = compactPackageDoc(parsed.Doc.Text())
 		}
@@ -568,6 +578,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	ev.ConstructorReturnsInterface = shape.returnsOwnInterface()
 	ev.HoldsDIContainer, ev.serviceBagImports = containers.result()
+	ev.TelemetryServesOnly, ev.TelemetryWrapsOnly = telemetry.result()
 	return ev, nil
 }
 
