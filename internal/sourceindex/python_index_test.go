@@ -204,3 +204,31 @@ func TestBuildPython_topLevelDeclarations(t *testing.T) {
 		t.Fatalf("declCalls has timeout, which is bound to a literal: %v", pkg.DeclCalls)
 	}
 }
+
+func TestBuildPython_dunderMainFile(t *testing.T) {
+	t.Parallel()
+	repo := filepath.Join("..", "..", "testdata", "python_main")
+	idx, graph, err := sourceindex.BuildPython(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roles := map[string]string{}
+	for _, n := range sourceindex.BuildRoleTopology(idx, graph).Packages {
+		roles[n.Path] = n.Role
+	}
+	for path, want := range map[string]struct {
+		hasMain bool
+		role    string
+	}{
+		"greenhouse/watering": {true, sourceindex.RoleEntrypoint},
+		"greenhouse/kiosk":    {true, sourceindex.RoleEntrypoint},
+		"greenhouse/web":      {false, sourceindex.RoleHTTPSurface},
+	} {
+		if got := idx.Packages[path].HasMain; got != want.hasMain {
+			t.Fatalf("%s hasMain=%v want %v", path, got, want.hasMain)
+		}
+		if got := roles[path]; got != want.role {
+			t.Fatalf("%s role=%q want %q", path, got, want.role)
+		}
+	}
+}
