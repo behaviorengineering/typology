@@ -34,7 +34,13 @@ const (
 	RolePipeline      = "pipeline"
 	RoleView          = "view"
 	RoleExport        = "export"
-	RoleUnknown       = "unknown"
+	// RoleContract is generated API code (protobuf, gRPC, OpenAPI, GraphQL).
+	// Any package may import a contract, and a generator wrote its imports.
+	RoleContract = "contract"
+	// RoleTestSupport is code that only tests use, such as a harness that
+	// starts the servers it tests. It sits in the outer ring with entrypoints.
+	RoleTestSupport = "test_support"
+	RoleUnknown     = "unknown"
 )
 
 // Edge kinds after role revisit.
@@ -114,14 +120,12 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 		internalOut := countInternalImports(p, importGraph)
 		node := classifyPackage(ev, internalOut)
 		nodes = append(nodes, node)
-		byPath[p] = node
-		if _, pathOnly := SplitPackageKey(p); pathOnly != "" && pathOnly != p {
-			byPath[pathOnly] = node
-		}
-		if evPath := normalizePath(ev.Path); evPath != p {
-			byPath[evPath] = node
-		}
+		indexRoleNode(byPath, p, ev, node)
 	}
+	markConfiguredTelemetry(paths, nodes, byPath, idx, importGraph)
+	promoteHandlerAssemblers(paths, nodes, byPath, idx, importGraph)
+	markTestSupport(paths, nodes, byPath, idx, importGraph)
+	markAppRunners(paths, nodes, byPath, idx, importGraph)
 
 	edges := labelEdges(importGraph, byPath)
 	nodes = revisitNodes(nodes, edges, byPath)
@@ -149,6 +153,60 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 	return RoleTopology{Packages: nodes, Edges: edges}
 }
 
+// indexRoleNode records node under the index key and each alias of its path.
+func indexRoleNode(byPath map[string]RoleNode, key string, ev PackageEvidence, node RoleNode) {
+	byPath[key] = node
+	if _, pathOnly := SplitPackageKey(key); pathOnly != "" && pathOnly != key {
+		byPath[pathOnly] = node
+	}
+	if evPath := normalizePath(ev.Path); evPath != key {
+		byPath[evPath] = node
+	}
+}
+
+// promoteHandlerAssemblers labels a package a server when it returns an
+// http.Handler and imports a first-party server package. Such a package
+// assembles routes from the servers it imports. Middleware, which only wraps
+// a handler it is given, imports no server and keeps its first label. The
+// roles of imported packages come from the first pass, so the rule never
+// chains through packages it promoted itself.
+func promoteHandlerAssemblers(paths []string, nodes []RoleNode, byPath map[string]RoleNode, idx Index, importGraph map[string][]string) {
+	firstPass := make(map[string]string, len(byPath))
+	for k, n := range byPath {
+		firstPass[k] = n.Role
+	}
+	for i, p := range paths {
+		ev := idx.Packages[p]
+		role := nodes[i].Role
+		if role == RoleHTTPSurface || role == RoleEntrypoint || role == RoleContract || !ev.ImportsNetHTTP || !ev.HTTPHandlerResult {
+			continue
+		}
+		if !importsRole(importGraph[p], firstPass, RoleHTTPSurface) {
+			continue
+		}
+		promoted := RoleNode{
+			Path:           nodes[i].Path,
+			Role:           RoleHTTPSurface,
+			Confidence:     confidenceStage1,
+			Evidence:       []string{"delivery:http", "imports_net_http", "http_handler_result", "assembles_servers"},
+			InspectedStage: 1,
+			Language:       nodes[i].Language,
+		}
+		promoted.Modifiers = collectModifiers(ev, RoleHTTPSurface)
+		nodes[i] = promoted
+		indexRoleNode(byPath, p, ev, promoted)
+	}
+}
+
+func importsRole(imports []string, roles map[string]string, role string) bool {
+	for _, imp := range imports {
+		if roles[imp] == role {
+			return true
+		}
+	}
+	return false
+}
+
 func classifyPackage(ev PackageEvidence, internalOut int) RoleNode {
 	node := classifyPackageBase(ev, internalOut)
 	node.Modifiers = collectModifiers(ev, node.Role)
@@ -170,7 +228,25 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 			Evidence: []string{"has_main"}, InspectedStage: 1,
 		}
 	}
-	if ev.GoEmbed || looksLikeHTTPServer(ev, false) {
+	if ev.GeneratedContract {
+		evidence := []string{"generated_contract"}
+		for _, g := range ev.ContractGenerators {
+			evidence = append(evidence, "generator:"+g)
+		}
+		return RoleNode{
+			Path: path, Role: RoleContract, Confidence: confidenceStage1,
+			Evidence: evidence, InspectedStage: 1,
+		}
+	}
+	// Telemetry plumbing: HTTP that only serves or wraps telemetry is
+	// observability, whatever its first-party import count.
+	if isTelemetryPlumbing(ev) {
+		return RoleNode{
+			Path: path, Role: RoleObservability, Confidence: confidenceStage1,
+			Evidence: telemetryPlumbingEvidence(ev), InspectedStage: 1,
+		}
+	}
+	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
 		evidence := []string{"delivery:http"}
 		if ev.GoEmbed {
 			evidence = append(evidence, "go_embed")
@@ -219,7 +295,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 	}
 	// After delivery surfaces: otel/prometheus boot packages are observability.
 	// HTTP/gRPC above already win when the same package also delivers.
-	if ev.ImportsOTel || ev.ImportsPrometheus {
+	if looksLikeObservability(ev, internalOut) {
 		evidence := []string{}
 		if ev.ImportsOTel {
 			evidence = append(evidence, "imports_otel")
@@ -448,6 +524,9 @@ func hasPromptSignal(ev PackageEvidence) bool {
 }
 
 func hasContainerSignal(ev PackageEvidence) bool {
+	if ev.Language == LangGo {
+		return hasGoContainerShape(ev)
+	}
 	return hasContainerType(ev) && hasContainerLifecycle(ev)
 }
 
@@ -493,8 +572,48 @@ func hasIngestSignal(ev PackageEvidence) bool {
 	return looksLikeIngest(ev)
 }
 
+// isTelemetryPlumbing reports whether a Go package's HTTP is only telemetry
+// plumbing: every handler it registers comes from a telemetry library, or it
+// only wraps traffic with otelhttp and starts no server of its own. A package
+// that embeds a UI or serves gRPC stays a server.
+func isTelemetryPlumbing(ev PackageEvidence) bool {
+	if !hasObservabilitySignal(ev) || ev.EmbedsStatic || (ev.ImportsGRPC && ev.GRPCServerIdent) {
+		return false
+	}
+	return ev.TelemetryServesOnly || (ev.TelemetryWrapsOnly && !ev.HTTPListenServe)
+}
+
+func telemetryPlumbingEvidence(ev PackageEvidence) []string {
+	evidence := []string{"telemetry_plumbing"}
+	if ev.TelemetryServesOnly {
+		evidence = append(evidence, "telemetry_handlers_only")
+	} else {
+		evidence = append(evidence, "telemetry_wrapper_only")
+	}
+	if ev.ImportsOTel {
+		evidence = append(evidence, "imports_otel")
+	}
+	if ev.ImportsPrometheus {
+		evidence = append(evidence, "imports_prometheus")
+	}
+	return evidence
+}
+
 func hasObservabilitySignal(ev PackageEvidence) bool {
 	return ev.ImportsOTel || ev.ImportsPrometheus
+}
+
+// maxObservabilityInternalImports caps first-party imports for the
+// observability role. A telemetry package sits in the innermost layer, so it
+// imports little of its own codebase. A package that imports OpenTelemetry or
+// Prometheus and many first-party packages is instrumenting itself, which
+// most packages in an instrumented codebase do, and falls through to the
+// other rules. Imports of config packages do not count; see
+// markConfiguredTelemetry.
+const maxObservabilityInternalImports = 2
+
+func looksLikeObservability(ev PackageEvidence, internalOut int) bool {
+	return hasObservabilitySignal(ev) && internalOut <= maxObservabilityInternalImports
 }
 
 func hasExecRunnerSignal(ev PackageEvidence) bool {
@@ -562,19 +681,20 @@ const maxShapeHelperExports = 6
 // these, so any of them rules the package out of the dto shape, whatever its exports.
 func hasBehaviourEvidence(ev PackageEvidence) bool {
 	return ev.ImportsOsExec || ev.ExportFileWrite || ev.CLIDispatchExport ||
-		ev.CLIFlagParse || ev.CLISubcommand
+		ev.CLIFlagParse || ev.CLISubcommand || ev.ConstructorReturnsInterface
 }
 
 // looksLikeShapePackage reports JSON/type carriers that may export a few helpers.
 // Pure dto (json tags, no exports) still matches. HTTP packages never match:
 // net/http importers are delivery or adapters, not shape wiring targets. Packages
 // with behaviour evidence never match: a few exported functions that run commands
-// or write files are a staging tool, not a shape carrier.
+// or write files are a staging tool, and a constructor that returns the package's
+// own interface hands out an implementation, so neither is a shape carrier.
 func looksLikeShapePackage(ev PackageEvidence) bool {
 	if !ev.JSONTags {
 		return false
 	}
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
 		return false
 	}
 	if ev.ImportsNetHTTP {
@@ -660,7 +780,7 @@ func looksLikeIngest(ev PackageEvidence) bool {
 
 // looksLikeValidation reports validator packages with Validate* exports and issue/report types.
 func looksLikeValidation(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	if !hasValidationExport(ev) || !hasValidationType(ev) {
@@ -682,7 +802,7 @@ func looksLikeCLI(ev PackageEvidence) bool {
 
 // looksLikeAdapter reports HTTP or driver-backed external-service clients (never servers).
 func looksLikeAdapter(ev PackageEvidence) bool {
-	if ev.GoEmbed || looksLikeHTTPServer(ev, false) {
+	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
 		return false
 	}
 	if !exportsClientSurface(ev) && !ev.ClientConstructor {
@@ -704,7 +824,7 @@ func looksLikePipeline(ev PackageEvidence) bool {
 
 // looksLikeView reports presentation builders (Build/Render -> local page + JSON models).
 func looksLikeView(ev PackageEvidence) bool {
-	if looksLikeHTTPServer(ev, false) || ev.GoEmbed {
+	if looksLikeHTTPServer(ev, false) || ev.EmbedsStatic {
 		return false
 	}
 	if !ev.ViewBuildExport {
@@ -790,7 +910,7 @@ func configEvidence(ev PackageEvidence) []string {
 
 // looksLikeLocator reports path-helper packages (root finders, pii/enc mappers, matchers).
 func looksLikeLocator(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	if ev.LocatorSurface {
@@ -839,7 +959,7 @@ func locatorEvidence(ev PackageEvidence) []string {
 
 // looksLikeCrypto reports encryption packages with an Encrypt+Decrypt pair.
 func looksLikeCrypto(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	return hasCryptoPair(ev)
@@ -872,7 +992,7 @@ func cryptoEvidence(ev PackageEvidence) []string {
 
 // looksLikePrompt reports instruction-builder packages (many *Instruction exports).
 func looksLikePrompt(ev PackageEvidence) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || looksLikeWorker(ev) || looksLikeJobQueue(ev) {
 		return false
 	}
 	return promptInstructionCount(ev) >= 3
@@ -898,21 +1018,46 @@ func promptEvidence(ev PackageEvidence) []string {
 	return []string{"prompt_instruction_exports"}
 }
 
-// looksLikeContainer reports runtime DI hubs, lifecycle bootstrap, and service registries.
+// looksLikeContainer reports dependency containers. A Go package qualifies by
+// structure: it keeps a DI framework container it creates, or it exports a
+// named service bag beside a lifecycle function. Python and TypeScript still
+// start from a container-named type, until their own recognisers land.
 func looksLikeContainer(ev PackageEvidence, internalOut int) bool {
-	if ev.HasMain || ev.GoEmbed || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
+	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
 		return false
+	}
+	if ev.Language == LangGo {
+		return hasGoContainerShape(ev)
 	}
 	return internalOut >= 2 && hasContainerType(ev) && hasContainerLifecycle(ev)
 }
 
+func hasGoContainerShape(ev PackageEvidence) bool {
+	return ev.HoldsDIContainer || hasServiceBag(ev)
+}
+
+// hasServiceBag reports a named service bag with a lifecycle function, such as
+// Init or New, or New followed by the bag's name.
+func hasServiceBag(ev PackageEvidence) bool {
+	if len(ev.ServiceBagTypes) == 0 {
+		return false
+	}
+	if hasContainerLifecycle(ev) {
+		return true
+	}
+	for _, bag := range ev.ServiceBagTypes {
+		for _, fn := range ev.ExportedFuncs {
+			if fn == constructorNew+bag {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func hasContainerType(ev PackageEvidence) bool {
 	for _, name := range ev.ExportedDecls {
-		switch name {
-		case "Runtime", "Container", "App", "Registry", "Environment", "DIContainer":
-			return true
-		}
-		if strings.HasSuffix(name, "Runtime") || strings.HasSuffix(name, "Container") {
+		if isContainerTypeName(name) {
 			return true
 		}
 	}
@@ -942,6 +1087,16 @@ func hasContainerLifecycle(ev PackageEvidence) bool {
 }
 
 func containerEvidence(ev PackageEvidence) []string {
+	if ev.Language == LangGo {
+		var evidence []string
+		if ev.HoldsDIContainer {
+			evidence = append(evidence, "di_framework_holder")
+		}
+		if hasServiceBag(ev) {
+			evidence = append(evidence, "service_bag")
+		}
+		return evidence
+	}
 	evidence := []string{"container_hub"}
 	if hasContainerType(ev) {
 		evidence = append(evidence, "container_type")
@@ -1058,7 +1213,7 @@ func viewEvidence(ev PackageEvidence) []string {
 
 // looksLikeExport reports file-export surfaces (Export/Marshal exports plus file writes).
 func looksLikeExport(ev PackageEvidence) bool {
-	if looksLikeHTTPServer(ev, false) || ev.GoEmbed {
+	if looksLikeHTTPServer(ev, false) || ev.EmbedsStatic {
 		return false
 	}
 	if !ev.ExportSurface {

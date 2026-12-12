@@ -3,22 +3,5 @@
   "commit": "ad7f0c03cf89d3041831cdfb9a016d9a4208633f",
   "nodes": 39,
   "edges": 116,
-  "wrongWay": [
-    {
-      "id": "typescript:src__background__operators__typescript:src__background__operators__impls",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__background__operators__typescript:src__background__repositories",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__messaging__schema__typescript:src__shared",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "typescript:src__messaging__typescript:src__messaging__handler",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    }
-  ]
+  "wrongWay": []
 }

@@ -84,6 +84,14 @@ type Edge struct {
 	BindingStatus string `json:"bindingStatus,omitempty"`
 	// BoundaryKind mirrors the external side of a boundary cable (slice/library/unowned).
 	BoundaryKind string `json:"boundaryKind,omitempty"`
+	// Unclassified marks a cable with the role unknown at either end. Typology
+	// cannot tell which way such a cable should run, so it never counts as
+	// wrong-way; the board lists it apart instead.
+	Unclassified bool `json:"unclassified,omitempty"`
+	// Contract marks a cable with a generated contract at either end. Any
+	// package may import a contract, and a generator wrote a contract's own
+	// imports, so the cable is classified but never counts as wrong-way.
+	Contract bool `json:"contract,omitempty"`
 }
 
 // BuildOptions configures an assembly graph harvest.
@@ -235,6 +243,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 				kind = kindByPair[n.Path+"->"+normPath(dest)]
 			}
 			ww, reason := wrongWay(roleByID[n.ID], layerByID[n.ID], roleByID[tgtID], layerByID[tgtID])
+			contract := isContract(roleByID[n.ID]) || isContract(roleByID[tgtID])
 			edges = append(edges, Edge{
 				ID:             n.ID + "__" + tgtID,
 				Source:         n.ID,
@@ -242,6 +251,8 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 				RoleKind:       kind,
 				WrongWay:       ww,
 				WrongWayReason: reason,
+				Unclassified:   !contract && (isUnknown(roleByID[n.ID]) || isUnknown(roleByID[tgtID])),
+				Contract:       contract,
 			})
 		}
 	}
@@ -252,13 +263,15 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 // roleLayer: lower = outer (may import inward); higher = inner (must not import outer).
 func roleLayer(role string) int {
 	switch role {
-	case sourceindex.RoleEntrypoint:
+	case sourceindex.RoleEntrypoint, sourceindex.RoleTestSupport:
+		// Test support imports production code and nothing imports it back.
 		return 0
 	case sourceindex.RoleHTTPSurface, sourceindex.RoleContainer:
 		return 1
 	case sourceindex.RoleAggregator, sourceindex.RoleAdapter, sourceindex.RoleExecRunner, sourceindex.RoleUnknown:
 		return 2
-	case sourceindex.RoleDTO:
+	case sourceindex.RoleDTO, sourceindex.RoleContract:
+		// A contract is drawn beside dto but never judged by layer.
 		return 3
 	case sourceindex.RoleConfig, sourceindex.RoleObservability:
 		return 4
@@ -267,18 +280,49 @@ func roleLayer(role string) int {
 	}
 }
 
+func isUnknown(role string) bool {
+	return role == sourceindex.RoleUnknown
+}
+
+func isContract(role string) bool {
+	return role == sourceindex.RoleContract
+}
+
+// wrongWay reports a cable that runs outward. A cable with an unknown role at
+// either end never counts: its direction cannot be judged. Nor does a cable
+// with a generated contract at either end: any package may import a contract,
+// and a generator wrote the contract's own imports.
 func wrongWay(srcRole string, srcLayer int, tgtRole string, tgtLayer int) (bool, string) {
-	if srcRole == "" || tgtRole == "" {
+	if srcRole == "" || tgtRole == "" || isUnknown(srcRole) || isUnknown(tgtRole) || isContract(srcRole) || isContract(tgtRole) {
+		return false, ""
+	}
+	if srcRole == sourceindex.RoleConfig {
+		if configMustNotImport(tgtRole) {
+			return true, fmt.Sprintf("%s must not import %s", srcRole, tgtRole)
+		}
 		return false, ""
 	}
 	if srcLayer > tgtLayer {
 		return true, fmt.Sprintf("%s (layer %d) imports outer %s (layer %d)", srcRole, srcLayer, tgtRole, tgtLayer)
 	}
-	if (srcRole == sourceindex.RoleDTO || srcRole == sourceindex.RoleConfig || srcRole == sourceindex.RoleObservability) &&
+	if (srcRole == sourceindex.RoleDTO || srcRole == sourceindex.RoleObservability) &&
 		(tgtRole == sourceindex.RoleHTTPSurface || tgtRole == sourceindex.RoleEntrypoint || tgtRole == sourceindex.RoleAggregator || tgtRole == sourceindex.RoleContainer) {
 		return true, fmt.Sprintf("%s must not import %s", srcRole, tgtRole)
 	}
 	return false, ""
+}
+
+// configMustNotImport reports whether a config package importing a package
+// with this role is wrong-way. Config is judged by what it imports, not by its
+// layer: it may read dto, observability, locator and other leaf helpers, but
+// not a server, entrypoint, aggregator, container or adapter.
+func configMustNotImport(tgtRole string) bool {
+	switch tgtRole {
+	case sourceindex.RoleHTTPSurface, sourceindex.RoleEntrypoint, sourceindex.RoleAggregator,
+		sourceindex.RoleContainer, sourceindex.RoleAdapter:
+		return true
+	}
+	return false
 }
 
 // NormalizeID maps a package path to a stable node id (slashes -> __).

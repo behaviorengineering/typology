@@ -5,68 +5,12 @@
   "edges": 1175,
   "wrongWay": [
     {
-      "id": "go:common__hugo__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:common__hugo__go:internal__warpc",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:config__allconfig__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:config__allconfig__go:search",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "go:config__services__go:config",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:config__testconfig__go:internal__warpc",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:create__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:deploy__deployconfig__go:common__hstrings",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
       "id": "go:deploy__deployconfig__go:config",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:deploy__deployconfig__go:hugofs__hglob",
-      "reason": "dto (layer 3) imports outer unknown (layer 2)"
-    },
-    {
-      "id": "go:deps__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:deps__go:internal__warpc",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:deps__go:tpl__tplimpl",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:helpers__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:hugolib__go:common__hexec",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:hugolib__go:internal__js__esbuild",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "go:hugolib__go:internal__warpc",
@@ -75,86 +19,6 @@
     {
       "id": "go:hugolib__go:search",
       "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:hugolib__go:tpl__tplimpl",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:hugolib__pagesfromdata__go:tpl__tplimpl",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:markup__asciidocext__internal__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:markup__converter__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:markup__internal__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:markup__pandoc__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:markup__rst__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:modules__go:common__hexec",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__go:internal__warpc",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__images__go:internal__warpc",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__resource_transformers__babel__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__resource_transformers__cssjs__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__resource_transformers__js__go:internal__js__esbuild",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__resource_transformers__templates__go:tpl__tplimpl",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:resources__resource_transformers__tocss__sass__go:common__hexec",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:tpl__js__go:internal__js__esbuild",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:tpl__partials__go:tpl__tplimpl",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:tpl__templates__go:tpl__tplimpl",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:tpl__transform__go:internal__warpc",
-      "reason": "unknown (layer 2) imports outer server (layer 1)"
     }
   ]
 }

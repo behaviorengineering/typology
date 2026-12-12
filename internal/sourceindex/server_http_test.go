@@ -70,8 +70,9 @@ func FileHandler(root string) http.HandlerFunc {
 }
 `,
 			},
-			wantRole:     sourceindex.RoleHTTPSurface,
-			wantEvidence: []string{"http_handler_result"},
+			// A handler builder is not a server on its own: it registers no
+			// routes, takes no mux and never listens.
+			wantNotRole: sourceindex.RoleHTTPSurface,
 		},
 		{
 			name: "middleware",
@@ -87,8 +88,9 @@ func WrapHandler(next http.Handler) http.Handler {
 }
 `,
 			},
-			wantRole:     sourceindex.RoleHTTPSurface,
-			wantEvidence: []string{"http_handler_result"},
+			// A handler builder is not a server on its own: it registers no
+			// routes, takes no mux and never listens.
+			wantNotRole: sourceindex.RoleHTTPSurface,
 		},
 		{
 			name: "listen_non_main",
@@ -141,6 +143,24 @@ func (c *Client) Get(url string) (*http.Response, error) {
 `,
 			},
 			wantRole: sourceindex.RoleAdapter,
+		},
+		{
+			// Embedding non-web files (SQL migrations, templates for a CLI)
+			// is not serving; only embedded web assets make a UI server.
+			name: "embedded_migrations",
+			files: map[string]string{
+				"store/store.go": `package store
+
+import "embed"
+
+//go:embed migrations/*.sql
+var Migrations embed.FS
+
+func Names() []string { return nil }
+`,
+				"store/migrations/0001_init.sql": "create table t (id int);\n",
+			},
+			wantNotRole: sourceindex.RoleHTTPSurface,
 		},
 		{
 			name: "httptest_only_in_test_file",

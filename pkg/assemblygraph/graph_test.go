@@ -143,6 +143,122 @@ func TestFromHarvest_wrongWayAndUnknownLayer(t *testing.T) {
 	if strings.TrimSpace(ww.WrongWayReason) == "" {
 		t.Fatal("expected wrongWayReason")
 	}
+	if ww.Unclassified {
+		t.Fatalf("dto -> entrypoint has known roles, got unclassified %+v", ww)
+	}
+}
+
+// A cable with an unknown role at either end is listed as unclassified and
+// never counts as wrong-way, even when its layers would say outward.
+func TestFromHarvest_unknownRoleIsUnclassifiedNotWrongWay(t *testing.T) {
+	t.Parallel()
+	h := evidence.Result{
+		Graph: map[string][]string{
+			"internal/shape": {"internal/misc"},
+			"internal/misc":  {"cmd/demo"},
+			"cmd/demo":       {},
+		},
+		Topo: sourceindex.RoleTopology{
+			Packages: []sourceindex.RoleNode{
+				{Path: "internal/shape", Role: sourceindex.RoleDTO, Confidence: 0.9},
+				{Path: "internal/misc", Role: sourceindex.RoleUnknown, Confidence: 0.4},
+				{Path: "cmd/demo", Role: sourceindex.RoleEntrypoint, Confidence: 0.9},
+			},
+		},
+	}
+	g := assemblygraph.FromHarvest(h)
+	want := map[string]bool{
+		assemblygraph.NormalizeID("internal/shape") + "__" + assemblygraph.NormalizeID("internal/misc"): true,
+		assemblygraph.NormalizeID("internal/misc") + "__" + assemblygraph.NormalizeID("cmd/demo"):       true,
+	}
+	for _, e := range g.Edges {
+		if !want[e.ID] {
+			continue
+		}
+		delete(want, e.ID)
+		if e.WrongWay || e.WrongWayReason != "" {
+			t.Fatalf("unknown-role edge %s must not be wrong-way: %+v", e.ID, e)
+		}
+		if !e.Unclassified {
+			t.Fatalf("unknown-role edge %s must be unclassified: %+v", e.ID, e)
+		}
+	}
+	if len(want) > 0 {
+		t.Fatalf("missing edges %v in %+v", want, g.Edges)
+	}
+}
+
+// A cable with a generated contract at either end is classified as a contract
+// cable and never counts as wrong-way: any layer may import a contract, and a
+// generator wrote the contract's own imports.
+func TestFromHarvest_contractCablesAreNeverWrongWay(t *testing.T) {
+	t.Parallel()
+	h := evidence.Result{
+		Graph: map[string][]string{
+			"internal/shape":   {"api/adminv1"},
+			"api/adminv1":      {"internal/metrics", "internal/misc"},
+			"internal/metrics": {},
+			"internal/misc":    {"api/adminv1"},
+			"cmd/demo":         {"api/adminv1"},
+		},
+		Topo: sourceindex.RoleTopology{
+			Packages: []sourceindex.RoleNode{
+				{Path: "internal/shape", Role: sourceindex.RoleObservability, Confidence: 0.9},
+				{Path: "api/adminv1", Role: sourceindex.RoleContract, Confidence: 0.9},
+				{Path: "internal/metrics", Role: sourceindex.RoleHTTPSurface, Confidence: 0.9},
+				{Path: "internal/misc", Role: sourceindex.RoleUnknown, Confidence: 0.4},
+				{Path: "cmd/demo", Role: sourceindex.RoleEntrypoint, Confidence: 0.9},
+			},
+		},
+	}
+	g := assemblygraph.FromHarvest(h)
+	seen := 0
+	for _, e := range g.Edges {
+		if !strings.Contains(e.ID, "api__adminv1") {
+			continue
+		}
+		seen++
+		if e.WrongWay || e.WrongWayReason != "" {
+			t.Fatalf("contract cable %s must not be wrong-way: %+v", e.ID, e)
+		}
+		if !e.Contract || e.Unclassified {
+			t.Fatalf("contract cable %s must be marked contract and not unclassified: %+v", e.ID, e)
+		}
+	}
+	if seen != 5 {
+		t.Fatalf("saw %d contract cables, want 5: %+v", seen, g.Edges)
+	}
+}
+
+// Test support sits in the outer ring with entrypoints, so its imports of
+// production servers and containers point inward and never read as wrong-way.
+func TestFromHarvest_testSupportIsOuterRing(t *testing.T) {
+	t.Parallel()
+	h := evidence.Result{
+		Graph: map[string][]string{
+			"tests/harness":   {"internal/server", "internal/wiring"},
+			"internal/server": {},
+			"internal/wiring": {},
+		},
+		Topo: sourceindex.RoleTopology{
+			Packages: []sourceindex.RoleNode{
+				{Path: "tests/harness", Role: sourceindex.RoleTestSupport, Confidence: 0.9},
+				{Path: "internal/server", Role: sourceindex.RoleHTTPSurface, Confidence: 0.9},
+				{Path: "internal/wiring", Role: sourceindex.RoleContainer, Confidence: 0.9},
+			},
+		},
+	}
+	g := assemblygraph.FromHarvest(h)
+	for _, n := range g.Nodes {
+		if n.Path == "tests/harness" && n.Layer != 0 {
+			t.Fatalf("test support layer=%d want 0", n.Layer)
+		}
+	}
+	for _, e := range g.Edges {
+		if e.WrongWay {
+			t.Fatalf("test support cable %s must not be wrong-way: %+v", e.ID, e)
+		}
+	}
 }
 
 func TestBuild_jsonFieldContract(t *testing.T) {
@@ -238,5 +354,46 @@ func mustWrite(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// A config package is judged by what it imports, not by its layer: it may
+// read leaf helpers such as dto, observability and locator, but not a
+// server, entrypoint, aggregator, container or adapter.
+func TestFromHarvest_configJudgedByTarget(t *testing.T) {
+	t.Parallel()
+	targets := map[string]string{
+		"internal/shapes":    sourceindex.RoleDTO,
+		"internal/telemetry": sourceindex.RoleObservability,
+		"internal/paths":     sourceindex.RoleLocator,
+		"internal/cluster":   sourceindex.RoleAdapter,
+		"internal/api":       sourceindex.RoleHTTPSurface,
+		"internal/runtime":   sourceindex.RoleContainer,
+		"internal/compose":   sourceindex.RoleAggregator,
+	}
+	wantWrong := map[string]bool{
+		"internal/cluster": true, "internal/api": true, "internal/runtime": true, "internal/compose": true,
+	}
+	h := evidence.Result{Graph: map[string][]string{"internal/config": {}}}
+	h.Topo.Packages = append(h.Topo.Packages, sourceindex.RoleNode{Path: "internal/config", Role: sourceindex.RoleConfig, Confidence: 0.9})
+	for path, role := range targets {
+		h.Graph["internal/config"] = append(h.Graph["internal/config"], path)
+		h.Graph[path] = nil
+		h.Topo.Packages = append(h.Topo.Packages, sourceindex.RoleNode{Path: path, Role: role, Confidence: 0.9})
+	}
+	g := assemblygraph.FromHarvest(h)
+	seen := 0
+	for _, e := range g.Edges {
+		if e.Source != assemblygraph.NormalizeID("internal/config") {
+			continue
+		}
+		seen++
+		target := strings.ReplaceAll(e.Target, "__", "/")
+		if e.WrongWay != wantWrong[target] {
+			t.Errorf("config -> %s: wrong-way %v, want %v (%s)", target, e.WrongWay, wantWrong[target], e.WrongWayReason)
+		}
+	}
+	if seen != len(targets) {
+		t.Fatalf("saw %d config cables, want %d: %+v", seen, len(targets), g.Edges)
 	}
 }

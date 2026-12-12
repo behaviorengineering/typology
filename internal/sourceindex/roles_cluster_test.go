@@ -1012,17 +1012,22 @@ type Service1 struct{}
 				"svc2/svc2.go": `package svc2
 type Service2 struct{}
 `,
+				"svc3/svc3.go": `package svc3
+type Service3 struct{}
+`,
 				"container/runtime.go": `package container
 
 import (
 	"context"
 	"example.com/testcont/svc1"
 	"example.com/testcont/svc2"
+	"example.com/testcont/svc3"
 )
 
 type Runtime struct {
 	S1 *svc1.Service1
 	S2 *svc2.Service2
+	S3 *svc3.Service3
 }
 
 func Init(ctx context.Context, root string) (*Runtime, error) {
@@ -1047,12 +1052,16 @@ type Service1 struct{}
 				"svc2/svc2.go": `package svc2
 type Service2 struct{}
 `,
+				"svc3/svc3.go": `package svc3
+type Service3 struct{}
+`,
 				"appcontainer/container.go": `package appcontainer
 
 import (
 	"context"
 	"example.com/testcont/svc1"
 	"example.com/testcont/svc2"
+	"example.com/testcont/svc3"
 )
 
 type Config struct {
@@ -1066,6 +1075,7 @@ func Load(path string) (*Config, error) {
 type Container struct {
 	S1 *svc1.Service1
 	S2 *svc2.Service2
+	S3 *svc3.Service3
 }
 
 func New(ctx context.Context) (*Container, error) {
