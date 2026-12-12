@@ -76,6 +76,16 @@ func TestBuildRoleTopology_observabilityIsALeafTelemetryPackage(t *testing.T) {
 			imports: deps[:1],
 			want:    true,
 		},
+		"telemetry package that reads two packages and its config": {
+			ev:      sourceindex.PackageEvidence{ImportsOTel: true, ExportedFuncs: []string{"ConfigureTracing"}},
+			imports: []string{"internal/a", "internal/b", "internal/settings"},
+			want:    true,
+		},
+		"instrumented domain package that also reads config": {
+			ev:      sourceindex.PackageEvidence{ImportsPrometheus: true, ExportedFuncs: []string{"NewDispatcherMetrics", "Dispatch"}},
+			imports: append(append([]string(nil), deps...), "internal/settings"),
+			want:    false,
+		},
 		"instrumented domain package": {
 			ev:      sourceindex.PackageEvidence{ImportsPrometheus: true, ExportedFuncs: []string{"NewDispatcherMetrics", "Dispatch"}},
 			imports: deps,
@@ -97,6 +107,9 @@ func TestBuildRoleTopology_observabilityIsALeafTelemetryPackage(t *testing.T) {
 			for _, d := range tc.imports {
 				pkgs[d] = sourceindex.PackageEvidence{Path: d, Name: d[len("internal/"):]}
 				graph[d] = nil
+			}
+			pkgs["internal/settings"] = sourceindex.PackageEvidence{
+				Path: "internal/settings", Name: "settings", ConfigSurface: true, ExportedDecls: []string{"Settings", "ServerConfig"},
 			}
 			topo := sourceindex.BuildRoleTopology(sourceindex.Index{Packages: pkgs}, graph)
 			got := roleOf(t, topo, ev.Path).Role == sourceindex.RoleObservability

@@ -122,6 +122,7 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 		nodes = append(nodes, node)
 		indexRoleNode(byPath, p, ev, node)
 	}
+	markConfiguredTelemetry(paths, nodes, byPath, idx, importGraph)
 	promoteHandlerAssemblers(paths, nodes, byPath, idx, importGraph)
 	markTestSupport(paths, nodes, byPath, idx, importGraph)
 	markAppRunners(paths, nodes, byPath, idx, importGraph)
@@ -607,7 +608,8 @@ func hasObservabilitySignal(ev PackageEvidence) bool {
 // imports little of its own codebase. A package that imports OpenTelemetry or
 // Prometheus and many first-party packages is instrumenting itself, which
 // most packages in an instrumented codebase do, and falls through to the
-// other rules.
+// other rules. Imports of config packages do not count; see
+// markConfiguredTelemetry.
 const maxObservabilityInternalImports = 2
 
 func looksLikeObservability(ev PackageEvidence, internalOut int) bool {
