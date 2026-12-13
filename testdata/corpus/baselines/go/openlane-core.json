@@ -21,12 +21,12 @@
       "reason": "config must not import adapter"
     },
     {
-      "id": "go:internal__httpserve__config__go:internal__httpserve__handlers",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
+      "id": "go:internal__graphapi__go:internal__integrations__runtime",
+      "reason": "server calls container accessor Default"
     },
     {
-      "id": "go:internal__httpserve__handlers__scim__go:internal__integrations__runtime",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "id": "go:internal__httpserve__config__go:internal__httpserve__handlers",
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "go:internal__httpserve__server__go:internal__httpserve__handlers",
@@ -47,10 +47,6 @@
     {
       "id": "go:internal__httpserve__serveropts__go:internal__graphapi__history",
       "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__httpserve__serveropts__go:internal__integrations__runtime",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
     },
     {
       "id": "go:internal__integrations__auth__go:internal__integrations__types",

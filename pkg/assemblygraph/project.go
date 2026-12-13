@@ -24,6 +24,7 @@ type ProjectStats struct {
 	BoundaryEdges   int
 	MissingBindings int
 	WrongWay        int
+	Advisories      int
 	Unclassified    int
 	Contract        int
 }
@@ -176,6 +177,9 @@ func Project(raw Graph, typ catalog.Typology, opts ProjectOptions) (Graph, Proje
 		}
 		if e.WrongWay {
 			stats.WrongWay++
+		}
+		if e.Advisory != "" {
+			stats.Advisories++
 		}
 		if e.Unclassified {
 			stats.Unclassified++

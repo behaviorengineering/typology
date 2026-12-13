@@ -10,19 +10,19 @@
     },
     {
       "id": "go:core__ds__go:core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "reason": "adapter calls container accessor GetContainer"
     },
     {
       "id": "go:core__grpc__client__go:core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "reason": "adapter calls container accessor GetContainer"
     },
     {
       "id": "go:core__grpc__server__go:core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "reason": "adapter calls container accessor GetContainer"
     },
     {
       "id": "go:core__models__client__go:core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "reason": "adapter calls container accessor GetContainer"
     },
     {
       "id": "go:core__models__models__v2__go:core__entity",
@@ -30,15 +30,15 @@
     },
     {
       "id": "go:core__schedule__go:core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "reason": "adapter calls container accessor GetContainer"
     },
     {
       "id": "go:core__spider__admin__go:core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "reason": "adapter calls container accessor GetContainer"
     },
     {
       "id": "go:core__user__go:core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
+      "reason": "adapter calls container accessor GetContainer"
     }
   ]
 }

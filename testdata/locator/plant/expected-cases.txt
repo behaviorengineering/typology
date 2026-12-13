@@ -1,0 +1,7 @@
+# source -> target: case [fields]
+cmd/plant -> runtime: root
+dial -> runtime: none
+gauge -> runtime: parameter Bus,Clock
+meter -> runtime: root
+sensor -> runtime: none
+valve -> runtime: locator
