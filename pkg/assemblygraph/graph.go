@@ -31,9 +31,45 @@ type Graph struct {
 	Edges []Edge `json:"edges"`
 	// Slice is set when this graph is a catalog slice projection.
 	Slice string `json:"slice,omitempty"`
+	// Unread counts what the harvest could not read. It is nil when the
+	// harvest read everything, and on a slice projection.
+	Unread *Unread `json:"unread,omitempty"`
 	// TypedLoad reports the typed pass when Build ran one. It stays out of
 	// the JSON; each edge carries its own precision.
 	TypedLoad *TypedLoad `json:"-"`
+}
+
+// Unread counts, over every package, the files the parser rejected and the
+// imports that got no cable.
+type Unread struct {
+	// ParseFailures are files the parser rejected. Their declarations and
+	// imports are missing.
+	ParseFailures int `json:"parseFailures,omitempty"`
+	// SkippedFolderImports point into a folder the reader skips, such as
+	// dist or node_modules.
+	SkippedFolderImports int `json:"skippedFolderImports,omitempty"`
+	// UnresolvedAliasImports look like a tsconfig alias but resolve to no
+	// file.
+	UnresolvedAliasImports int `json:"unresolvedAliasImports,omitempty"`
+	// UnresolvedRelativeImports are relative imports whose target is
+	// missing.
+	UnresolvedRelativeImports int `json:"unresolvedRelativeImports,omitempty"`
+}
+
+// countUnread sums the unread counts of every package, or returns nil when
+// they are all zero.
+func countUnread(idx sourceindex.Index) *Unread {
+	var u Unread
+	for _, ev := range idx.Packages {
+		u.ParseFailures += ev.ParseFailures
+		u.SkippedFolderImports += ev.SkippedFolderImports
+		u.UnresolvedAliasImports += ev.UnresolvedAliasImports
+		u.UnresolvedRelativeImports += ev.UnresolvedRelativeImports
+	}
+	if u == (Unread{}) {
+		return nil
+	}
+	return &u
 }
 
 // TypedLoad says how many Go packages had their advisory fields checked by
@@ -323,7 +359,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 	}
 	nodes, edges = addFrameworkNodes(nodes, edges, evByID, keyByID)
 	sort.Slice(edges, func(i, j int) bool { return edges[i].ID < edges[j].ID })
-	return Graph{Nodes: nodes, Edges: edges}
+	return Graph{Nodes: nodes, Edges: edges, Unread: countUnread(idx)}
 }
 
 // roleLayer: lower = outer (may import inward); higher = inner (must not import outer).

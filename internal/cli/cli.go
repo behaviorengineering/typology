@@ -543,6 +543,7 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 		marks := countEdgeMarks(g)
 		_, _ = fmt.Fprintf(stdout, "assembly-graph: wrote %s (%d nodes, %d edges, %d wrong-way, %d advisories, %d unclassified, %d contract)\n",
 			outPath, len(g.Nodes), len(g.Edges), marks.wrong, marks.advisories, marks.unclassified, marks.contract)
+		writeUnreadLine(stdout, g.Unread)
 		return 0
 	}
 
@@ -633,6 +634,18 @@ func runSymbols(args []string, stdout, stderr io.Writer) int {
 	}
 	_, _ = fmt.Fprintf(stdout, "symbols: wrote %s (%d facts)\n", outPath, len(g.Facts))
 	return 0
+}
+
+// writeUnreadLine prints what the harvest could not read, under the summary
+// line. The imports it counts get no cable.
+func writeUnreadLine(stdout io.Writer, u *assemblygraph.Unread) {
+	var c assemblygraph.Unread
+	if u != nil {
+		c = *u
+	}
+	_, _ = fmt.Fprintf(stdout,
+		"assembly-graph: unread %d files the parser rejected, %d imports into skipped folders, %d unresolved alias imports, %d unresolved relative imports\n",
+		c.ParseFailures, c.SkippedFolderImports, c.UnresolvedAliasImports, c.UnresolvedRelativeImports)
 }
 
 // edgeMarks counts the marked cables for the summary line.

@@ -131,7 +131,7 @@ func collectTSImplementsType(n *gts.Node, lang *gts.Language, src []byte, pkgPat
 		return
 	}
 	switch n.Type(lang) {
-	case "type_identifier", tsIdentifierNode, "nested_type_identifier":
+	case tsTypeIdentifier, tsIdentifierNode, tsNestedTypeIdentifier:
 		name := strings.TrimSpace(n.Text(src))
 		if name != "" {
 			appendSymbolFact(pkgPath, relFile, TSSymbolFact{
@@ -158,7 +158,7 @@ func collectTSMemberAccess(n *gts.Node, lang *gts.Language, src []byte, pkgPath,
 	}
 	typ := n.Type(lang)
 	switch typ {
-	case "member_expression", "optional_member_expression":
+	case tsMemberExpression, tsOptionalMember:
 		obj := n.ChildByFieldName("object", lang)
 		prop := n.ChildByFieldName("property", lang)
 		if obj == nil || prop == nil {
@@ -204,7 +204,7 @@ func walkTSNodeSymbols(
 				collectTSImplements(child, lang, src, pkgPath, relFile)
 			}
 		}
-	case "member_expression", "optional_member_expression":
+	case tsMemberExpression, tsOptionalMember:
 		collectTSMemberAccess(n, lang, src, pkgPath, relFile)
 	}
 	for i := 0; i < n.NamedChildCount(); i++ {

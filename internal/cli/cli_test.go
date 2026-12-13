@@ -227,6 +227,11 @@ func TestCLI_assemblyGraph_tinyModule(t *testing.T) {
 	if !strings.Contains(stdout.String(), "assembly-graph: wrote") {
 		t.Fatalf("stdout=%q", stdout.String())
 	}
+	const unread = "assembly-graph: unread 0 files the parser rejected, 0 imports into skipped folders, " +
+		"0 unresolved alias imports, 0 unresolved relative imports\n"
+	if !strings.HasSuffix(stdout.String(), unread) {
+		t.Fatalf("stdout=%q, want it to end with %q", stdout.String(), unread)
+	}
 	raw, err := os.ReadFile(out)
 	if err != nil {
 		t.Fatal(err)
