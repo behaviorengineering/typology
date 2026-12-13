@@ -70,3 +70,19 @@ repos:
       cache = CTFdCache() in CTFd/cache/__init__.py, are imported by 50 files.
       CTFd/forms/setup.py and CTFd/constants/setup.py are modules named like
       a project marker.
+
+  - name: qdrant-client
+    url: https://github.com/qdrant/qdrant-client
+    commit: 7323cefc2e3fc72b2b3f3b83d8baed4d0a90d8c4
+    licence: Apache-2.0
+    pattern: contract
+    reason: >-
+      Committed protobuf and gRPC stubs: qdrant_client/grpc holds eight
+      _pb2.py files from protoc and eight _pb2_grpc.py files from the gRPC
+      Python plugin beside a hand-written __init__.py that re-exports them, and
+      qdrant_client/serverless/grpc repeats the layout. Fourteen hand-written
+      modules import them, among them qdrant_remote.py, the uploaders and the
+      conversions. The REST models in qdrant_client/http come from a generator
+      that writes no header, so they stay hand-written to typology.
+      qdrant_client/hybrid/test_reranking.py is a test file inside a
+      production package, which pyproject.toml excludes from the package.
