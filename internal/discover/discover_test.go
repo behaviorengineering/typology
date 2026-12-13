@@ -3,6 +3,7 @@ package discover_test
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
 	"github.com/behaviorengineering/typology/internal/discover"
@@ -178,5 +179,25 @@ func mustWrite(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestImportGraph_addsImportsOfFilesAnotherPlatformBuilds(t *testing.T) {
+	t.Parallel()
+	repo, err := filepath.Abs(filepath.Join("..", "..", "testdata", "go_platform"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	modules, err := gorepo.ResolveModules(repo, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	graph, err := discover.ImportGraphInModules(repo, modules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"./sensor", "./valve"}
+	if got := graph["./pump"]; !reflect.DeepEqual(got, want) {
+		t.Fatalf("pump imports = %v, want %v (injector sits behind wireinject and ignore)", got, want)
 	}
 }
