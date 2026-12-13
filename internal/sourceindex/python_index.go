@@ -115,7 +115,7 @@ func listPythonPackages(absRepo, projectRoot string) ([]pythonPkg, error) {
 				if n == "__init__.py" {
 					hasInit = true
 				}
-				if strings.HasSuffix(n, ".py") && !strings.HasPrefix(n, ".") {
+				if strings.HasSuffix(n, ".py") && !strings.HasPrefix(n, ".") && !isPythonTestFile(n) {
 					pyFiles = append(pyFiles, n)
 				}
 			}
@@ -194,6 +194,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		exportedMethods: map[string]struct{}{},
 		declCalls:       map[string]string{},
 	}
+	contract := contractTally{generators: map[string]struct{}{}}
 
 	for _, file := range pkg.Files {
 		if file == pythonMainFile {
@@ -215,6 +216,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 				With("file", abs)
 		}
 		src := string(raw)
+		contract.addGenerator(pythonContractGenerator(src))
 		mod, err := parser2.ParseFile(abs, src)
 		if err != nil || mod == nil {
 			// Fail-closed on parse: keep the file in the inventory and count it,
@@ -234,6 +236,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	ev.ExportedFuncs = sortedKeys(w.exportedFuncs)
 	ev.ExportedMethods = sortedKeys(w.exportedMethods)
 	ev.ExportedBodies = w.bodies
+	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	if len(w.declCalls) > 0 {
 		ev.DeclCalls = w.declCalls
 	}
@@ -565,6 +568,9 @@ func markPythonImport(ev *PackageEvidence, mod string) {
 		ev.JSONTags = true
 	case "dataclasses":
 		ev.JSONTags = true
+	case "pytest", "unittest", "hypothesis":
+		// Test files are never scanned, so this is a production file.
+		ev.ImportsTestFramework = true
 	case "celery", "rq", "arq":
 		ev.ImportsJobFramework = true
 	case "click", "typer", "argparse":

@@ -1,0 +1,7 @@
+{
+  "repo": "qdrant-client",
+  "commit": "7323cefc2e3fc72b2b3f3b83d8baed4d0a90d8c4",
+  "nodes": 24,
+  "edges": 69,
+  "wrongWay": []
+}
