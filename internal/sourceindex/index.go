@@ -163,6 +163,10 @@ type PackageEvidence struct {
 	// GlobalAccessors are exported functions whose body returns a
 	// package-level variable, such as Default returning std. Go only.
 	GlobalAccessors []string `json:"globalAccessors,omitempty"`
+	// FrameworkUses maps each dependency injection framework this package
+	// imports (fx, dig or wire), by import path, to the names it uses from
+	// it. Go only.
+	FrameworkUses map[string]ImportUse `json:"frameworkUses,omitempty"`
 	// importUses holds the parsed files until the index build knows every
 	// first-party package's name.
 	importUses *importUseShapes
@@ -236,13 +240,16 @@ func BuildInModules(repoRoot string, modules []gorepo.Module) (Index, error) {
 		}
 	}
 	index := Index{Packages: make(map[string]PackageEvidence, len(pkgs))}
+	useNames := withFrameworkNames(names)
 	for i, pkg := range pkgs {
 		ev, err := scanPackage(absRepo, pkg)
 		if err != nil {
 			return Index{}, err
 		}
 		ev.ServiceBagTypes = firstPartyServiceBags(ev.serviceBagImports, modulePaths)
-		ev.ImportUses = resolveImportUses(ev.importUses.result(names), repoPaths)
+		uses := ev.importUses.result(useNames)
+		ev.ImportUses = resolveImportUses(uses, repoPaths)
+		ev.FrameworkUses = frameworkUses(uses, repoPaths)
 		ev.importUses = nil
 		ev.Path = rels[i]
 		index.Packages[rels[i]] = ev

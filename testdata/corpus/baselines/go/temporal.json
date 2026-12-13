@@ -1,8 +1,8 @@
 {
   "repo": "temporal",
   "commit": "e6b25c87d9600cfaf33f7dbec85c8984da4e01d5",
-  "nodes": 395,
-  "edges": 3647,
+  "nodes": 396,
+  "edges": 3705,
   "wrongWay": [
     {
       "id": "go:chasm__go:common__nexus__nexusrpc",

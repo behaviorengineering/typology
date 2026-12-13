@@ -1,8 +1,8 @@
 {
   "repo": "harness",
   "commit": "2f6ea29edc8f01d75c7c3d7371af3de54f600bd0",
-  "nodes": 968,
-  "edges": 6412,
+  "nodes": 969,
+  "edges": 6592,
   "wrongWay": [
     {
       "id": "go:registry__app__pkg__types__huggingface__go:registry__app__pkg",

@@ -38,6 +38,9 @@ const (
 	BoundarySlice   = "slice"
 	BoundaryLibrary = "library"
 	BoundaryUnowned = "unowned"
+	// BoundaryExternal marks a framework container outside the repository,
+	// which no slice owns and no binding covers.
+	BoundaryExternal = "external"
 )
 
 // BindingStatus reports whether a boundary cable is allowed by the catalog.
@@ -66,10 +69,14 @@ type Node struct {
 	ExportedFuncs  []string `json:"exportedFuncs,omitempty"`
 	// IsBoundary marks a lightweight stub for a package outside the selected slice.
 	IsBoundary bool `json:"isBoundary,omitempty"`
-	// BoundaryKind is slice, library, or unowned when IsBoundary is true.
+	// BoundaryKind is slice, library, unowned or external when IsBoundary is true.
 	BoundaryKind string `json:"boundaryKind,omitempty"`
 	// OwnerID is the catalog slice or library id that claims this stub, when known.
 	OwnerID string `json:"ownerId,omitempty"`
+	// External marks a framework container (fx, dig or wire) that lives
+	// outside the repository. Slice projection and binding checks leave it
+	// alone.
+	External bool `json:"external,omitempty"`
 }
 
 // Edge is one directed import cable, optionally labeled by role kind.
@@ -82,7 +89,8 @@ type Edge struct {
 	WrongWayReason string `json:"wrongWayReason,omitempty"`
 	// BindingStatus is declared or missing for cables that cross the slice boundary.
 	BindingStatus string `json:"bindingStatus,omitempty"`
-	// BoundaryKind mirrors the external side of a boundary cable (slice/library/unowned).
+	// BoundaryKind mirrors the external side of a boundary cable: slice,
+	// library, unowned or external.
 	BoundaryKind string `json:"boundaryKind,omitempty"`
 	// Unclassified marks a cable with the role unknown at either end. Typology
 	// cannot tell which way such a cable should run, so it never counts as
@@ -205,6 +213,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 	layerByID := map[string]int{}
 	roleByID := map[string]string{}
 	evByID := map[string]sourceindex.PackageEvidence{}
+	keyByID := map[string]string{}
 	nodes := make([]Node, 0, len(paths))
 	for _, p := range paths {
 		n := summary.Nodes[p]
@@ -226,6 +235,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 		layerByID[id] = layer
 		roleByID[id] = roleName
 		evByID[id] = ev
+		keyByID[id] = normPath(p)
 		nodes = append(nodes, Node{
 			ID:             id,
 			Path:           path,
@@ -283,6 +293,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 			})
 		}
 	}
+	nodes, edges = addFrameworkNodes(nodes, edges, evByID, keyByID)
 	sort.Slice(edges, func(i, j int) bool { return edges[i].ID < edges[j].ID })
 	return Graph{Nodes: nodes, Edges: edges}
 }
