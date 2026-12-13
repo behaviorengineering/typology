@@ -1,8 +1,8 @@
 {
   "repo": "crawlab",
   "commit": "93106589aabb16a0ed0673533d05a476b4f2563c",
-  "nodes": 49,
-  "edges": 236,
+  "nodes": 50,
+  "edges": 240,
   "wrongWay": [
     {
       "id": "go:core__cmd__go:core__apps",

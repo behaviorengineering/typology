@@ -1,8 +1,8 @@
 {
   "repo": "nginx-ignition",
   "commit": "a1afdc4c681dba4aa033d92120f786964c47f468",
-  "nodes": 438,
-  "edges": 2114,
+  "nodes": 439,
+  "edges": 2115,
   "wrongWay": [
     {
       "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain",

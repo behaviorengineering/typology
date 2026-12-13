@@ -1,0 +1,8 @@
+# source -> target: case [fields]
+cmd/hatchery -> coop: root
+cmd/hatchery -> go.uber.org/fx: root
+coop -> go.uber.org/dig: root
+feeder -> go.uber.org/dig: locator
+incubator -> go.uber.org/fx: parameter
+ledger -> go.uber.org/dig: parameter
+nests -> github.com/google/wire: root

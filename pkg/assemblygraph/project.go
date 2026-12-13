@@ -113,6 +113,13 @@ func Project(raw Graph, typ catalog.Typology, opts ProjectOptions) (Graph, Proje
 			keepIDs[e.Target] = struct{}{}
 		}
 		keepIDs[externalID] = struct{}{}
+		if rawByID[externalID].External {
+			// A framework container is outside every slice and every binding.
+			stubMeta[externalID] = stubInfo{Kind: BoundaryExternal}
+			edge.BoundaryKind = BoundaryExternal
+			keptEdges = append(keptEdges, edge)
+			continue
+		}
 		info := classifyStub(externalPath, pathOwner)
 		stubMeta[externalID] = info
 		edge.BoundaryKind = info.Kind
@@ -167,7 +174,7 @@ func Project(raw Graph, typ catalog.Typology, opts ProjectOptions) (Graph, Proje
 		}
 	}
 	for _, e := range keptEdges {
-		if e.BindingStatus != "" {
+		if e.BindingStatus != "" || e.BoundaryKind == BoundaryExternal {
 			stats.BoundaryEdges++
 			if e.BindingStatus == BindingMissing {
 				stats.MissingBindings++
