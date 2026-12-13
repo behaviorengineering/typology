@@ -33,6 +33,17 @@ func WithLanguageKeys(idx Index, graph map[string][]string) (Index, map[string][
 		oldToNew[old] = k
 		oldToNew[normalizePath(ev.Path)] = k
 	}
+	for k, ev := range out.Packages {
+		if len(ev.ImportUses) == 0 {
+			continue
+		}
+		uses := make(map[string]ImportUse, len(ev.ImportUses))
+		for to, use := range ev.ImportUses {
+			uses[remapLanguageKey(to, oldToNew)] = use
+		}
+		ev.ImportUses = uses
+		out.Packages[k] = ev
+	}
 	outGraph := map[string][]string{}
 	for from, tos := range graph {
 		nf := remapLanguageKey(from, oldToNew)
