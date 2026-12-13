@@ -33,6 +33,8 @@ type typescriptPkg struct {
 	NPMName string
 	Files   []string
 	Imports []string
+	// codegen holds the GraphQL Code Generator outputs of the package's project.
+	codegen *tsCodegenOutputs
 }
 
 // BuildTypeScript scans TypeScript packages under repoRoot and returns an Index
@@ -126,6 +128,7 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([]typescriptPkg, error) {
 	var out []typescriptPkg
 	seen := map[string]struct{}{}
+	outputs := newTSCodegenOutputs()
 	err := filepath.WalkDir(projectRoot, func(path string, d os.DirEntry, walkErr error) error {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -137,7 +140,8 @@ func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([
 		if !d.IsDir() {
 			return nil
 		}
-		if tsrepo.SkipDir(d.Name()) && path != projectRoot {
+		// A generated folder is walked, and keeps only its contract packages below.
+		if tsrepo.SkipDir(d.Name()) && d.Name() != tsGeneratedFolder && path != projectRoot {
 			return filepath.SkipDir
 		}
 		switch d.Name() {
@@ -157,6 +161,11 @@ func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([
 				continue
 			}
 			n := e.Name()
+			if tsCodegenConfigs[n] {
+				if err := outputs.addConfig(filepath.Join(path, n)); err != nil {
+					return err
+				}
+			}
 			if isTypeScriptSourceFile(n) {
 				tsFiles = append(tsFiles, n)
 			}
@@ -185,6 +194,7 @@ func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([
 			Name:    filepath.Base(path),
 			NPMName: npmName,
 			Files:   tsFiles,
+			codegen: outputs,
 		})
 		return nil
 	})
@@ -197,8 +207,32 @@ func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([
 		}
 		return nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.listTypeScriptPackages", "walk")
 	}
+	out, err = keepGeneratedContracts(projectRoot, out)
+	if err != nil {
+		return nil, err
+	}
 	sort.Slice(out, func(i, j int) bool { return out[i].RelPath < out[j].RelPath })
 	return out, nil
+}
+
+// keepGeneratedContracts drops the packages inside a generated folder that are
+// not contracts, so mocks and other generated code stay skipped as before.
+// It runs after the walk, when every codegen config in the project is read.
+func keepGeneratedContracts(projectRoot string, pkgs []typescriptPkg) ([]typescriptPkg, error) {
+	kept := pkgs[:0]
+	for _, pkg := range pkgs {
+		if underGeneratedFolder(projectRoot, pkg.AbsDir) {
+			ok, err := tsPackageIsContract(pkg, pkg.codegen)
+			if err != nil {
+				return nil, err
+			}
+			if !ok {
+				continue
+			}
+		}
+		kept = append(kept, pkg)
+	}
+	return kept, nil
 }
 
 func scanTypeScriptPackage(
@@ -226,6 +260,7 @@ func scanTypeScriptPackage(
 	}
 	var imports []string
 	seenImport := map[string]struct{}{}
+	contract := contractTally{generators: map[string]struct{}{}}
 
 	for _, file := range pkg.Files {
 		if err := ctx.Err(); err != nil {
@@ -253,6 +288,7 @@ func scanTypeScriptPackage(
 			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanTypeScriptPackage", "read file").
 				With("file", abs)
 		}
+		contract.addGenerator(tsContractFile(abs, raw, pkg.codegen))
 		lang, parser := tsLang, tsParser
 		if strings.HasSuffix(file, ".tsx") {
 			lang, parser = tsxLang, tsxParser
@@ -277,6 +313,7 @@ func scanTypeScriptPackage(
 	ev.ExportedDecls = sortedKeys(exportedDecls)
 	ev.ExportedFuncs = sortedKeys(exportedFuncs)
 	ev.ExportedMethods = sortedKeys(exportedMethods)
+	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	if includeBodies {
 		ev.ExportedBodies = exportedBodies
 	}
