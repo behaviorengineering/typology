@@ -5,19 +5,25 @@ import (
 	"strings"
 )
 
-// ImportUse is what one Go package uses from a first-party package it
-// imports. The edge into that package reads it to tell a call to a
-// constructor or a global accessor from a package that only names its types.
+// ImportUse is what one Go or TypeScript package uses from a first-party
+// package it imports. The edge into that package reads it to tell a call to
+// a constructor or a global accessor from a package that only names its
+// types.
 type ImportUse struct {
 	// Names are the identifiers the importer selects from the import, such
-	// as Default in rt.Default().
+	// as Default in rt.Default(). In TypeScript they are the names an import
+	// or re-export statement brings in, default for a default import,
+	// and the members selected on a namespace import.
 	Names []string `json:"names,omitempty"`
 	// Types are the Names that appear as types: in signatures, struct
-	// fields, variable declarations and type assertions.
+	// fields, variable declarations and type assertions. In TypeScript they
+	// are the names no file uses as a value: imported with type, or used
+	// only in type positions.
 	Types []string `json:"types,omitempty"`
 	// Fields maps an imported type name to the selectors read on
 	// parameters, variables and struct fields of that type, such as Store in
-	// rt.Store.
+	// rt.Store. In TypeScript it also maps an imported instance to the
+	// members read on it, such as get in container.get.
 	Fields map[string][]string `json:"fields,omitempty"`
 	// Dot marks a dot import, whose names can't be told apart from the
 	// importer's own.

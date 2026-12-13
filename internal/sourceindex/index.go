@@ -97,8 +97,8 @@ type PackageEvidence struct {
 	// to the nearest package above the path. In Python the leading dots
 	// climb above the top-level package.
 	UnresolvedRelativeImports int `json:"unresolvedRelativeImports,omitempty"`
-	// ParseFailures counts Python files the parser rejected. They stay in
-	// Files, but their declarations and imports are missing.
+	// ParseFailures counts Python and TypeScript files the parser rejected.
+	// They stay in Files, but their declarations and imports are missing.
 	ParseFailures int `json:"parseFailures,omitempty"`
 	// Worker / queue / CLI / ingest (language-neutral; finders fill these).
 	JobHandlerImpl      bool `json:"jobHandlerImpl,omitempty"`      // Kind+Validate+Run on one concrete type

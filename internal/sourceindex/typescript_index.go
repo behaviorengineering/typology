@@ -33,6 +33,8 @@ type typescriptPkg struct {
 	NPMName string
 	Files   []string
 	Imports []string
+	// uses holds what the package uses from each import specifier.
+	uses map[string]*tsSpecUse
 	// codegen holds the GraphQL Code Generator outputs of the package's project.
 	codegen *tsCodegenOutputs
 }
@@ -95,7 +97,7 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 			if err != nil {
 				return Index{}, nil, err
 			}
-			pkg.Imports = imports
+			pkg.Imports, pkg.uses = imports.specs, imports.uses
 			key := normalizePath(ev.Path)
 			index.Packages[key] = ev
 			pkgsByPath[key] = pkg
@@ -114,12 +116,17 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 	if err := markBinEntrypoints(absRepo, allRoots, index); err != nil {
 		return Index{}, nil, err
 	}
-	graph, counts := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
+	graph, counts, uses := collectTypeScriptImportGraph(absRepo, pkgsByPath, nameToPath)
 	for key, c := range counts {
 		ev := index.Packages[key]
 		ev.SkippedFolderImports = c.skippedFolder
 		ev.UnresolvedAliasImports = c.unresolvedAlias
 		ev.UnresolvedRelativeImports = c.unresolvedRelative
+		index.Packages[key] = ev
+	}
+	for key, u := range uses {
+		ev := index.Packages[key]
+		ev.ImportUses = u
 		index.Packages[key] = ev
 	}
 	return index, graph, nil
@@ -235,6 +242,13 @@ func keepGeneratedContracts(projectRoot string, pkgs []typescriptPkg) ([]typescr
 	return kept, nil
 }
 
+// tsPackageImports are the import specifiers of one package, sorted, and what
+// the package uses from each.
+type tsPackageImports struct {
+	specs []string
+	uses  map[string]*tsSpecUse
+}
+
 func scanTypeScriptPackage(
 	ctx context.Context,
 	absRepo string,
@@ -243,7 +257,7 @@ func scanTypeScriptPackage(
 	tsParser, tsxParser *gts.Parser,
 	includeBodies bool,
 	fileBudget int64,
-) (PackageEvidence, []string, error) {
+) (PackageEvidence, tsPackageImports, error) {
 	ev := PackageEvidence{
 		Path:     pkg.RelPath,
 		Name:     pkg.Name,
@@ -260,32 +274,33 @@ func scanTypeScriptPackage(
 	}
 	var imports []string
 	seenImport := map[string]struct{}{}
+	uses := map[string]*tsSpecUse{}
 	contract := contractTally{generators: map[string]struct{}{}}
 
 	for _, file := range pkg.Files {
 		if err := ctx.Err(); err != nil {
-			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeCanceled, "sourceindex.scanTypeScriptPackage", "canceled").
+			return PackageEvidence{}, tsPackageImports{}, terrors.Wrap(err, terrors.CodeCanceled, "sourceindex.scanTypeScriptPackage", "canceled").
 				With("file", file)
 		}
 		abs := filepath.Join(pkg.AbsDir, file)
 		rel, err := filepath.Rel(absRepo, abs)
 		if err != nil {
-			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanTypeScriptPackage", "rel file").
+			return PackageEvidence{}, tsPackageImports{}, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanTypeScriptPackage", "rel file").
 				With("file", abs)
 		}
 		ev.Files = append(ev.Files, normalizePath(rel))
 		info, err := os.Stat(abs)
 		if err != nil {
-			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanTypeScriptPackage", "stat file").
+			return PackageEvidence{}, tsPackageImports{}, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanTypeScriptPackage", "stat file").
 				With("file", abs)
 		}
 		if fileBudget > 0 && info.Size() > fileBudget {
-			return PackageEvidence{}, nil, terrors.New(terrors.CodeFailedPrecondition, "sourceindex.scanTypeScriptPackage", "TypeScript file exceeds harvest size budget").
+			return PackageEvidence{}, tsPackageImports{}, terrors.New(terrors.CodeFailedPrecondition, "sourceindex.scanTypeScriptPackage", "TypeScript file exceeds harvest size budget").
 				With("file", abs).With("limit_bytes", strconv.FormatInt(fileBudget, 10))
 		}
 		raw, err := os.ReadFile(abs)
 		if err != nil {
-			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanTypeScriptPackage", "read file").
+			return PackageEvidence{}, tsPackageImports{}, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanTypeScriptPackage", "read file").
 				With("file", abs)
 		}
 		contract.addGenerator(tsContractFile(abs, raw, pkg.codegen))
@@ -296,12 +311,14 @@ func scanTypeScriptPackage(
 		tree, err := parser.Parse(raw)
 		if err != nil {
 			// Fail-closed on parse: skip file but keep inventory (syntax errors should not invent roles).
+			ev.ParseFailures++
 			continue
 		}
 		func() {
 			defer tree.Release()
 			root := tree.RootNode()
 			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
+			collectTSImportUses(root, lang, raw, uses)
 			if hasTopLevelEntryCall(root, lang, raw) {
 				ev.HasMain = true
 			}
@@ -325,7 +342,7 @@ func scanTypeScriptPackage(
 		ev.DeliveryHint = DeliveryDTO
 	}
 	sort.Strings(imports)
-	return ev, imports, nil
+	return ev, tsPackageImports{specs: imports, uses: uses}, nil
 }
 
 // LoadTypeScriptPackageBodies re-parses a harvested package and returns full exported bodies.
@@ -403,7 +420,7 @@ func walkTSContainer(
 	seenImport map[string]struct{},
 ) bool {
 	switch n.Type(lang) {
-	case "export_statement":
+	case tsExportStatement:
 		if srcNode := n.ChildByFieldName("source", lang); srcNode != nil {
 			recordTSImport(srcNode.Text(src), imports, seenImport)
 		}
@@ -411,7 +428,7 @@ func walkTSContainer(
 			walkTSNode(n.NamedChild(i), lang, src, true, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
 		}
 		return true
-	case "import_statement":
+	case tsImportStatement:
 		if srcNode := n.ChildByFieldName("source", lang); srcNode != nil {
 			recordTSImport(srcNode.Text(src), imports, seenImport)
 			markTypeScriptImport(ev, unquoteTSString(srcNode.Text(src)))
@@ -472,7 +489,7 @@ func recordTSShape(
 			appendTSBody(exportedBodies, name, "func", src, n)
 			collectRoleFuncName(name, ev)
 		}
-	case "method_definition", "public_field_definition", "abstract_method_signature":
+	case "method_definition", tsPublicField, "abstract_method_signature":
 		name := tsFieldName(n, lang, src)
 		if exported && className != "" && name != "" {
 			exportedMethods[className+"."+name] = struct{}{}
@@ -583,7 +600,7 @@ func tsMemberTail(n *gts.Node, lang *gts.Language, src []byte) string {
 	switch n.Type(lang) {
 	case tsIdentifierNode, "property_identifier":
 		return n.Text(src)
-	case "member_expression", "optional_member_expression":
+	case tsMemberExpression, tsOptionalMember:
 		if prop := n.ChildByFieldName("property", lang); prop != nil {
 			return prop.Text(src)
 		}
@@ -774,12 +791,13 @@ type tsImportCounts struct {
 // collectTypeScriptImportGraph resolves each package's imports to first-party
 // packages. It also returns, per importing package, the imports that got no
 // edge because they point into a skipped folder, or are aliases or relative
-// paths that resolve to no file.
+// paths that resolve to no file, and what the package uses from each package
+// it imports, merged over the specifiers that resolve to it.
 func collectTypeScriptImportGraph(
 	absRepo string,
 	pkgs map[string]typescriptPkg,
 	nameToPath map[string]string,
-) (map[string][]string, map[string]tsImportCounts) {
+) (map[string][]string, map[string]tsImportCounts, map[string]map[string]ImportUse) {
 	r := tsImportResolver{
 		absRepo:     absRepo,
 		packageKeys: map[string]struct{}{},
@@ -791,8 +809,9 @@ func collectTypeScriptImportGraph(
 	}
 	graph := map[string][]string{}
 	counts := map[string]tsImportCounts{}
+	uses := map[string]map[string]ImportUse{}
 	for path, pkg := range pkgs {
-		seen := map[string]struct{}{}
+		seen := map[string]*tsSpecUse{}
 		var targets []string
 		for _, spec := range pkg.Imports {
 			res := r.resolve(pkg, spec)
@@ -816,18 +835,26 @@ func collectTypeScriptImportGraph(
 			if res.target == "" || res.target == path {
 				continue
 			}
-			if _, dup := seen[res.target]; dup {
+			if merged, dup := seen[res.target]; dup {
+				merged.merge(pkg.uses[spec])
 				continue
 			}
-			seen[res.target] = struct{}{}
+			merged := newTSSpecUse()
+			merged.merge(pkg.uses[spec])
+			seen[res.target] = merged
 			targets = append(targets, res.target)
 		}
 		if len(targets) > 0 {
 			sort.Strings(targets)
 			graph[path] = targets
+			byTarget := make(map[string]ImportUse, len(seen))
+			for target, u := range seen {
+				byTarget[target] = u.importUse()
+			}
+			uses[path] = byTarget
 		}
 	}
-	return graph, counts
+	return graph, counts, uses
 }
 
 // tsImportResolver resolves TypeScript import specifiers to first-party

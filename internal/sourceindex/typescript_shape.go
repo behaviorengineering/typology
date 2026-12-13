@@ -15,7 +15,7 @@ func TypeScriptInterfaceLooksLikeData(n *gts.Node, lang *gts.Language) bool {
 			return
 		}
 		switch node.Type(lang) {
-		case "property_signature", "public_field_definition":
+		case "property_signature", tsPublicField:
 			hasField = true
 			return
 		}
