@@ -92,6 +92,16 @@ type Edge struct {
 	// package may import a contract, and a generator wrote a contract's own
 	// imports, so the cable is classified but never counts as wrong-way.
 	Contract bool `json:"contract,omitempty"`
+	// ContainerCase is locator, root or parameter on a cable into a
+	// container, read from the names the importer uses from it.
+	ContainerCase string `json:"containerCase,omitempty"`
+	// Advisory is whole_runtime on a parameter cable: the importer takes the
+	// whole runtime. It is counted apart from wrong-way.
+	Advisory string `json:"advisory,omitempty"`
+	// AdvisoryFields are the runtime fields a parameter cable reads, sorted.
+	AdvisoryFields []string `json:"advisoryFields,omitempty"`
+	// Precision is syntax or typed, and says how ContainerCase was read.
+	Precision string `json:"precision,omitempty"`
 }
 
 // BuildOptions configures an assembly graph harvest.
@@ -194,6 +204,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 
 	layerByID := map[string]int{}
 	roleByID := map[string]string{}
+	evByID := map[string]sourceindex.PackageEvidence{}
 	nodes := make([]Node, 0, len(paths))
 	for _, p := range paths {
 		n := summary.Nodes[p]
@@ -214,6 +225,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 		layer := roleLayer(roleName)
 		layerByID[id] = layer
 		roleByID[id] = roleName
+		evByID[id] = ev
 		nodes = append(nodes, Node{
 			ID:             id,
 			Path:           path,
@@ -244,6 +256,17 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 			}
 			ww, reason := wrongWay(roleByID[n.ID], layerByID[n.ID], roleByID[tgtID], layerByID[tgtID])
 			contract := isContract(roleByID[n.ID]) || isContract(roleByID[tgtID])
+			unclassified := !contract && (isUnknown(roleByID[n.ID]) || isUnknown(roleByID[tgtID]))
+			var ce containerEdge
+			if roleByID[tgtID] == sourceindex.RoleContainer {
+				ce = judgeContainerEdge(evByID[n.ID], roleByID[n.ID], dest, evByID[tgtID])
+			}
+			if ce.judged {
+				ww, reason = ce.wrongWay && !unclassified && !contract, ce.reason
+				if !ww {
+					reason = ""
+				}
+			}
 			edges = append(edges, Edge{
 				ID:             n.ID + "__" + tgtID,
 				Source:         n.ID,
@@ -251,8 +274,12 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 				RoleKind:       kind,
 				WrongWay:       ww,
 				WrongWayReason: reason,
-				Unclassified:   !contract && (isUnknown(roleByID[n.ID]) || isUnknown(roleByID[tgtID])),
+				Unclassified:   unclassified,
 				Contract:       contract,
+				ContainerCase:  ce.containerCase,
+				Advisory:       ce.advisory,
+				AdvisoryFields: ce.advisoryFields,
+				Precision:      ce.precision,
 			})
 		}
 	}

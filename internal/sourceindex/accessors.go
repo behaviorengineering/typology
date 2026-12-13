@@ -6,16 +6,14 @@ import (
 	"sort"
 )
 
-// accessorLoad is the method of sync/atomic values, such as atomic.Pointer,
-// that a global accessor calls to read its package-level variable.
-const accessorLoad = "Load"
-
 // errorTypeName is Go's built-in error type.
 const errorTypeName = "error"
 
 // accessorShapes finds the global accessors of one package: exported
 // functions whose body returns a package-level variable, such as
-// func Default() *Runtime { return std }.
+// func Default() *Runtime { return std }, and generic exported getters that
+// read one, such as func Get[T any]() T, which looks a value up in a
+// package-level container.
 type accessorShapes struct {
 	pkgVars    map[string]struct{}
 	topLevel   map[any]struct{}
@@ -57,7 +55,7 @@ func (a *accessorShapes) add(f *ast.File) {
 func (a *accessorShapes) result() []string {
 	var names []string
 	for _, fd := range a.candidates {
-		if a.returnsPackageVar(fd) {
+		if a.returnsPackageVar(fd) || a.isGenericGetter(fd) {
 			names = append(names, fd.Name.Name)
 		}
 	}
@@ -67,7 +65,8 @@ func (a *accessorShapes) result() []string {
 
 // returnsPackageVar reports a function whose first result that isn't an
 // error is, in some return statement, a package-level variable or a field
-// or atomic Load of one. Returns inside function literals don't count.
+// or a method call with no arguments on one. Returns inside function
+// literals don't count.
 func (a *accessorShapes) returnsPackageVar(fd *ast.FuncDecl) bool {
 	at, total := firstValueResult(fd.Type.Results)
 	if at < 0 {
@@ -80,6 +79,38 @@ func (a *accessorShapes) returnsPackageVar(fd *ast.FuncDecl) bool {
 			return false
 		case *ast.ReturnStmt:
 			if len(x.Results) == total && a.isPackageVar(rootIdent(x.Results[at])) {
+				found = true
+			}
+		}
+		return !found
+	})
+	return found
+}
+
+// isGenericGetter reports a generic function with a result that isn't an
+// error and a body that reads a package-level variable, such as a Get[T]
+// that asks a package-level container for a T.
+func (a *accessorShapes) isGenericGetter(fd *ast.FuncDecl) bool {
+	if fd.Type.TypeParams == nil || len(fd.Type.TypeParams.List) == 0 {
+		return false
+	}
+	if at, _ := firstValueResult(fd.Type.Results); at < 0 {
+		return false
+	}
+	found := false
+	ast.Inspect(fd.Body, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.SelectorExpr:
+			// x.Sel names a field or method, never a package-level variable.
+			ast.Inspect(x.X, func(m ast.Node) bool {
+				if id, ok := m.(*ast.Ident); ok && a.isPackageVar(id) {
+					found = true
+				}
+				return !found
+			})
+			return false
+		case *ast.Ident:
+			if a.isPackageVar(x) {
 				found = true
 			}
 		}
@@ -127,7 +158,8 @@ func isErrorType(expr ast.Expr) bool {
 }
 
 // rootIdent returns the variable an expression reads, through &v, *v, v.f
-// and v.Load(), or nil for any other expression.
+// and a method call with no arguments such as v.Load() or v.Get(), or nil
+// for any other expression.
 func rootIdent(expr ast.Expr) *ast.Ident {
 	for {
 		switch x := expr.(type) {
@@ -146,7 +178,7 @@ func rootIdent(expr ast.Expr) *ast.Ident {
 			expr = x.X
 		case *ast.CallExpr:
 			sel, ok := x.Fun.(*ast.SelectorExpr)
-			if !ok || sel.Sel.Name != accessorLoad || len(x.Args) != 0 {
+			if !ok || len(x.Args) != 0 {
 				return nil
 			}
 			expr = sel.X

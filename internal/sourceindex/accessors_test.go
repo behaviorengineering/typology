@@ -68,6 +68,36 @@ func Store() any { return std.Store }
 			want: []string{"Load", "Store"},
 		},
 		{
+			name: "method_call_on_package_var",
+			srcs: []string{`package runtime
+type Runtime struct{}
+type value[T any] struct{ v *T }
+func (s *value[T]) Get() *T { return s.v }
+func (s *value[T]) Find(key string) *T { return s.v }
+var current value[Runtime]
+func Default() *Runtime { return current.Get() }
+func Lookup() *Runtime { return current.Find("main") }
+`},
+			want: []string{"Default"},
+		},
+		{
+			name: "generic_getter_reading_package_container",
+			srcs: []string{`package registry
+type box struct{}
+func (b *box) Invoke(fn any) error { return nil }
+var delegate *box
+func Get[T any]() T {
+	var out T
+	_ = delegate.Invoke(func(v T) { out = v })
+	return out
+}
+func Singleton[T any](v T) error { return delegate.Invoke(v) }
+func Zero[T any]() T { var out T; return out }
+func Run(fn any) bool { return delegate.Invoke(fn) == nil }
+`},
+			want: []string{"Get"},
+		},
+		{
 			name: "value_after_error_result",
 			srcs: []string{`package runtime
 type Runtime struct{}

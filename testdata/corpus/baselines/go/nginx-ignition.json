@@ -5,18 +5,6 @@
   "edges": 2114,
   "wrongWay": [
     {
-      "id": "go:internal__business__domain__nginx__go:internal__business__core__container",
-      "reason": "exec_runner (layer 2) imports outer container (layer 1)"
-    },
-    {
-      "id": "go:internal__database__core__database__go:internal__business__core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
-    },
-    {
-      "id": "go:internal__database__core__migrations__go:internal__business__core__container",
-      "reason": "adapter (layer 2) imports outer container (layer 1)"
-    },
-    {
       "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain",
       "reason": "dto (layer 3) imports outer container (layer 1)"
     },
