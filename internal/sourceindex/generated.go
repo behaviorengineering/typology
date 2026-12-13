@@ -69,11 +69,20 @@ type contractTally struct {
 }
 
 func (t *contractTally) add(f *ast.File) {
-	t.files++
 	name := generatorName(f)
-	if _, ok := contractGenerators[name]; ok {
+	if _, ok := contractGenerators[name]; !ok {
+		name = ""
+	}
+	t.addGenerator(name)
+}
+
+// addGenerator counts one file, written by the named contract generator, or
+// by hand when generator is empty.
+func (t *contractTally) addGenerator(generator string) {
+	t.files++
+	if generator != "" {
 		t.contract++
-		t.generators[name] = struct{}{}
+		t.generators[generator] = struct{}{}
 	}
 }
 

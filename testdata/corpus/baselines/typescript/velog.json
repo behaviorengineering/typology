@@ -1,20 +1,12 @@
 {
   "repo": "velog",
   "commit": "63dcace01e1c87b35a38027f681d9e7c0f210467",
-  "nodes": 334,
-  "edges": 1019,
+  "nodes": 337,
+  "edges": 1072,
   "wrongWay": [
     {
       "id": "typescript:apps__book-server__src__common__plugins__global__typescript:apps__book-server__src",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__graphql__typescript:apps__book-server__src",
-      "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__book-server__src__graphql__typescript:apps__book-server__src__common__interfaces",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__book-server__src__lib__discord__typescript:apps__book-server__src",
@@ -35,10 +27,6 @@
     {
       "id": "typescript:apps__server__src__common__plugins__global__typescript:apps__server__src",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "typescript:apps__server__src__graphql__helpers__typescript:apps__server__src__common__interfaces",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
       "id": "typescript:apps__server__src__routes__auth__v3__social__typescript:apps__server__src",
