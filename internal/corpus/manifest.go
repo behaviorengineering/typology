@@ -24,6 +24,9 @@ const (
 	PatternFramework Pattern = "framework"
 	PatternInjection Pattern = "injection"
 	PatternLarge     Pattern = "large"
+	// PatternContract marks a repository chosen for generated API contract
+	// code, such as protobuf and gRPC stubs, rather than for its wiring.
+	PatternContract Pattern = "contract"
 )
 
 // Repo is one pinned public repository in the corpus.
@@ -142,7 +145,7 @@ func (r Repo) check() error {
 		return terrors.New(terrors.CodeInvalid, op, "reason is required").With("name", r.Name)
 	}
 	switch r.Pattern {
-	case PatternAccessor, PatternFramework, PatternInjection, PatternLarge:
+	case PatternAccessor, PatternFramework, PatternInjection, PatternLarge, PatternContract:
 		return nil
 	default:
 		return terrors.New(terrors.CodeInvalid, op, "unknown pattern").
