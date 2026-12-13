@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"sort"
 	"strings"
 
 	"github.com/behaviorengineering/typology/internal/bootstrap"
@@ -103,7 +104,7 @@ func printUsage(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "  typology contracts REPO [--module PATH] [--out PATH]")
 	_, _ = fmt.Fprintln(w, "  typology emit REPO [--catalog PATH] [--docs-only] [--go-only]")
 	_, _ = fmt.Fprintln(w, "  typology architecture REPO [--module PATH] [--catalog PATH] [--out PATH]")
-	_, _ = fmt.Fprintln(w, "  typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR]")
+	_, _ = fmt.Fprintln(w, "  typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR] [--precision typed|syntax]")
 	_, _ = fmt.Fprintln(w, "  typology symbols REPO [--out PATH]")
 	_, _ = fmt.Fprintln(w, "  typology boards register REPO BOARD_ID [--prefix PREFIX] [--slice ID] [--viewer PUBLIC_DIR] [...]")
 	_, _ = fmt.Fprintln(w, "  typology boards register REPO --all-slices [--prefix PREFIX] [--viewer PUBLIC_DIR] [...]")
@@ -442,7 +443,7 @@ func runArchitecture(args []string, stdout, stderr io.Writer) int {
 func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 	repo, rest, ok := firstArg(args)
 	if !ok {
-		_, _ = fmt.Fprintln(stderr, "usage: typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR]")
+		_, _ = fmt.Fprintln(stderr, "usage: typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR] [--precision typed|syntax]")
 		return 2
 	}
 	outPath := assemblygraph.DefaultPath(repo)
@@ -451,8 +452,20 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 	catalogPath := ""
 	sliceID := ""
 	allSlices := false
+	precision := assemblygraph.PrecisionTyped
 	for i := 0; i < len(rest); i++ {
 		switch rest[i] {
+		case "--precision":
+			if i+1 >= len(rest) {
+				_, _ = fmt.Fprintln(stderr, "assembly-graph: --precision requires typed or syntax")
+				return 2
+			}
+			precision = rest[i+1]
+			if precision != assemblygraph.PrecisionTyped && precision != assemblygraph.PrecisionSyntax {
+				_, _ = fmt.Fprintf(stderr, "assembly-graph: --precision must be typed or syntax, not %q\n", precision)
+				return 2
+			}
+			i++
 		case "--module":
 			if i+1 >= len(rest) {
 				_, _ = fmt.Fprintln(stderr, "assembly-graph: --module requires path")
@@ -511,14 +524,16 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 		catalogPath = defaultCatalogPath(repo)
 	}
 	g, err := assemblygraph.Build(assemblygraph.BuildOptions{
-		RepoRoot: repo,
-		Modules:  loadCatalogModules(repo, catalogPath),
-		Module:   module,
+		RepoRoot:  repo,
+		Modules:   loadCatalogModules(repo, catalogPath),
+		Module:    module,
+		Precision: precision,
 	})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "assembly-graph: %v\n", err)
 		return 1
 	}
+	_, _ = fmt.Fprintln(stdout, precisionLine(g.TypedLoad))
 
 	if sliceID == "" && !allSlices {
 		if err := assemblygraph.WriteJSON(outPath, g); err != nil {
@@ -959,4 +974,26 @@ func repoRootFromCatalogPath(catalogPath string) (string, error) {
 			With("catalog", catalogPath)
 	}
 	return root, nil
+}
+
+// precisionLine says how the advisory fields were read: from the syntax tree
+// only, or from the type checker, with the packages that kept the syntax
+// result and why.
+func precisionLine(t *assemblygraph.TypedLoad) string {
+	if t == nil {
+		return "assembly-graph: precision syntax (typed load skipped)"
+	}
+	line := fmt.Sprintf("assembly-graph: precision typed for %d packages", t.Typed)
+	if total := t.FallbackTotal(); total > 0 {
+		reasons := make([]string, 0, len(t.Fallback))
+		for reason, n := range t.Fallback {
+			reasons = append(reasons, fmt.Sprintf("%s: %d", reason, n))
+		}
+		sort.Strings(reasons)
+		line += fmt.Sprintf("; %d kept syntax (%s)", total, strings.Join(reasons, ", "))
+	}
+	if t.LoadError != "" {
+		line += "; load error: " + t.LoadError
+	}
+	return line
 }

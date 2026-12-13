@@ -30,6 +30,10 @@ const AdvisoryWholeRuntime = "whole_runtime"
 // PrecisionSyntax marks a case read from the syntax tree alone.
 const PrecisionSyntax = "syntax"
 
+// PrecisionTyped marks a parameter edge whose advisory fields came from the
+// type checker. Root and locator cases are always read from the syntax tree.
+const PrecisionTyped = "typed"
+
 // constructorPrefix is the prefix of a container constructor such as NewRuntime.
 const constructorPrefix = "New"
 
@@ -161,6 +165,9 @@ func judgeContainerEdge(src sourceindex.PackageEvidence, srcRole, dest string, t
 	case CaseParameter:
 		out.advisory = AdvisoryWholeRuntime
 		out.advisoryFields = j.Fields
+		if use.Typed {
+			out.precision = PrecisionTyped
+		}
 	case CaseLocator:
 		out.wrongWay = true
 		out.reason = fmt.Sprintf("%s calls container accessor %s", srcRole, strings.Join(j.Accessors, ", "))
