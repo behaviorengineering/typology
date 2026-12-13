@@ -157,6 +157,15 @@ type PackageEvidence struct {
 	// serviceBagImports maps each exported container-named struct to the
 	// import paths its fields hold types from, before the first-party filter.
 	serviceBagImports map[string][]string
+	// ImportUses maps each first-party package this one imports, by
+	// repository path, to the names it uses from it. Go only.
+	ImportUses map[string]ImportUse `json:"importUses,omitempty"`
+	// GlobalAccessors are exported functions whose body returns a
+	// package-level variable, such as Default returning std. Go only.
+	GlobalAccessors []string `json:"globalAccessors,omitempty"`
+	// importUses holds the parsed files until the index build knows every
+	// first-party package's name.
+	importUses *importUseShapes
 }
 
 // HasStaticAnchor reports whether the package has at least one exported symbol
@@ -212,30 +221,51 @@ func BuildInModules(repoRoot string, modules []gorepo.Module) (Index, error) {
 			modulePaths = append(modulePaths, path)
 		}
 	}
+	rels := make([]string, len(pkgs))
+	names := make(map[string]string, len(pkgs))     // import path -> package name
+	repoPaths := make(map[string]string, len(pkgs)) // import path -> repository path
+	for i, pkg := range pkgs {
+		rel, err := packageRel(absRepo, pkg.Dir)
+		if err != nil {
+			return Index{}, err
+		}
+		rels[i] = rel
+		if pkg.ImportPath != "" {
+			names[pkg.ImportPath] = pkg.Name
+			repoPaths[pkg.ImportPath] = rel
+		}
+	}
 	index := Index{Packages: make(map[string]PackageEvidence, len(pkgs))}
-	for _, pkg := range pkgs {
+	for i, pkg := range pkgs {
 		ev, err := scanPackage(absRepo, pkg)
 		if err != nil {
 			return Index{}, err
 		}
 		ev.ServiceBagTypes = firstPartyServiceBags(ev.serviceBagImports, modulePaths)
-		absDir, err := filepath.Abs(pkg.Dir)
-		if err != nil {
-			return Index{}, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.Build", "abs package dir").
-				With("dir", pkg.Dir)
-		}
-		if resolved, err := filepath.EvalSymlinks(absDir); err == nil {
-			absDir = resolved
-		}
-		rel, err := filepath.Rel(absRepo, absDir)
-		if err != nil {
-			return Index{}, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.Build", "rel package dir").
-				With("dir", absDir)
-		}
-		ev.Path = normalizePath(rel)
-		index.Packages[normalizePath(rel)] = ev
+		ev.ImportUses = resolveImportUses(ev.importUses.result(names), repoPaths)
+		ev.importUses = nil
+		ev.Path = rels[i]
+		index.Packages[rels[i]] = ev
 	}
 	return index, nil
+}
+
+// packageRel returns a package folder's normalized path relative to absRepo.
+func packageRel(absRepo, dir string) (string, error) {
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", terrors.Wrap(err, terrors.CodeInternal, "sourceindex.Build", "abs package dir").
+			With("dir", dir)
+	}
+	if resolved, err := filepath.EvalSymlinks(absDir); err == nil {
+		absDir = resolved
+	}
+	rel, err := filepath.Rel(absRepo, absDir)
+	if err != nil {
+		return "", terrors.Wrap(err, terrors.CodeInternal, "sourceindex.Build", "rel package dir").
+			With("dir", absDir)
+	}
+	return normalizePath(rel), nil
 }
 
 // Package returns the evidence for a normalized or relative package path.
@@ -275,6 +305,7 @@ func (i Index) AnchoredPackages() int {
 
 type listPackage struct {
 	Dir             string   `json:"Dir"`
+	ImportPath      string   `json:"ImportPath"`
 	Name            string   `json:"Name"`
 	GoFiles         []string `json:"GoFiles"`
 	CompiledGoFiles []string `json:"CompiledGoFiles"`
@@ -393,6 +424,8 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	shape := constructorShapes{interfaces: map[string]struct{}{}, results: map[string]struct{}{}}
 	containers := newContainerShapes()
 	telemetry := newTelemetryShapes()
+	uses := newImportUseShapes()
+	accessors := newAccessorShapes()
 	for _, file := range files {
 		// go list GoFiles omits tests; skip explicitly so serving signals stay production-only.
 		if strings.HasSuffix(file, "_test.go") {
@@ -418,6 +451,8 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 		contract.add(parsed)
 		containers.add(parsed)
 		telemetry.add(parsed)
+		uses.add(parsed)
+		accessors.add(parsed)
 		if ev.PackageDoc == "" && parsed.Doc != nil {
 			ev.PackageDoc = compactPackageDoc(parsed.Doc.Text())
 		}
@@ -608,6 +643,8 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	ev.ConstructorReturnsInterface = shape.returnsOwnInterface()
 	ev.HoldsDIContainer, ev.serviceBagImports = containers.result()
 	ev.TelemetryServesOnly, ev.TelemetryWrapsOnly = telemetry.result()
+	ev.importUses = uses
+	ev.GlobalAccessors = accessors.result()
 	return ev, nil
 }
 
