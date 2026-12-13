@@ -5,24 +5,8 @@
   "edges": 220,
   "wrongWay": [
     {
-      "id": "typescript:src__adapter__templates__typescript:src__adapter",
-      "reason": "dto (layer 3) imports outer container (layer 1)"
-    },
-    {
       "id": "typescript:src__adapter__templates__typescript:src__common",
       "reason": "dto (layer 3) imports outer view (layer 2)"
-    },
-    {
-      "id": "typescript:src__common__sourceMaps__typescript:src",
-      "reason": "config must not import container"
-    },
-    {
-      "id": "typescript:src__common__sourceMaps__typescript:src__adapter",
-      "reason": "config must not import container"
-    },
-    {
-      "id": "typescript:src__common__typescript:src",
-      "reason": "view (layer 2) imports outer container (layer 1)"
     }
   ]
 }

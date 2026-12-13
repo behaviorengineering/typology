@@ -274,7 +274,7 @@ func (f *tsFileUses) noteTypedDeclarations(n *gts.Node) {
 				f.thisFields[name] = t
 			}
 		}
-	case "variable_declarator":
+	case tsVariableDeclarator:
 		name := n.ChildByFieldName("name", f.lang)
 		if t, ok := f.importedType(n.ChildByFieldName("type", f.lang)); ok && name != nil && name.Type(f.lang) == tsIdentifierNode {
 			f.locals[name.Text(f.src)] = t

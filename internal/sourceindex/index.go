@@ -158,11 +158,17 @@ type PackageEvidence struct {
 	// import paths its fields hold types from, before the first-party filter.
 	serviceBagImports map[string][]string
 	// ImportUses maps each first-party package this one imports, by
-	// repository path, to the names it uses from it. Go only.
+	// repository path, to the names it uses from it. Go and TypeScript.
 	ImportUses map[string]ImportUse `json:"importUses,omitempty"`
 	// GlobalAccessors are exported functions whose body returns a
-	// package-level variable, such as Default returning std. Go only.
+	// package-level variable, such as Default returning std. In TypeScript
+	// the variable is a module-level one of the same file, such as
+	// getContainer returning container. Go and TypeScript.
 	GlobalAccessors []string `json:"globalAccessors,omitempty"`
+	// ExportedVars are the exported module-level variables of a TypeScript
+	// package that aren't functions, such as container in
+	// export const container = new Container(). TypeScript only.
+	ExportedVars []string `json:"exportedVars,omitempty"`
 	// FrameworkUses maps each dependency injection framework this package
 	// imports (fx, dig or wire), by import path, to the names it uses from
 	// it. Go only.
