@@ -3,6 +3,7 @@ package sourceindex_test
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -171,5 +172,26 @@ func TestBuild_fileWriteNeedsOSPackage(t *testing.T) {
 				t.Fatalf("ExportFileWrite = %v, want %v", pkg.ExportFileWrite, tc.want)
 			}
 		})
+	}
+}
+
+func TestBuild_scansFilesAnotherPlatformBuilds(t *testing.T) {
+	t.Parallel()
+	repo := filepath.Join("..", "..", "testdata", "go_platform")
+	idx, err := sourceindex.Build(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkg, ok := idx.Package("pump")
+	if !ok {
+		t.Fatalf("expected pump evidence, got %+v", idx.Packages)
+	}
+	wantFuncs := []string{"Drain", "Flush", "Prime", "Start"}
+	if !reflect.DeepEqual(pkg.ExportedFuncs, wantFuncs) {
+		t.Fatalf("exported funcs = %v, want %v (Wire and main need a custom tag)", pkg.ExportedFuncs, wantFuncs)
+	}
+	wantFiles := []string{"pump/flush.go", "pump/legacy.go", "pump/pump.go", "pump/pump_plan9.go"}
+	if !reflect.DeepEqual(pkg.Files, wantFiles) {
+		t.Fatalf("files = %v, want %v", pkg.Files, wantFiles)
 	}
 }

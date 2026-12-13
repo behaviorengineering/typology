@@ -278,6 +278,7 @@ type listPackage struct {
 	Name            string   `json:"Name"`
 	GoFiles         []string `json:"GoFiles"`
 	CompiledGoFiles []string `json:"CompiledGoFiles"`
+	IgnoredGoFiles  []string `json:"IgnoredGoFiles"`
 	Incomplete      bool     `json:"Incomplete"`
 	Error           *struct {
 		Err string `json:"Err"`
@@ -336,15 +337,38 @@ func listPackagesInModule(moduleRoot string) ([]listPackage, error) {
 	return pkgs, nil
 }
 
+// packageFiles returns the files go list builds on this machine, plus the
+// files another platform builds, so a package's _windows.go or
+// //go:build linux files count as evidence wherever typology runs.
+func packageFiles(absDir string, pkg listPackage) ([]string, error) {
+	base := pkg.GoFiles
+	if len(base) == 0 {
+		base = pkg.CompiledGoFiles
+	}
+	variants, err := gorepo.PlatformVariants(absDir, pkg.IgnoredGoFiles)
+	if err != nil {
+		return nil, err
+	}
+	if len(variants) == 0 {
+		return base, nil
+	}
+	files := append([]string(nil), base...)
+	for _, v := range variants {
+		files = append(files, v.Name)
+	}
+	sort.Strings(files)
+	return files, nil
+}
+
 func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	absDir, err := filepath.Abs(pkg.Dir)
 	if err != nil {
 		return PackageEvidence{}, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanPackage", "abs package dir").
 			With("dir", pkg.Dir)
 	}
-	files := pkg.GoFiles
-	if len(files) == 0 {
-		files = pkg.CompiledGoFiles
+	files, err := packageFiles(absDir, pkg)
+	if err != nil {
+		return PackageEvidence{}, err
 	}
 	ev := PackageEvidence{
 		Path:     normalizePath(pkg.Dir),

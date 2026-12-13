@@ -385,11 +385,12 @@ func listPackagesInModule(modRoot string) ([]string, error) {
 }
 
 type packageInfo struct {
-	ImportPath string
-	Dir        string
-	Imports    []string
-	Incomplete bool
-	Error      *struct {
+	ImportPath     string
+	Dir            string
+	Imports        []string
+	IgnoredGoFiles []string
+	Incomplete     bool
+	Error          *struct {
 		Err string `json:"Err"`
 	} `json:"Error"`
 }
@@ -418,6 +419,9 @@ func listPackageInfosInModule(modRoot string) ([]packageInfo, error) {
 		if strings.TrimSpace(info.ImportPath) == "" || info.Error != nil {
 			continue
 		}
+		if err := addPlatformImports(&info); err != nil {
+			return nil, err
+		}
 		infos = append(infos, info)
 	}
 	if len(infos) == 0 {
@@ -425,6 +429,33 @@ func listPackageInfosInModule(modRoot string) ([]packageInfo, error) {
 			"go list returned no usable packages").With("dir", modRoot)
 	}
 	return infos, nil
+}
+
+// addPlatformImports adds the imports of files another platform builds, so
+// the graph matches the files sourceindex scans.
+func addPlatformImports(info *packageInfo) error {
+	variants, err := gorepo.PlatformVariants(info.Dir, info.IgnoredGoFiles)
+	if err != nil {
+		return err
+	}
+	if len(variants) == 0 {
+		return nil
+	}
+	seen := make(map[string]struct{}, len(info.Imports))
+	for _, imp := range info.Imports {
+		seen[imp] = struct{}{}
+	}
+	for _, v := range variants {
+		for _, imp := range v.Imports {
+			if _, ok := seen[imp]; ok {
+				continue
+			}
+			seen[imp] = struct{}{}
+			info.Imports = append(info.Imports, imp)
+		}
+	}
+	sort.Strings(info.Imports)
+	return nil
 }
 
 func importToRel(modRoot, importPath string) (string, error) {
