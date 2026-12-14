@@ -74,6 +74,7 @@ const boardsRegisterUsage = `usage: typology boards register REPO BOARD_ID [flag
 
 flags: [--prefix|--repo PREFIX] [--module PATH] [--label TEXT] [--slice ID]
        [--catalog PATH] [--viewer PUBLIC_DIR] [--make-default]
+       [--precision typed|syntax]
        (metadata-only also accepts --source PATH)`
 
 func runBoardsRegister(args []string, stdout, stderr io.Writer) int {
@@ -81,6 +82,7 @@ func runBoardsRegister(args []string, stdout, stderr io.Writer) int {
 		repoPath, boardID, label, prefix, module, sliceID, catalogPath, viewerPublic, source string
 		makeDefault, allSlices                                                               bool
 	)
+	precision := assemblygraph.PrecisionTyped
 
 	i := 0
 	for i < len(args) && !strings.HasPrefix(args[i], "-") {
@@ -153,6 +155,13 @@ func runBoardsRegister(args []string, stdout, stderr io.Writer) int {
 			}
 			viewerPublic = args[i+1]
 			i++
+		case "--precision":
+			p, ok := precisionArg(stderr, "boards register", args, i)
+			if !ok {
+				return 2
+			}
+			precision = p
+			i++
 		case "--make-default":
 			makeDefault = true
 		case "--all-slices":
@@ -194,14 +203,15 @@ func runBoardsRegister(args []string, stdout, stderr io.Writer) int {
 	if repoPath != "" {
 		if allSlices {
 			return harvestAllSlices(stdout, stderr, paths, harvestOpts{
-				Repo:    repoPath,
-				Prefix:  prefix,
-				Module:  module,
-				Catalog: catalogPath,
-				Viewer:  viewerPublic,
-				Label:   label,
-				MakeDef: makeDefault,
-				Source:  firstNonEmpty(source, repoPath),
+				Repo:      repoPath,
+				Prefix:    prefix,
+				Module:    module,
+				Catalog:   catalogPath,
+				Viewer:    viewerPublic,
+				Label:     label,
+				MakeDef:   makeDefault,
+				Source:    firstNonEmpty(source, repoPath),
+				Precision: precision,
 			})
 		}
 		if boardID == "" {
@@ -209,16 +219,17 @@ func runBoardsRegister(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		return harvestOne(stdout, stderr, paths, harvestOpts{
-			Repo:    repoPath,
-			BoardID: boardID,
-			Prefix:  prefix,
-			Module:  module,
-			Slice:   sliceID,
-			Catalog: catalogPath,
-			Viewer:  viewerPublic,
-			Label:   label,
-			MakeDef: makeDefault,
-			Source:  firstNonEmpty(source, repoPath),
+			Repo:      repoPath,
+			BoardID:   boardID,
+			Prefix:    prefix,
+			Module:    module,
+			Slice:     sliceID,
+			Catalog:   catalogPath,
+			Viewer:    viewerPublic,
+			Label:     label,
+			MakeDef:   makeDefault,
+			Source:    firstNonEmpty(source, repoPath),
+			Precision: precision,
 		})
 	}
 
@@ -253,6 +264,9 @@ type harvestOpts struct {
 	Source  string
 	// SliceIDs, when set, harvests only those slices (wizard multi-select).
 	SliceIDs []string
+	// Precision is passed to assemblygraph.Build: PrecisionTyped or
+	// PrecisionSyntax.
+	Precision string
 }
 
 func harvestOne(stdout, stderr io.Writer, paths boardregistry.Paths, opts harvestOpts) int {
@@ -262,14 +276,16 @@ func harvestOne(stdout, stderr io.Writer, paths boardregistry.Paths, opts harves
 		return 2
 	}
 	g, err := assemblygraph.Build(assemblygraph.BuildOptions{
-		RepoRoot: opts.Repo,
-		Modules:  loadCatalogModules(opts.Repo, opts.Catalog),
-		Module:   opts.Module,
+		RepoRoot:  opts.Repo,
+		Modules:   loadCatalogModules(opts.Repo, opts.Catalog),
+		Module:    opts.Module,
+		Precision: opts.Precision,
 	})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "boards register: %v\n", err)
 		return 1
 	}
+	_, _ = fmt.Fprintln(stdout, precisionLine("boards register", g.TypedLoad))
 	outPath := paths.GraphAbs(finalID)
 	sliceForBoard := opts.Slice
 	if opts.Slice != "" {
@@ -324,14 +340,16 @@ func harvestAllSlices(stdout, stderr io.Writer, paths boardregistry.Paths, opts 
 		return code
 	}
 	g, err := assemblygraph.Build(assemblygraph.BuildOptions{
-		RepoRoot: opts.Repo,
-		Modules:  typ.Scope.Modules,
-		Module:   opts.Module,
+		RepoRoot:  opts.Repo,
+		Modules:   typ.Scope.Modules,
+		Module:    opts.Module,
+		Precision: opts.Precision,
 	})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "boards register: %v\n", err)
 		return 1
 	}
+	_, _ = fmt.Fprintln(stdout, precisionLine("boards register", g.TypedLoad))
 	reg, err := boardregistry.LoadYAML(paths.YAMLPath())
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "boards register: %v\n", err)

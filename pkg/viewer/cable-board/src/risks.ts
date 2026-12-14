@@ -1,5 +1,14 @@
 import type { PackageGraph } from './types'
-import { pathToId } from './types'
+import { pathToId, shortLabel } from './types'
+
+/** One parameter cable that receives the whole runtime, as the hover card lists it. */
+export type AdvisoryRef = {
+  edgeId: string
+  /** Short label of the container the cable goes into. */
+  target: string
+  fields: string[]
+  precision: string
+}
 
 export type GraphRisks = {
   /** Node ids that participate in an import cycle (SCC size >= 2). */
@@ -12,6 +21,10 @@ export type GraphRisks = {
   wrongWayEdgeIds: Set<string>
   /** Nodes that emit or receive a wrong-way edge. */
   wrongWayNodeIds: Set<string>
+  /** Parameter cables that receive the whole runtime. They never block. */
+  advisoryEdgeIds: Set<string>
+  /** Advisory cables by the package they leave. */
+  advisoriesBySource: Map<string, AdvisoryRef[]>
   cycleGroups: string[][]
   summary: string
 }
@@ -87,6 +100,22 @@ export function analyzeRisks(graph: PackageGraph): GraphRisks {
     wrongWayNodeIds.add(e.target)
   }
 
+  const labelById = new Map(graph.nodes.map((n) => [n.id, shortLabel(n.path)]))
+  const advisoryEdgeIds = new Set<string>()
+  const advisoriesBySource = new Map<string, AdvisoryRef[]>()
+  for (const e of graph.edges) {
+    if (!e.advisory) continue
+    advisoryEdgeIds.add(e.id)
+    const refs = advisoriesBySource.get(e.source) ?? []
+    refs.push({
+      edgeId: e.id,
+      target: labelById.get(e.target) ?? e.target,
+      fields: e.advisoryFields ?? [],
+      precision: e.precision ?? 'syntax',
+    })
+    advisoriesBySource.set(e.source, refs)
+  }
+
   const cyclePart =
     cycleGroups.length === 0
       ? 'no import cycles'
@@ -100,6 +129,8 @@ export function analyzeRisks(graph: PackageGraph): GraphRisks {
     wrongWayEdgeIds.size === 0
       ? 'no wrong-way role edges'
       : `${wrongWayEdgeIds.size} wrong-way edge(s)`
+  const advisoryPart =
+    advisoryEdgeIds.size === 0 ? 'no advisories' : `${advisoryEdgeIds.size} advisory edge(s)`
 
   return {
     cycleNodeIds,
@@ -107,8 +138,10 @@ export function analyzeRisks(graph: PackageGraph): GraphRisks {
     meshNodeIds,
     wrongWayEdgeIds,
     wrongWayNodeIds,
+    advisoryEdgeIds,
+    advisoriesBySource,
     cycleGroups,
-    summary: `${cyclePart} · ${meshPart} · ${wrongPart}`,
+    summary: `${cyclePart} · ${meshPart} · ${wrongPart} · ${advisoryPart}`,
   }
 }
 

@@ -40,6 +40,9 @@ MUST NOT use this skill as a substitute for [catalog/SKILL.md](../catalog/SKILL.
 | Wrong-way | A cable that climbs outward in role layer (inner imports outer) or a dto/config/observability package importing a surface/entrypoint/aggregator |
 | Unclassified | A cable with the role `unknown` at either end (`unclassified: true`). Typology cannot judge its direction, so it never counts as wrong-way; classify the package to bring the cable into the count |
 | Contract | A cable with a generated API package (protobuf, gRPC, OpenAPI or GraphQL output, role `contract`) at either end (`contract: true`). Any package may import a contract, and a generator wrote the contract's own imports, so it never counts as wrong-way. Change the schema, not the generated code |
+| Container case | How a package uses a container it imports (`containerCase`). **Locator**: a package that is not a composition root reaches the container for its services (the container's global accessor, or methods on a container it holds). It is wrong-way and blocks. **Root**: the entrypoint, or the one wiring helper it calls, builds the container and wires services into it. It never counts. **Parameter**: the package receives the container, or the whole runtime, as an argument and reads fields from it. It never counts |
+| Advisory | Set on a parameter cable that receives the whole runtime (`advisory: whole_runtime`). `advisoryFields` names the runtime fields and methods the package reads through it. It never blocks; it says which services to pass in instead |
+| Precision | Where `advisoryFields` came from (`precision`). **typed**: the type checker resolved each field, including through embedded fields. **syntax**: names were matched in the syntax tree, which can miss a field or count one that belongs to a different value. Root and locator cables are always `syntax` |
 | Test support | A package only test code uses (role `test_support`, layer 0), such as a harness that starts the servers it tests. It has test-framework imports in production files, and every first-party importer is itself test support. A composition root inside test support is expected: never raise it as a second root |
 | Hub | High fan-in or fan-out package (board marks `isHub`) |
 | Leaf | Package with no outbound imports inside the board (`isLeaf`) |
@@ -52,10 +55,12 @@ MUST NOT use this skill as a substitute for [catalog/SKILL.md](../catalog/SKILL.
 ## Commands
 
 ```text
-typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR]
+typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR] [--precision typed|syntax]
 ```
 
 Defaults: writes `REPO/tmp/typology/assembly-graph.json`. In a multi-module workspace, harvest uses catalog `scope.modules` when present (same as discover/validate); `--module PATH` still overrides to one module. With `--slice`, the board keeps only that slice's owned packages plus boundary stubs. With `--all-slices`, each catalog slice is written under `--out-dir` (default `tmp/typology/boards/<slice>/assembly-graph.json`). Library equivalent: `assemblygraph.Build`, optional `assemblygraph.Project`, then `assemblygraph.WriteJSON`.
+
+Both `assembly-graph` and `boards register` type-check Go packages by default, so Go advisory fields carry `precision: typed`. A package that does not type-check, or has files only another platform builds, keeps the syntax result, and the command prints how many did. `--precision syntax` skips the type check on very large repositories.
 
 Companion topology view (text, not the cable-board JSON): `typology show graph REPO` (see [cli/SKILL.md](../cli/SKILL.md)).
 
@@ -81,9 +86,9 @@ others (stable id: lowercase, digits, hyphens):
 typology boards register
 
 # Non-interactive / CI:
-typology boards register REPO BOARD_ID [--module PATH] [--label TEXT] [--make-default] [--prefix PREFIX] [--viewer PUBLIC_DIR]
-typology boards register REPO BOARD_ID --slice SLICE [--catalog PATH] [--module PATH] [--label TEXT] [--prefix PREFIX] [--viewer PUBLIC_DIR]
-typology boards register REPO --all-slices [--prefix PREFIX] [--catalog PATH] [--module PATH] [--viewer PUBLIC_DIR]
+typology boards register REPO BOARD_ID [--module PATH] [--label TEXT] [--make-default] [--prefix PREFIX] [--viewer PUBLIC_DIR] [--precision typed|syntax]
+typology boards register REPO BOARD_ID --slice SLICE [--catalog PATH] [--module PATH] [--label TEXT] [--prefix PREFIX] [--viewer PUBLIC_DIR] [--precision typed|syntax]
+typology boards register REPO --all-slices [--prefix PREFIX] [--catalog PATH] [--module PATH] [--viewer PUBLIC_DIR] [--precision typed|syntax]
 typology boards sync [--viewer PUBLIC_DIR]
 typology boards serve [--addr HOST:PORT] [--viewer PUBLIC_DIR]
 typology boards path [--yaml|--config|--data]
@@ -114,9 +119,9 @@ typology assembly-graph REPO --out PATH
 1. **Scope:** resolve the repository root and optional `--module` the same way as [cli/SKILL.md](../cli/SKILL.md). MUST NOT scan every `go.work` module by accident.
 2. **Generate:** prefer `typology boards register REPO BOARD_ID --slice SLICE --viewer PUBLIC_DIR` (or `--all-slices`) when a human needs the viewer. Humans MAY run bare `typology boards register` for the interactive wizard. For machine-only checks, `typology assembly-graph REPO --catalog PATH --slice SLICE` is enough. Confirm stdout reports owned nodes, boundary stubs, and missing bindings for slice boards.
 3. **Open the viewer (when a human needs the board):** register with `typology boards register REPO BOARD_ID` (use the slice id as BOARD_ID for single-repo slice boards; pass `--prefix` when multiple repos share the viewer; pass `--viewer` to materialize). Prefer `typology boards serve` (embedded SPA; no local npm). Optional: `npm run dev` from `pkg/viewer/cable-board` when iterating on the React app itself. Agents MAY skip the viewer when only machine checks are required, but MUST still regenerate and read the JSON.
-4. **Read the board:** open `http://localhost:5173/?board=BOARD_ID` (or `?board=<prefix>-<slice>&repo=<prefix>`). Inventory hubs, leaves, boundary stubs, every edge with `wrongWay: true`, and every edge with `bindingStatus: "missing"`.
+4. **Read the board:** open `http://localhost:5173/?board=BOARD_ID` (or `?board=<prefix>-<slice>&repo=<prefix>`). Inventory hubs, leaves, boundary stubs, every edge with `wrongWay: true` (locator cables among them), every edge with `bindingStatus: "missing"`, and every edge with an `advisory`. On the viewer an advisory is an amber `advisory` pill on the package; hover it for the fields and their precision.
 5. **Align with catalog:** map boundary debt back to `sliceBindings` / `componentBindings` / `owns` per [catalog/SKILL.md](../catalog/SKILL.md). Refine the catalog, regenerate, re-open the board.
-6. **Implement:** when adding imports, prefer cables that stay inward on role layer and that match declared bindings. After the change, regenerate the board and re-check wrong-way and missing-binding counts.
+6. **Implement:** when adding imports, prefer cables that stay inward on role layer and that match declared bindings. Follow the container-case rules below for any cable into a container. After the change, regenerate the board and re-check wrong-way, missing-binding and advisory counts.
 7. **Debt:** if a wrong-way or missing-binding cable must remain, record it in `.typology/typology-journey.md` under technical debt (or the consumer's agreed debt log) with target refactoring. MUST NOT silently accept new boundary debt.
 
 ## Core constraints
@@ -249,13 +254,52 @@ CORRECT: `typology assembly-graph . --module engine`
 
 PROHIBITED: board the whole monorepo, then refactor an out-of-scope UI module from engine findings
 
+**CONSTRAINT:** A new locator cable MUST be treated as a blocking finding, like any wrong-way cable, and fixed by passing the services in.
+
+- MUST: read which runtime fields the package uses, and pass those services in from the composition root, as parameters or constructor fields
+- MUST NOT: fix a locator by passing the whole container or runtime instead. That only moves the finding from wrong-way to advisory
+- MUST: keep an existing locator only as debt the operator accepts, recorded the same way as wrong-way debt (step 7)
+
+Enforcement: edges with `containerCase: "locator"` and `wrongWay: true` on the changed packages, before and after
+Violation: STOP, replace the container lookup with injected services, regenerate
+
+CORRECT: `reports` called `yard.Default().Ledger`; the entrypoint now passes the ledger into `reports.New(ledger)`, and the locator cable is gone
+
+PROHIBITED: `reports.New(yard.Default())`, which turns the locator into a whole-runtime parameter
+
+**CONSTRAINT:** Root cables MUST NOT block or count, but each root MUST be in its place.
+
+- MUST: check that each package with a root cable is an entrypoint (layer 0) or the one wiring helper the entrypoint calls
+- MUST: raise a deeper package that builds its own container with the operator as a second root. A root inside a `test_support` package, such as a harness that builds a test cluster, is expected and is not raised
+- MUST: wire new services in the existing root, not in a new container elsewhere
+
+Enforcement: edges with `containerCase: "root"`; the source node's `layer` and `role`
+Violation: STOP, move the wiring into the existing root, or ask the operator about the second root
+
+CORRECT: a new `notifier` service is registered in the same wiring helper `cmd/kennel` already calls
+
+PROHIBITED: `billing` builds its own container to wire a `notifier` it needs
+
+**CONSTRAINT:** Parameter advisories MUST NOT block, and MUST be narrowed only in code the change already edits.
+
+- MUST: pass only the named services into new code, never the whole runtime. Explain any new advisory in the report to the operator
+- MUST: narrow an existing advisory only when the change already edits that package. Mention untouched advisories in the report and leave them as they are
+- MUST: read the code to confirm the field list before narrowing an advisory with `precision: "syntax"`
+
+Enforcement: edges with `advisory` on the changed packages, before and after; their `advisoryFields` and `precision`
+Violation: STOP, pass the named services in new code, or revert the unrequested narrowing
+
+CORRECT: the change edits `trainer`, whose cable lists `Bell, Feed (typed)`; `trainer.Call` now takes those two services
+
+PROHIBITED: narrowing advisories in five untouched packages during an unrelated fix
+
 ## Board JSON (contract)
 
-Top level: `nodes`, `edges`, optional `slice` (set on projected boards).
+Top level: `nodes`, `edges`, optional `slice` (set on projected boards), optional `unread` (counts of files the parser rejected and imports that got no cable; absent when the harvest read everything).
 
 Node fields agents MUST read: `id`, `path`, `inDegree`, `outDegree`, `imports`, `importedBy`, `isHub`, `isLeaf`, `layer`, optional `role`, `roleConfidence`, and on stubs `isBoundary`, `boundaryKind`, `ownerId`.
 
-Edge fields agents MUST read: `id`, `source`, `target`, optional `roleKind`, `wrongWay`, `wrongWayReason`, `unclassified`, `contract`, and on boundary cables `bindingStatus`, `boundaryKind`.
+Edge fields agents MUST read: `id`, `source`, `target`, optional `roleKind`, `wrongWay`, `wrongWayReason`, `unclassified`, `contract`, and on boundary cables `bindingStatus`, `boundaryKind`. On cables into a container: `containerCase` (`locator`, `root` or `parameter`) and `precision` (`syntax` or `typed`); on parameter cables that receive the whole runtime, `advisory` (`whole_runtime`) and `advisoryFields`.
 
 Contract smoke: `scripts/check-assembly-graph.py` in this module.
 
@@ -273,6 +317,10 @@ Contract smoke: `scripts/check-assembly-graph.py` in this module.
       Method: filter edges with `wrongWay: true`
       Pass: none new unexplained, or debt rows exist
       Fail: STOP, fix imports or record debt with operator approval
+- [ ] **Container cables reviewed:** no new locator; roots in place; new advisories explained
+      Method: filter edges by `containerCase` and `advisory` on the changed packages
+      Pass: no new locator, no new root outside the entrypoint, its wiring helper or test support, and each new advisory named in the report
+      Fail: STOP, pass the services in, move the wiring to the root, or explain the advisory
 - [ ] **Catalog aligned:** cross-slice cables have sliceBindings (and componentBindings when required)
       Method: [catalog/SKILL.md](../catalog/SKILL.md) + `typology validate` when a catalog exists
       Pass: validate clean or debt logged

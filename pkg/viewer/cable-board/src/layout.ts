@@ -4,8 +4,14 @@ import type { PackageFlowNode } from './PackageNode'
 import { analyzeRisks, type GraphRisks } from './risks'
 import type { CompositionScope } from './scope'
 import { filterGraphByScope, stubDirectionFor } from './scope'
-import type { PackageGraph } from './types'
+import type { GraphEdge, PackageGraph } from './types'
 import { shortLabel } from './types'
+
+/** Hover text on an advisory cable, such as "whole runtime: Bell, Feed (typed)". */
+function advisoryTitle(e: GraphEdge): string {
+  const fields = e.advisoryFields && e.advisoryFields.length > 0 ? e.advisoryFields.join(', ') : 'no fields read'
+  return `whole runtime: ${fields} (${e.precision ?? 'syntax'})`
+}
 
 const elk = new ELK()
 
@@ -155,6 +161,7 @@ export async function layoutGraph(
         inCycle: risk.cycleNodeIds.has(n.id),
         inMesh: risk.meshNodeIds.has(n.id),
         wrongWay: risk.wrongWayNodeIds.has(n.id),
+        advisories: risk.advisoriesBySource.get(n.id) ?? [],
         role: n.role ?? '',
         roleConfidence: n.roleConfidence,
         modifiers: n.modifiers ?? [],
@@ -236,7 +243,11 @@ export async function layoutGraph(
         ...(dash ? { strokeDasharray: dash } : {}),
       },
       zIndex: focused || cyclic || wrong || missingBinding ? 10 : 1,
-      title: e.wrongWayReason || (missingBinding ? 'undeclared cross-boundary import' : e.roleKind) || undefined,
+      title:
+        e.wrongWayReason ||
+        (missingBinding ? 'undeclared cross-boundary import' : undefined) ||
+        (risk.advisoryEdgeIds.has(e.id) ? advisoryTitle(e) : e.roleKind) ||
+        undefined,
     }
   })
 
@@ -630,6 +641,8 @@ function emptyRisks(): GraphRisks {
     meshNodeIds: new Set(),
     wrongWayEdgeIds: new Set(),
     wrongWayNodeIds: new Set(),
+    advisoryEdgeIds: new Set(),
+    advisoriesBySource: new Map(),
     cycleGroups: [],
     summary: 'no risk marks',
   }

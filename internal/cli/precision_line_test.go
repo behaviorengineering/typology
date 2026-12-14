@@ -28,7 +28,7 @@ func TestPrecisionLine(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			if got := precisionLine(tc.load); got != tc.want {
+			if got := precisionLine("assembly-graph", tc.load); got != tc.want {
 				t.Fatalf("precisionLine:\n got  %q\n want %q", got, tc.want)
 			}
 		})

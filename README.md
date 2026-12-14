@@ -73,8 +73,8 @@ typology emit REPO [--catalog PATH] [--docs-only] [--go-only]
 typology architecture REPO [--module PATH] [--catalog PATH] [--out PATH]
 typology assembly-graph REPO [--module PATH] [--catalog PATH] [--slice SLICE|--all-slices] [--out PATH|--out-dir DIR] [--precision typed|syntax]
 typology symbols REPO [--out PATH]
-typology boards register REPO BOARD_ID [--prefix PREFIX] [--slice ID] [--viewer PUBLIC_DIR] [...]
-typology boards register REPO --all-slices [--prefix PREFIX] [--viewer PUBLIC_DIR] [...]
+typology boards register REPO BOARD_ID [--prefix PREFIX] [--slice ID] [--viewer PUBLIC_DIR] [--precision typed|syntax] [...]
+typology boards register REPO --all-slices [--prefix PREFIX] [--viewer PUBLIC_DIR] [--precision typed|syntax] [...]
 typology boards register   # interactive wizard (TTY)
 typology boards sync --viewer PUBLIC_DIR
 typology boards serve [--addr HOST:PORT] [--viewer PUBLIC_DIR] [--dev] [--viewer-src DIR]
@@ -122,7 +122,7 @@ First map in a new repo: load [ai-copilots/skills/journey/SKILL.md](ai-copilots/
 3. `typology emit` writes `.typology/typology.yaml`, `.typology/README.md`, `.typology/tools.yaml`, ensures `AGENTS.md` points at `.typology/README.md`, plus DocPage skeletons under the docs root (default `docs/develop`). Empty CLI/UI/API/Jobs pages are omitted unless listed in YAML.
 4. `typology architecture` writes a deterministic Markdown projection under `docs/architecture/typology.md`. It combines the intended catalog with observed package topology within `scope.modules` and names findings for human review. It does not make narrative design decisions.
 5. Cable board:
-   - Machine checks: `typology assembly-graph REPO` writes JSON (`tmp/typology/assembly-graph.json` by default). With `--slice` or `--all-slices`, each board is one bounded context plus boundary stubs. Advisory fields on Go parameter cables come from the type checker by default (`precision: typed`); a package that does not type-check, or has files only another platform builds, keeps the syntax result, and the command says how many did. `--precision syntax` skips the type check on very large repositories.
+   - Machine checks: `typology assembly-graph REPO` writes JSON (`tmp/typology/assembly-graph.json` by default). With `--slice` or `--all-slices`, each board is one bounded context plus boundary stubs. Advisory fields on Go parameter cables come from the type checker by default (`precision: typed`); a package that does not type-check, or has files only another platform builds, keeps the syntax result, and the command says how many did. `boards register` does the same, so the viewer shows the same fields. `--precision syntax` skips the type check on very large repositories.
    - Human viewer: from inside the consumer repo run `typology boards register` (TTY wizard), or for CI `typology boards register REPO BOARD_ID --viewer PUBLIC_DIR` / `--all-slices --prefix PREFIX`. That harvests into XDG, upserts `boards.yaml`, and materializes board JSON. Then `typology boards serve` opens the embedded SPA (no local npm). While editing the React app, use `typology boards serve --dev` or `make cable-board-dev` for Vite HMR against the same XDG boards. Multi-repo boards MUST use `--prefix` so ids and localStorage keys stay unique.
    - Agents load [ai-copilots/skills/cable-board/SKILL.md](ai-copilots/skills/cable-board/SKILL.md).
 6. An agent or architect fixes each finding or records the boundary debt in the journey file.
