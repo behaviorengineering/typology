@@ -34,6 +34,9 @@ type Graph struct {
 	// Unread counts what the harvest could not read. It is nil when the
 	// harvest read everything, and on a slice projection.
 	Unread *Unread `json:"unread,omitempty"`
+	// TypedLoad reports the typed pass when Build ran one. It stays out of
+	// the JSON; each edge carries its own precision.
+	TypedLoad *TypedLoad `json:"-"`
 }
 
 // Unread counts, over every package, the files the parser rejected and the
@@ -67,6 +70,23 @@ func countUnread(idx sourceindex.Index) *Unread {
 		return nil
 	}
 	return &u
+}
+
+// TypedLoad says how many Go packages had their advisory fields checked by
+// the type checker, and why the rest kept the syntax result.
+type TypedLoad struct {
+	Typed     int
+	Fallback  map[string]int
+	LoadError string
+}
+
+// FallbackTotal is the number of packages that kept the syntax result.
+func (t TypedLoad) FallbackTotal() int {
+	total := 0
+	for _, n := range t.Fallback {
+		total += n
+	}
+	return total
 }
 
 // BoundaryKind names why a package appears on a slice board without being owned.
@@ -155,6 +175,9 @@ type BuildOptions struct {
 	Modules []string
 	// Module is an optional single-module override (--module).
 	Module string
+	// Precision is PrecisionTyped to run the type checker for advisory
+	// fields. Empty or PrecisionSyntax reads them from the syntax tree only.
+	Precision string
 }
 
 // Build harvests package evidence and returns an assembly wiring graph.
@@ -173,12 +196,17 @@ func Build(opts BuildOptions) (Graph, error) {
 		Modules:  opts.Modules,
 		Module:   strings.TrimSpace(opts.Module),
 		Context:  context.Background(),
+		Typed:    opts.Precision == PrecisionTyped,
 	})
 	if err != nil {
 		return Graph{}, terrors.Wrap(err, terrors.CodeUnavailable, "assemblygraph.Build", "harvest").
 			With("repo", absRepo)
 	}
-	return FromHarvest(h), nil
+	g := FromHarvest(h)
+	if h.Typed != nil {
+		g.TypedLoad = &TypedLoad{Typed: h.Typed.Typed, Fallback: h.Typed.Fallback, LoadError: h.Typed.LoadError}
+	}
+	return g, nil
 }
 
 // FromHarvest builds a Graph from an existing evidence harvest (no I/O).

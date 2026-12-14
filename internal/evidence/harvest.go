@@ -24,6 +24,8 @@ type Result struct {
 	HasPy    bool
 	HasTS    bool
 	RepoRoot string
+	// Typed reports the typed pass, when HarvestOptions.Typed asked for it.
+	Typed *sourceindex.TypedReport
 }
 
 // HarvestOptions configures multi-language package harvest.
@@ -36,6 +38,9 @@ type HarvestOptions struct {
 	// Context cancels a long harvest walk. The CLI and other entrypoints
 	// should pass a non-nil context. Nil still means context.Background.
 	Context context.Context
+	// Typed runs the type checker over the Go modules after the syntax scan,
+	// so import fields come from resolved types where it can.
+	Typed bool
 }
 
 // Harvest builds evidence for all supported languages under RepoRoot.
@@ -92,6 +97,7 @@ func Harvest(opts HarvestOptions) (Result, error) {
 
 	merged := sourceindex.Index{Packages: map[string]sourceindex.PackageEvidence{}}
 	mergedGraph := map[string][]string{}
+	var typed *sourceindex.TypedReport
 
 	if hasGo {
 		if err := ctx.Err(); err != nil {
@@ -100,6 +106,14 @@ func Harvest(opts HarvestOptions) (Result, error) {
 		idx, err := sourceindex.BuildInModules(absRepo, goModules)
 		if err != nil {
 			return Result{}, err
+		}
+		if opts.Typed {
+			var report sourceindex.TypedReport
+			idx, report, err = sourceindex.ApplyTypedFields(ctx, idx, absRepo, goModules)
+			if err != nil {
+				return Result{}, err
+			}
+			typed = &report
 		}
 		graph, err := discover.ImportGraphInModules(absRepo, goModules)
 		if err != nil {
@@ -156,6 +170,7 @@ func Harvest(opts HarvestOptions) (Result, error) {
 		HasPy:    hasPy,
 		HasTS:    hasTS,
 		RepoRoot: absRepo,
+		Typed:    typed,
 	}, nil
 }
 
