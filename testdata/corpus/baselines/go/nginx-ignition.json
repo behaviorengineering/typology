@@ -6,7 +6,7 @@
   "wrongWay": [
     {
       "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain",
-      "reason": "dto (layer 3) imports outer container (layer 1)"
+      "reason": "dto (layer 3) imports outer view (layer 2)"
     },
     {
       "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain__user",

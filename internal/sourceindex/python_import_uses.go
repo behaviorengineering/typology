@@ -202,11 +202,13 @@ func (f *pyFileUses) stmt(st parser2.Stmt) {
 	case *parser2.AnnAssign:
 		f.expr(n.Annotation, true)
 		f.expr(n.Value, false)
+		f.noteCreated([]parser2.Expr{n.Target}, n.Value)
 		f.noteAnnotated(n.Target, n.Annotation)
 	case *parser2.Assign:
 		f.expr(n.Value, false)
-		f.exprs(n.Targets, false)
+		f.targets(n.Targets)
 		f.noteSelfCopy(n.Targets, n.Value)
+		f.noteCreated(n.Targets, n.Value)
 	default:
 		f.stmtExprs(st)
 	}
@@ -313,6 +315,100 @@ func (f *pyFileUses) noteAnnotated(target, annotation parser2.Expr) {
 	}
 }
 
+// targets walks the targets of an assignment. A subscript target such as
+// container[Db] = db reads __setitem__ on what it indexes.
+func (f *pyFileUses) targets(targets []parser2.Expr) {
+	for _, t := range targets {
+		sub, ok := t.(*parser2.Subscript)
+		if !ok {
+			f.expr(t, false)
+			continue
+		}
+		f.subscript(sub, pySetItem)
+	}
+}
+
+// pyGetItem and pySetItem are the members a subscript reads, such as
+// container[Db] and container[Db] = db.
+const (
+	pyGetItem = "__getitem__"
+	pySetItem = "__setitem__"
+)
+
+// subscript records a subscript read or store on an instance: an imported
+// one, or a variable or self attribute of an imported type. The index is
+// walked as usual.
+func (f *pyFileUses) subscript(n *parser2.Subscript, member string) {
+	switch v := n.Value.(type) {
+	case *parser2.Name:
+		f.readInstance(v.Id, nil, member)
+	case *parser2.Attribute:
+		if root, attrs := pyChain(v); root != "" {
+			f.readInstance(root, attrs, member)
+		} else {
+			f.expr(v, false)
+		}
+	default:
+		f.expr(n.Value, false)
+	}
+	f.expr(n.Slice, false)
+}
+
+// readInstance records member on the instance root.attrs names: an entity a
+// from import brings in, or a typed local or self attribute. Other chains,
+// such as a module attribute, are read without the member.
+func (f *pyFileUses) readInstance(root string, attrs []string, member string) {
+	if b, ok := f.bindings[root]; ok {
+		if b.modules == nil && b.key.name != "" && len(attrs) == 0 {
+			f.readBinding(b, []string{member}, false)
+			return
+		}
+		f.readBinding(b, attrs, false)
+		return
+	}
+	switch {
+	case root == pySelf && len(attrs) == 1:
+		if ref, ok := f.selfAttrs[attrs[0]]; ok {
+			f.readType(ref, member)
+		}
+	case len(attrs) == 0:
+		if ref, ok := f.locals[root]; ok {
+			f.readType(ref, member)
+		}
+	default:
+		f.readChain(root, attrs, false)
+	}
+}
+
+// noteCreated records `c = Container()` and `self.c = Container()`, where
+// Container is an imported class, so members read on c count as members of
+// Container. A callee counts as a class when its name starts with a capital
+// letter, which keeps a factory function's result out.
+func (f *pyFileUses) noteCreated(targets []parser2.Expr, value parser2.Expr) {
+	call, ok := value.(*parser2.Call)
+	if !ok || !pyLooksLikeClass(pyLastName(call.Func)) {
+		return
+	}
+	ref, ok := f.typeRef(call.Func)
+	if !ok {
+		return
+	}
+	for _, t := range targets {
+		switch t := t.(type) {
+		case *parser2.Name:
+			f.locals[t.Id] = ref
+		case *parser2.Attribute:
+			if root, ok := t.Value.(*parser2.Name); ok && root.Id == pySelf {
+				f.selfAttrs[t.Attr] = ref
+			}
+		}
+	}
+}
+
+func pyLooksLikeClass(name string) bool {
+	return name != "" && 'A' <= name[0] && name[0] <= 'Z'
+}
+
 // noteSelfCopy records `self.rt = rt` where rt is a typed parameter.
 func (f *pyFileUses) noteSelfCopy(targets []parser2.Expr, value parser2.Expr) {
 	src, ok := value.(*parser2.Name)
@@ -346,6 +442,7 @@ func (f *pyFileUses) typeRef(annotation parser2.Expr) (pyTypeRef, bool) {
 				return pyTypeRef{key: b.key, attr: a.Attr}, true
 			}
 		}
+		return f.plainImportType(a)
 	case *parser2.Subscript:
 		if nameLooksLike(a.Value, "Optional") {
 			return f.typeRef(a.Slice)
@@ -360,6 +457,23 @@ func (f *pyFileUses) typeRef(annotation parser2.Expr) (pyTypeRef, bool) {
 			if e := pyStringAnnotation(s); e != nil {
 				return f.typeRef(e)
 			}
+		}
+	}
+	return pyTypeRef{}, false
+}
+
+// plainImportType finds the type a.b.Name names after `import a.b`, such as
+// punq.Container after `import punq`.
+func (f *pyFileUses) plainImportType(a *parser2.Attribute) (pyTypeRef, bool) {
+	root, attrs := pyChain(a)
+	b, ok := f.bindings[root]
+	if !ok || b.modules == nil {
+		return pyTypeRef{}, false
+	}
+	for _, m := range b.modules {
+		parts := strings.Split(m, ".")[1:]
+		if len(attrs) == len(parts)+1 && pyHasPrefix(attrs, parts) {
+			return pyTypeRef{key: pyImportKey{module: m}, attr: attrs[len(parts)]}, true
 		}
 	}
 	return pyTypeRef{}, false
@@ -425,8 +539,23 @@ func (f *pyFileUses) expr(e parser2.Expr, typed bool) {
 			f.expr(kw.Value, false)
 		}
 	case *parser2.Subscript:
-		f.expr(n.Value, typed)
-		f.expr(n.Slice, typed)
+		switch {
+		case typed:
+			f.expr(n.Value, true)
+			f.expr(n.Slice, true)
+		case hasName(pyTypingGenerics, pyLastName(n.Value)):
+			// Callable[[Injector], Db] outside an annotation, such as in a
+			// type alias, is still a type expression.
+			f.expr(n.Value, false)
+			f.expr(n.Slice, true)
+		case f.isDIMarker(n.Value):
+			// Provide[Container.db] names a provider for the framework to
+			// inject, so the container is read the way a type is.
+			f.expr(n.Value, false)
+			f.expr(n.Slice, true)
+		default:
+			f.subscript(n, pyGetItem)
+		}
 	default:
 		for _, sub := range pySubExprs(e) {
 			f.expr(sub, typed)
@@ -508,6 +637,44 @@ func (f *pyFileUses) readType(ref pyTypeRef, member string) {
 		return
 	}
 	u.attr(ref.attr).addMember(member)
+}
+
+// pyBuiltinType is Python's type, whose subscript type[Db] names a class.
+const pyBuiltinType = "type"
+
+// pyTypingGenerics are the generic types whose subscript is a type
+// expression wherever it appears, such as Callable[[Injector], Db] in a
+// module-level type alias.
+var pyTypingGenerics = map[string]struct{}{
+	"Callable": {}, "Optional": {}, "Union": {}, "Type": {}, pyBuiltinType: {}, "Annotated": {},
+	"ClassVar": {}, "Final": {}, "List": {}, "list": {}, "Dict": {}, "dict": {},
+	"Tuple": {}, "tuple": {}, "Set": {}, "set": {}, "FrozenSet": {}, "frozenset": {},
+	"Sequence": {}, "Mapping": {}, "Iterable": {}, "Iterator": {}, "Awaitable": {},
+}
+
+// isDIMarker reports a dependency-injector marker such as Provide, or
+// wiring.Provide, imported from dependency_injector.
+func (f *pyFileUses) isDIMarker(e parser2.Expr) bool {
+	name := pyLastName(e)
+	if !hasName(pyDIMarkers, name) {
+		return false
+	}
+	var root string
+	switch v := e.(type) {
+	case *parser2.Name:
+		root = v.Id
+	case *parser2.Attribute:
+		root, _ = pyChain(v)
+	}
+	b, ok := f.bindings[root]
+	if !ok {
+		return false
+	}
+	module := b.key.module
+	if b.modules != nil {
+		module = b.modules[0]
+	}
+	return strings.HasPrefix(module, FrameworkDependencyInjector)
 }
 
 func mark(u *pyEntityUse, typed bool) {

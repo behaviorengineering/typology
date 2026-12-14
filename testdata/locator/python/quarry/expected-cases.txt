@@ -1,0 +1,6 @@
+# source -> target: case [fields]
+quarry/barrows -> lagom: parameter
+quarry/carts -> lagom: root
+quarry/drills -> punq: locator
+quarry/sieves -> lagom: locator
+quarry/wiring -> punq: root

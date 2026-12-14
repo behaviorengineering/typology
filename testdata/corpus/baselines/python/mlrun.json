@@ -1,12 +1,20 @@
 {
   "repo": "mlrun",
   "commit": "6e3a643d10110f5cbf1155121569f06ad6455172",
-  "nodes": 121,
-  "edges": 671,
+  "nodes": 124,
+  "edges": 683,
   "wrongWay": [
     {
       "id": "python:mlrun__datastore__python:mlrun",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__db__python:mlrun",
+      "reason": "container (layer 1) imports outer entrypoint (layer 0)"
+    },
+    {
+      "id": "python:mlrun__launcher__python:mlrun",
+      "reason": "container (layer 1) imports outer entrypoint (layer 0)"
     },
     {
       "id": "python:mlrun__runtimes__python:mlrun",

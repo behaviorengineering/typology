@@ -1,0 +1,7 @@
+# source -> target: case [fields]
+apiary/app -> injector: root
+apiary/frames -> injector: parameter
+apiary/hives -> injector: parameter
+apiary/keepers -> injector: locator
+apiary/smokers -> injector: locator
+apiary/wiring -> injector: root

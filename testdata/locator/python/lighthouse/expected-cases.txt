@@ -1,0 +1,6 @@
+# source -> target: case [fields]
+lighthouse/app -> lighthouse/containers: root
+lighthouse/beacons -> lighthouse/containers: locator
+lighthouse/containers -> dependency_injector: root
+lighthouse/keepers -> dependency_injector: parameter
+lighthouse/keepers -> lighthouse/containers: parameter lamp

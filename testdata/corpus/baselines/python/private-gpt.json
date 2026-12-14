@@ -1,8 +1,8 @@
 {
   "repo": "private-gpt",
   "commit": "80be96c32428589979426c3fc9322275777f7c03",
-  "nodes": 137,
-  "edges": 739,
+  "nodes": 139,
+  "edges": 798,
   "wrongWay": [
     {
       "id": "python:private_gpt__arq__chat__python:private_gpt__arq",
@@ -45,6 +45,10 @@
       "reason": "dto (layer 3) imports outer locator (layer 2)"
     },
     {
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__strategies__python:injector",
+      "reason": "dto calls Injector.get on a container it did not wire"
+    },
+    {
       "id": "python:private_gpt__components__chat__processors__chat_history__memory__strategies__python:private_gpt",
       "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
     },
@@ -83,6 +87,10 @@
     {
       "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__events__models",
       "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__engines__chat__python:injector",
+      "reason": "locator calls Injector.get on a container it did not wire"
     },
     {
       "id": "python:private_gpt__components__engines__chat__python:private_gpt",
@@ -147,6 +155,10 @@
     {
       "id": "python:private_gpt__components__tools__builders__python:private_gpt__server__files",
       "reason": "view (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:private_gpt__components__tools__python:injector",
+      "reason": "locator calls Injector.get on a container it did not wire"
     },
     {
       "id": "python:private_gpt__components__tools__python:private_gpt",

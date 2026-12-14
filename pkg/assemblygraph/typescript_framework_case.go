@@ -11,7 +11,7 @@ import (
 // import that uses none of them, such as one for routes, pipes or
 // exceptions, gets no edge into the NestJS node.
 var nestContainerNames = map[string]struct{}{
-	nestModule: {}, "Injectable": {}, "Inject": {}, "Optional": {}, "NestFactory": {}, "ModuleRef": {},
+	nestModule: {}, nameInjectable: {}, nameInjectType: {}, "Optional": {}, "NestFactory": {}, "ModuleRef": {},
 	"INestApplication": {}, "INestApplicationContext": {},
 }
 
@@ -28,12 +28,12 @@ const nestCreatePrefix = "create"
 // tsLookupMembers are the container members that look a service up.
 var tsLookupMembers = map[string]struct{}{
 	"get": {}, "getAll": {}, "getNamed": {}, "getTagged": {}, "getAsync": {},
-	"resolve": {}, "resolveAll": {},
+	memberResolve: {}, "resolveAll": {},
 }
 
 // tsFrameworkWiringMembers register services into an InversifyJS or
 // tsyringe container, besides any member that starts with register.
-var tsFrameworkWiringMembers = map[string]struct{}{"bind": {}, "rebind": {}, "load": {}, "loadAsync": {}}
+var tsFrameworkWiringMembers = map[string]struct{}{memberBind: {}, "rebind": {}, "load": {}, "loadAsync": {}}
 
 // inversifyWiringValues are the InversifyJS classes whose construction
 // builds or fills a container.
@@ -42,8 +42,8 @@ var inversifyWiringValues = map[string]struct{}{"Container": {}, "ContainerModul
 // tsInjectionNames are the decorators and helpers a class uses to declare
 // what it needs, which make an importer a parameter.
 var tsInjectionNames = map[string]struct{}{
-	"Injectable": {}, "Inject": {}, "Optional": {},
-	"injectable": {}, "inject": {}, "multiInject": {}, "optional": {}, "named": {}, "tagged": {},
+	nameInjectable: {}, nameInjectType: {}, "Optional": {},
+	"injectable": {}, nameInject: {}, "multiInject": {}, "optional": {}, "named": {}, "tagged": {},
 	"singleton": {}, "autoInjectable": {}, "injectAll": {}, "scoped": {}, "registry": {},
 }
 
