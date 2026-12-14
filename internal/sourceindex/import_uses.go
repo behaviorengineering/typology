@@ -28,6 +28,9 @@ type ImportUse struct {
 	// Dot marks a dot import, whose names can't be told apart from the
 	// importer's own.
 	Dot bool `json:"dot,omitempty"`
+	// Typed marks Fields that came from the type checker rather than the
+	// syntax scan, including an empty list it checked.
+	Typed bool `json:"typed,omitempty"`
 }
 
 // importedType is a type from a first-party import, such as rt.Runtime.
