@@ -620,7 +620,7 @@ def timeline_list_title_instruction() -> str:
 			wantRole: sourceindex.RolePrompt,
 		},
 		{
-			name: "container_runtime_hub_python",
+			name: "container_module_singleton_python",
 			files: map[string]string{
 				"src/svc1/__init__.py": "",
 				"src/svc1/svc.py": `class Service1:
@@ -639,8 +639,13 @@ class Runtime:
         self.s1 = Service1()
         self.s2 = Service2()
 
+container = None
+
+
 def init(root: str) -> Runtime:
-    return Runtime()
+    global container
+    container = Runtime()
+    return container
 `,
 			},
 			wantRole: sourceindex.RoleContainer,

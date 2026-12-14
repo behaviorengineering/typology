@@ -700,7 +700,7 @@ func markTypeScriptImport(ev *PackageEvidence, spec string) {
 
 // tsEntryCalls are the functions whose top-level call marks an entry file.
 var tsEntryCalls = map[string]struct{}{
-	"main": {}, tsBootstrap: {}, tsStart: {}, "run": {}, "serve": {}, "NestFactory.create": {},
+	"main": {}, lifecycleBootstrap: {}, lifecycleStart: {}, "run": {}, "serve": {}, "NestFactory.create": {},
 }
 
 // hasTopLevelEntryCall reports whether a file's own statements, not a

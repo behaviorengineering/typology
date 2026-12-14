@@ -214,8 +214,10 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		exportedDecls:   map[string]struct{}{},
 		exportedFuncs:   map[string]struct{}{},
 		exportedMethods: map[string]struct{}{},
+		exportedVars:    map[string]struct{}{},
 		declCalls:       map[string]string{},
 	}
+	accessors := map[string]struct{}{}
 	contract := contractTally{generators: map[string]struct{}{}}
 	uses := map[pyImportKey]*pyRawUse{}
 
@@ -254,11 +256,18 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		}
 		w.src = src
 		w.walk(mod.Body)
+		collectPythonAccessors(mod.Body, accessors)
 		collectPythonImportUses(mod, uses)
 	}
 	ev.ExportedDecls = sortedKeys(w.exportedDecls)
 	ev.ExportedFuncs = sortedKeys(w.exportedFuncs)
 	ev.ExportedMethods = sortedKeys(w.exportedMethods)
+	if len(w.exportedVars) > 0 {
+		ev.ExportedVars = sortedKeys(w.exportedVars)
+	}
+	if len(accessors) > 0 {
+		ev.GlobalAccessors = sortedKeys(accessors)
+	}
 	ev.ExportedBodies = w.bodies
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	if len(w.declCalls) > 0 {
@@ -311,6 +320,7 @@ type pythonWalk struct {
 	exportedDecls   map[string]struct{}
 	exportedFuncs   map[string]struct{}
 	exportedMethods map[string]struct{}
+	exportedVars    map[string]struct{}
 	declCalls       map[string]string
 	bodies          []SymbolBody
 	imports         []pythonImport
@@ -409,6 +419,7 @@ func (w *pythonWalk) assign(target, value parser2.Expr, p parser2.Pos) {
 			w.bodies = append(w.bodies, SymbolBody{Name: t.Id, Kind: symbolBodyValue, Source: snippetAround(w.src, p)})
 		}
 		w.exportedDecls[t.Id] = struct{}{}
+		w.exportedVars[t.Id] = struct{}{}
 		if call, ok := value.(*parser2.Call); ok {
 			if name := exprName(call.Func); name != "" {
 				if _, seen := w.declCalls[t.Id]; !seen {

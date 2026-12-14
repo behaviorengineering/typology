@@ -115,7 +115,7 @@ func tsFrameworkRoot(framework string, use sourceindex.ImportUse, nestModuleWiri
 	}
 	for _, members := range use.Fields {
 		for _, m := range members {
-			if strings.HasPrefix(m, tsRegisterPrefix) || hasName(tsFrameworkWiringMembers, m) {
+			if strings.HasPrefix(m, registerPrefix) || hasName(tsFrameworkWiringMembers, m) {
 				return true
 			}
 		}

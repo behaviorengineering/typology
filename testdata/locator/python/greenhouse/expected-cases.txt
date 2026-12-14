@@ -1,0 +1,10 @@
+# source -> target: case [fields]
+greenhouse/app -> greenhouse/runtime: root
+greenhouse/labels -> greenhouse/runtime: none
+greenhouse/pots -> greenhouse/runtime: locator
+greenhouse/presses -> greenhouse/runtime: root
+greenhouse/seeders -> greenhouse/runtime: locator
+greenhouse/sorters -> greenhouse/runtime: locator
+greenhouse/trays -> greenhouse/runtime: parameter clock,store
+greenhouse/vents -> greenhouse/runtime: parameter clock
+greenhouse/wiring -> greenhouse/runtime: root
