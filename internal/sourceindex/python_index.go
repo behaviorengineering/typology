@@ -41,19 +41,23 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 		byFirst: map[string]string{},
 	}
 	imports := map[string][]pythonImport{} // package path -> imports its files make
+	uses := map[string]map[pyImportKey]*pyRawUse{}
+	modules := map[string]map[string]struct{}{}
 	for _, root := range roots {
 		pkgs, err := listPythonPackages(absRepo, root.Dir)
 		if err != nil {
 			return Index{}, nil, err
 		}
 		for _, pkg := range pkgs {
-			ev, imps, err := scanPythonPackage(absRepo, pkg)
+			ev, imps, raw, err := scanPythonPackage(absRepo, pkg)
 			if err != nil {
 				return Index{}, nil, err
 			}
 			key := normalizePath(ev.Path)
 			index.Packages[key] = ev
 			imports[key] = imps
+			uses[key] = raw
+			modules[key] = pythonModuleStems(pkg.Files)
 			names.add(pkg.Name, key)
 		}
 	}
@@ -64,7 +68,25 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 		ev.UnresolvedRelativeImports = n
 		index.Packages[path] = ev
 	}
+	for path, byTarget := range pythonImportUses(index, graph, uses, names, modules) {
+		ev := index.Packages[path]
+		ev.ImportUses = byTarget
+		index.Packages[path] = ev
+	}
 	return index, graph, nil
+}
+
+// pythonModuleStems returns the module names of a package's files, such as
+// wiring for wiring.py, without __init__.
+func pythonModuleStems(files []string) map[string]struct{} {
+	out := map[string]struct{}{}
+	for _, f := range files {
+		stem := strings.TrimSuffix(filepath.Base(f), filepath.Ext(f))
+		if stem != "__init__" {
+			out[stem] = struct{}{}
+		}
+	}
+	return out
 }
 
 type pythonPkg struct {
@@ -180,7 +202,7 @@ func pythonImportName(search, dir string) (string, error) {
 	return strings.ReplaceAll(filepath.ToSlash(rel), "/", "."), nil
 }
 
-func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []pythonImport, error) {
+func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []pythonImport, map[pyImportKey]*pyRawUse, error) {
 	ev := PackageEvidence{
 		Path:     pkg.RelPath,
 		Name:     pkg.Name,
@@ -195,6 +217,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		declCalls:       map[string]string{},
 	}
 	contract := contractTally{generators: map[string]struct{}{}}
+	uses := map[pyImportKey]*pyRawUse{}
 
 	for _, file := range pkg.Files {
 		if file == pythonMainFile {
@@ -206,13 +229,13 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		abs := filepath.Join(pkg.AbsDir, file)
 		rel, err := filepath.Rel(absRepo, abs)
 		if err != nil {
-			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanPythonPackage", "rel file").
+			return PackageEvidence{}, nil, nil, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanPythonPackage", "rel file").
 				With("file", abs)
 		}
 		ev.Files = append(ev.Files, normalizePath(rel))
 		raw, err := os.ReadFile(abs)
 		if err != nil {
-			return PackageEvidence{}, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanPythonPackage", "read file").
+			return PackageEvidence{}, nil, nil, terrors.Wrap(err, terrors.CodeUnavailable, "sourceindex.scanPythonPackage", "read file").
 				With("file", abs)
 		}
 		src := string(raw)
@@ -231,6 +254,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		}
 		w.src = src
 		w.walk(mod.Body)
+		collectPythonImportUses(mod, uses)
 	}
 	ev.ExportedDecls = sortedKeys(w.exportedDecls)
 	ev.ExportedFuncs = sortedKeys(w.exportedFuncs)
@@ -252,7 +276,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	} else if looksLikeShapePackage(ev) {
 		ev.DeliveryHint = DeliveryDTO
 	}
-	return ev, w.imports, nil
+	return ev, w.imports, uses, nil
 }
 
 // pythonImport is one import a Python file makes, wherever the statement

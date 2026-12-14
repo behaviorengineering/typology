@@ -158,7 +158,8 @@ type PackageEvidence struct {
 	// import paths its fields hold types from, before the first-party filter.
 	serviceBagImports map[string][]string
 	// ImportUses maps each first-party package this one imports, by
-	// repository path, to the names it uses from it. Go and TypeScript.
+	// repository path, to the names it uses from it. Go, Python and
+	// TypeScript.
 	ImportUses map[string]ImportUse `json:"importUses,omitempty"`
 	// GlobalAccessors are exported functions whose body returns a
 	// package-level variable, such as Default returning std. In TypeScript

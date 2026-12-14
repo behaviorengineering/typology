@@ -35,15 +35,15 @@ var nestWiringKeys = map[string]struct{}{"providers": {}, "imports": {}}
 
 // tsFrameworkUses returns what one package uses from each framework it
 // imports, keyed by framework, merging the specifiers of one framework.
-func tsFrameworkUses(uses map[string]*tsSpecUse) map[string]ImportUse {
-	merged := map[string]*tsSpecUse{}
+func tsFrameworkUses(uses map[string]*specUse) map[string]ImportUse {
+	merged := map[string]*specUse{}
 	for spec, u := range uses {
 		fw, ok := tsFrameworkSpecs[spec]
 		if !ok {
 			continue
 		}
 		if merged[fw] == nil {
-			merged[fw] = newTSSpecUse()
+			merged[fw] = newSpecUse()
 		}
 		merged[fw].merge(u)
 	}
