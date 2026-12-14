@@ -34,7 +34,7 @@ type typescriptPkg struct {
 	Files   []string
 	Imports []string
 	// uses holds what the package uses from each import specifier.
-	uses map[string]*tsSpecUse
+	uses map[string]*specUse
 	// codegen holds the GraphQL Code Generator outputs of the package's project.
 	codegen *tsCodegenOutputs
 }
@@ -246,7 +246,7 @@ func keepGeneratedContracts(projectRoot string, pkgs []typescriptPkg) ([]typescr
 // the package uses from each.
 type tsPackageImports struct {
 	specs []string
-	uses  map[string]*tsSpecUse
+	uses  map[string]*specUse
 }
 
 func scanTypeScriptPackage(
@@ -274,7 +274,7 @@ func scanTypeScriptPackage(
 	}
 	var imports []string
 	seenImport := map[string]struct{}{}
-	uses := map[string]*tsSpecUse{}
+	uses := map[string]*specUse{}
 	accessors := map[string]struct{}{}
 	exportedVars := map[string]struct{}{}
 	contract := contractTally{generators: map[string]struct{}{}}
@@ -824,7 +824,7 @@ func collectTypeScriptImportGraph(
 	counts := map[string]tsImportCounts{}
 	uses := map[string]map[string]ImportUse{}
 	for path, pkg := range pkgs {
-		seen := map[string]*tsSpecUse{}
+		seen := map[string]*specUse{}
 		var targets []string
 		for _, spec := range pkg.Imports {
 			res := r.resolve(pkg, spec)
@@ -852,7 +852,7 @@ func collectTypeScriptImportGraph(
 				merged.merge(pkg.uses[spec])
 				continue
 			}
-			merged := newTSSpecUse()
+			merged := newSpecUse()
 			merged.merge(pkg.uses[spec])
 			seen[res.target] = merged
 			targets = append(targets, res.target)
