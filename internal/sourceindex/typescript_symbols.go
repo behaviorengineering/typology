@@ -78,7 +78,7 @@ func collectTSInjectDecorator(n *gts.Node, lang *gts.Language, src []byte, pkgPa
 	var call *gts.Node
 	for i := 0; i < n.NamedChildCount(); i++ {
 		child := n.NamedChild(i)
-		if child != nil && child.Type(lang) == "call_expression" {
+		if child != nil && child.Type(lang) == tsCallExpression {
 			call = child
 			break
 		}
@@ -197,7 +197,7 @@ func walkTSNodeSymbols(
 	switch typ {
 	case "decorator":
 		collectTSInjectDecorator(n, lang, src, pkgPath, relFile)
-	case "class_declaration", "abstract_class_declaration":
+	case tsClassDeclaration, "abstract_class_declaration":
 		for i := 0; i < n.NamedChildCount(); i++ {
 			child := n.NamedChild(i)
 			if child != nil && (child.Type(lang) == "implements_clause" || child.Type(lang) == "class_heritage") {

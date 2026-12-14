@@ -1,0 +1,9 @@
+# source -> target: case [fields]
+src/app -> src/runtime: root
+src/baskets -> src/runtime: parameter clock,store
+src/crates -> src/runtime: locator
+src/labels -> src/runtime: none
+src/pickers -> src/runtime: locator
+src/presses -> src/runtime: root
+src/sorters -> src/runtime: locator
+src/wiring -> src/runtime: root

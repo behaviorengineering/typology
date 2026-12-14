@@ -524,8 +524,11 @@ func hasPromptSignal(ev PackageEvidence) bool {
 }
 
 func hasContainerSignal(ev PackageEvidence) bool {
-	if ev.Language == LangGo {
+	switch ev.Language {
+	case LangGo:
 		return hasGoContainerShape(ev)
+	case LangTypeScript:
+		return hasTSContainerShape(ev)
 	}
 	return hasContainerType(ev) && hasContainerLifecycle(ev)
 }
@@ -1020,14 +1023,19 @@ func promptEvidence(ev PackageEvidence) []string {
 
 // looksLikeContainer reports dependency containers. A Go package qualifies by
 // structure: it keeps a DI framework container it creates, or it exports a
-// named service bag beside a lifecycle function. Python and TypeScript still
-// start from a container-named type, until their own recognisers land.
+// named service bag beside a lifecycle function. A TypeScript package is a
+// module singleton: it exports a container-named binding and a lifecycle
+// function. Python still starts from a container-named type that imports two
+// first-party packages, until its own recogniser lands.
 func looksLikeContainer(ev PackageEvidence, internalOut int) bool {
 	if ev.HasMain || ev.EmbedsStatic || looksLikeHTTPServer(ev, false) || (ev.ImportsGRPC && ev.GRPCServerIdent) {
 		return false
 	}
-	if ev.Language == LangGo {
+	switch ev.Language {
+	case LangGo:
 		return hasGoContainerShape(ev)
+	case LangTypeScript:
+		return hasTSContainerShape(ev)
 	}
 	return internalOut >= 2 && hasContainerType(ev) && hasContainerLifecycle(ev)
 }
@@ -1096,6 +1104,9 @@ func containerEvidence(ev PackageEvidence) []string {
 			evidence = append(evidence, "service_bag")
 		}
 		return evidence
+	}
+	if ev.Language == LangTypeScript {
+		return []string{"container_binding", "container_lifecycle"}
 	}
 	evidence := []string{"container_hub"}
 	if hasContainerType(ev) {

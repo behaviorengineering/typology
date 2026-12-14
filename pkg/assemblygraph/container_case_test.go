@@ -16,28 +16,26 @@ import (
 
 const caseNone = "none"
 
+// expectedCasesFile lists every cable into a fixture's container.
+const expectedCasesFile = "expected-cases.txt"
+
 // Each fixture under testdata/locator is a module with a container, and an
 // expected-cases.txt beside it listing every cable into the container as
-// "source -> target: case [fields]". The test fails on any cable missing from
-// the file, any line with no cable, and any case or field mismatch.
+// "source -> target: case [fields]". A folder without that file, such as
+// typescript, holds one fixture per subfolder. The test fails on any cable
+// missing from the file, any line with no cable, and any case or field
+// mismatch.
 func TestBuild_locatorFixtures(t *testing.T) {
 	t.Parallel()
 	root, err := filepath.Abs(filepath.Join("..", "..", "testdata", "locator"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	entries, err := os.ReadDir(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, entry := range entries {
-		if !entry.IsDir() {
-			continue
-		}
-		dir := filepath.Join(root, entry.Name())
-		t.Run(entry.Name(), func(t *testing.T) {
+	for _, name := range locatorFixtures(t, root) {
+		dir := filepath.Join(root, name)
+		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			want := readExpectedCases(t, filepath.Join(dir, "expected-cases.txt"))
+			want := readExpectedCases(t, filepath.Join(dir, expectedCasesFile))
 			g, err := assemblygraph.Build(assemblygraph.BuildOptions{RepoRoot: dir})
 			if err != nil {
 				t.Fatalf("Build: %v", err)
@@ -47,6 +45,36 @@ func TestBuild_locatorFixtures(t *testing.T) {
 			}
 		})
 	}
+}
+
+// locatorFixtures returns the folders under root, and one level below,
+// that hold an expected-cases file, relative to root.
+func locatorFixtures(t *testing.T, root string) []string {
+	t.Helper()
+	var out []string
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(root, entry.Name(), expectedCasesFile)); err == nil {
+			out = append(out, entry.Name())
+			continue
+		}
+		subs, err := os.ReadDir(filepath.Join(root, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, sub := range subs {
+			if sub.IsDir() {
+				out = append(out, filepath.Join(entry.Name(), sub.Name()))
+			}
+		}
+	}
+	return out
 }
 
 func readExpectedCases(t *testing.T, path string) map[string]string {
@@ -103,7 +131,7 @@ func containerCases(g assemblygraph.Graph) map[string]string {
 
 // containerHarvest is a container at internal/runtime with the accessor
 // Default, imported by Go packages that use it in each way, and by one
-// TypeScript package whose names typology can't read yet.
+// TypeScript package with no record of the names it uses.
 func containerHarvest(uses map[string]sourceindex.ImportUse, roles map[string]string) evidence.Result {
 	const target = "internal/runtime"
 	h := evidence.Result{
@@ -190,6 +218,73 @@ func TestFromHarvest_containerCases(t *testing.T) {
 		}
 		if e.WrongWay != (e.WrongWayReason != "") {
 			t.Errorf("%s: wrongWay %v with reason %q", e.ID, e.WrongWay, e.WrongWayReason)
+		}
+	}
+	if seen != len(wants) {
+		t.Fatalf("saw %d cables into the container, want %d: %+v", seen, len(wants), g.Edges)
+	}
+}
+
+// A TypeScript importer of a module singleton gets its case from the names
+// it uses, and only a locator counts as wrong-way, with the members it reads
+// as the reason. Every importer is a server, on the container's own layer,
+// so the layer rule alone would flag none of them.
+func TestFromHarvest_typeScriptContainerCases(t *testing.T) {
+	t.Parallel()
+	const target = "src/runtime"
+	h := evidence.Result{
+		Graph: map[string][]string{target: {}},
+		Topo: sourceindex.RoleTopology{Packages: []sourceindex.RoleNode{
+			{Path: target, Role: sourceindex.RoleContainer, Confidence: 0.9, Language: sourceindex.LangTypeScript},
+		}},
+		Index: sourceindex.Index{Packages: map[string]sourceindex.PackageEvidence{
+			"typescript:" + target: {
+				Path: target, Language: sourceindex.LangTypeScript,
+				ExportedDecls:   []string{"AppRuntime", "container"},
+				ExportedFuncs:   []string{"createContainer", "currentRuntime"},
+				ExportedVars:    []string{"container"},
+				GlobalAccessors: []string{"currentRuntime"},
+			},
+		}},
+	}
+	uses := map[string]sourceindex.ImportUse{
+		"src/routes":  {Names: []string{"container"}, Fields: map[string][]string{"container": {"db", "get"}}},
+		"src/jobs":    {Names: []string{"currentRuntime"}},
+		"src/setup":   {Names: []string{"container"}, Fields: map[string][]string{"container": {"get", "register"}}},
+		"src/handler": {Names: []string{"AppRuntime"}, Types: []string{"AppRuntime"}, Fields: map[string][]string{"AppRuntime": {"db"}}},
+	}
+	for p, use := range uses {
+		h.Graph[p] = []string{target}
+		h.Topo.Packages = append(h.Topo.Packages, sourceindex.RoleNode{Path: p, Role: sourceindex.RoleHTTPSurface, Confidence: 0.9, Language: sourceindex.LangTypeScript})
+		h.Index.Packages["typescript:"+p] = sourceindex.PackageEvidence{
+			Path: p, Language: sourceindex.LangTypeScript,
+			ImportUses: map[string]sourceindex.ImportUse{target: use},
+		}
+	}
+	type want struct {
+		containerCase, reason string
+		wrongWay              bool
+	}
+	wants := map[string]want{
+		"src/routes":  {assemblygraph.CaseLocator, "server reads container container.db, container.get", true},
+		"src/jobs":    {assemblygraph.CaseLocator, "server reads container currentRuntime()", true},
+		"src/setup":   {containerCase: assemblygraph.CaseRoot},
+		"src/handler": {containerCase: assemblygraph.CaseParameter},
+	}
+	g := assemblygraph.FromHarvest(h)
+	pathByID := map[string]string{}
+	for _, n := range g.Nodes {
+		pathByID[n.ID] = n.Path
+	}
+	seen := 0
+	for _, e := range g.Edges {
+		w, ok := wants[pathByID[e.Source]]
+		if !ok {
+			continue
+		}
+		seen++
+		if got := (want{e.ContainerCase, e.WrongWayReason, e.WrongWay}); got != w {
+			t.Errorf("%s: got %+v, want %+v", e.ID, got, w)
 		}
 	}
 	if seen != len(wants) {

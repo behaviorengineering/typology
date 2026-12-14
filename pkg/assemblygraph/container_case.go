@@ -141,21 +141,28 @@ type containerEdge struct {
 	reason         string
 }
 
-// judgeContainerEdge judges an edge from a Go importer into a container by
-// how the importer uses it. Only a locator edge counts as wrong-way, whatever
-// the layers of its ends, and never when either end is unknown or a
-// contract. It returns judged false when the importer's names can't be read:
-// a non-Go importer, which keeps the layer rule until its own recogniser
-// lands, a dot import, or an import the evidence did not record.
+// judgeContainerEdge judges an edge from a Go or TypeScript importer into a
+// container by how the importer uses it. Only a locator edge counts as
+// wrong-way, whatever the layers of its ends, and never when either end is
+// unknown or a contract. It returns judged false when the importer's names
+// can't be read: a Python importer, which keeps the layer rule until its own
+// recogniser lands, a dot import, or an import the evidence did not record.
 func judgeContainerEdge(src sourceindex.PackageEvidence, srcRole, dest string, tgt sourceindex.PackageEvidence) containerEdge {
-	if src.Language != sourceindex.LangGo {
+	if src.Language != sourceindex.LangGo && src.Language != sourceindex.LangTypeScript {
 		return containerEdge{}
 	}
-	use, ok := importUseFor(src.ImportUses, dest)
+	use, ok := importUseFor(src.ImportUses, dest, src.Language)
 	if !ok || use.Dot {
 		return containerEdge{}
 	}
-	j := judgeContainerUse(use, tgt.GlobalAccessors)
+	var j containerJudgement
+	reads := "calls container accessor"
+	if src.Language == sourceindex.LangTypeScript {
+		j = judgeTSContainerUse(use, tgt)
+		reads = "reads container"
+	} else {
+		j = judgeContainerUse(use, tgt.GlobalAccessors)
+	}
 	out := containerEdge{judged: true, containerCase: j.Case}
 	if j.Case == "" {
 		return out
@@ -170,14 +177,14 @@ func judgeContainerEdge(src sourceindex.PackageEvidence, srcRole, dest string, t
 		}
 	case CaseLocator:
 		out.wrongWay = true
-		out.reason = fmt.Sprintf("%s calls container accessor %s", srcRole, strings.Join(j.Accessors, ", "))
+		out.reason = fmt.Sprintf("%s %s %s", srcRole, reads, strings.Join(j.Accessors, ", "))
 	}
 	return out
 }
 
 // importUseFor finds the importer's record for dest under any of its keys.
-func importUseFor(uses map[string]sourceindex.ImportUse, dest string) (sourceindex.ImportUse, bool) {
-	for _, k := range pathAliases(dest, sourceindex.LangGo) {
+func importUseFor(uses map[string]sourceindex.ImportUse, dest, language string) (sourceindex.ImportUse, bool) {
+	for _, k := range pathAliases(dest, language) {
 		if use, ok := uses[k]; ok {
 			return use, true
 		}

@@ -275,6 +275,8 @@ func scanTypeScriptPackage(
 	var imports []string
 	seenImport := map[string]struct{}{}
 	uses := map[string]*tsSpecUse{}
+	accessors := map[string]struct{}{}
+	exportedVars := map[string]struct{}{}
 	contract := contractTally{generators: map[string]struct{}{}}
 
 	for _, file := range pkg.Files {
@@ -319,6 +321,7 @@ func scanTypeScriptPackage(
 			root := tree.RootNode()
 			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
 			collectTSImportUses(root, lang, raw, uses)
+			collectTSModuleBindings(root, lang, raw, exportedVars, accessors)
 			if hasTopLevelEntryCall(root, lang, raw) {
 				ev.HasMain = true
 			}
@@ -330,6 +333,12 @@ func scanTypeScriptPackage(
 	ev.ExportedDecls = sortedKeys(exportedDecls)
 	ev.ExportedFuncs = sortedKeys(exportedFuncs)
 	ev.ExportedMethods = sortedKeys(exportedMethods)
+	if len(accessors) > 0 {
+		ev.GlobalAccessors = sortedKeys(accessors)
+	}
+	if len(exportedVars) > 0 {
+		ev.ExportedVars = sortedKeys(exportedVars)
+	}
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	if includeBodies {
 		ev.ExportedBodies = exportedBodies
@@ -395,7 +404,7 @@ func walkTSNode(
 	}
 	// A block is a function, method or static body. Declarations inside it
 	// are local, even when the function or class around it is exported.
-	if n.Type(lang) == "statement_block" {
+	if n.Type(lang) == tsStatementBlock {
 		exported = false
 	}
 	if walkTSContainer(n, lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport) {
@@ -434,7 +443,7 @@ func walkTSContainer(
 			markTypeScriptImport(ev, unquoteTSString(srcNode.Text(src)))
 		}
 		return true
-	case "class_declaration", "abstract_class_declaration":
+	case tsClassDeclaration, "abstract_class_declaration":
 		name := tsFieldName(n, lang, src)
 		nextClass := className
 		if name != "" {
@@ -470,7 +479,7 @@ func recordTSShape(
 ) {
 	typ := n.Type(lang)
 	switch typ {
-	case "call_expression":
+	case tsCallExpression:
 		inspectTSCall(n, lang, src, ev, imports, seenImport)
 	case "interface_declaration", "type_alias_declaration", "enum_declaration":
 		name := tsFieldName(n, lang, src)
@@ -482,7 +491,7 @@ func recordTSShape(
 			TypeScriptInterfaceLooksLikeData(n, lang) {
 			ev.JSONTags = true
 		}
-	case "function_declaration", "generator_function_declaration":
+	case tsFunctionDeclaration, "generator_function_declaration":
 		name := tsFieldName(n, lang, src)
 		if exported && name != "" {
 			exportedFuncs[name] = struct{}{}
@@ -498,7 +507,7 @@ func recordTSShape(
 		if name == "main" && className == "" {
 			ev.HasMain = true
 		}
-	case "lexical_declaration", "variable_declaration":
+	case tsLexicalDeclaration, tsVariableDeclaration:
 		if exported {
 			collectTSExportedBindings(n, lang, src, exportedDecls, exportedFuncs, exportedBodies)
 		}
@@ -521,7 +530,7 @@ func collectTSExportedBindings(
 ) {
 	for i := 0; i < n.NamedChildCount(); i++ {
 		child := n.NamedChild(i)
-		if child == nil || child.Type(lang) != "variable_declarator" {
+		if child == nil || child.Type(lang) != tsVariableDeclarator {
 			continue
 		}
 		name := tsFieldName(child, lang, src)
@@ -532,7 +541,7 @@ func collectTSExportedBindings(
 		kind := "value"
 		if value != nil {
 			switch value.Type(lang) {
-			case "arrow_function", "function_expression", "generator_function":
+			case tsArrowFunction, tsFunctionExpression, "generator_function":
 				kind = "func"
 				exportedFuncs[name] = struct{}{}
 			default:
@@ -687,7 +696,7 @@ func markTypeScriptImport(ev *PackageEvidence, spec string) {
 
 // tsEntryCalls are the functions whose top-level call marks an entry file.
 var tsEntryCalls = map[string]struct{}{
-	"main": {}, "bootstrap": {}, "start": {}, "run": {}, "serve": {}, "NestFactory.create": {},
+	"main": {}, tsBootstrap: {}, tsStart: {}, "run": {}, "serve": {}, "NestFactory.create": {},
 }
 
 // hasTopLevelEntryCall reports whether a file's own statements, not a
@@ -718,7 +727,7 @@ func isTSEntryCall(expr *gts.Node, lang *gts.Language, src []byte) bool {
 				return false
 			}
 			expr = expr.NamedChild(expr.NamedChildCount() - 1)
-		case "call_expression":
+		case tsCallExpression:
 			fn := expr.ChildByFieldName("function", lang)
 			if fn == nil {
 				return false
