@@ -49,10 +49,6 @@
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "go:internal__integrations__auth__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__awssecurityhub__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
@@ -121,31 +117,11 @@
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "go:internal__integrations__definitions__googledrive__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__googledrive__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__googleworkspace__go:internal__integrations__registry",
       "reason": "dto (layer 3) imports outer server (layer 1)"
     },
     {
       "id": "go:internal__integrations__definitions__googleworkspace__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__keycloak__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__keycloak__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__keycloak__go:pkg__urlx",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
@@ -162,14 +138,6 @@
     },
     {
       "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__oci__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__oci__go:internal__integrations__types",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {

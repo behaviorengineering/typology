@@ -146,3 +146,60 @@ func TestClassifyPackage_shapeDTOKeepsExportNamedHelpers(t *testing.T) {
 		t.Fatalf("export-named pure helpers want dto, got %+v", topo.Packages)
 	}
 }
+
+func dtoRole(t *testing.T, ev sourceindex.PackageEvidence) bool {
+	t.Helper()
+	topo := sourceindex.BuildRoleTopology(sourceindex.Index{
+		Packages: map[string]sourceindex.PackageEvidence{ev.Path: ev},
+	}, nil)
+	if len(topo.Packages) != 1 {
+		t.Fatalf("topology = %+v", topo.Packages)
+	}
+	return topo.Packages[0].Role == sourceindex.RoleDTO
+}
+
+// Module-level values such as logger and constants, and types with methods
+// that do work, don't count toward the shape. Types whose methods only
+// convert, validate or format their data still do. A Python package that
+// binds a module-level logger is never a shape.
+func TestClassifyPackage_shapeCountsOnlyDataTypes(t *testing.T) {
+	t.Parallel()
+	for name, tc := range map[string]struct {
+		ev   sourceindex.PackageEvidence
+		want bool
+	}{
+		"service with a logger": {sourceindex.PackageEvidence{
+			Path: "shop/search", Language: sourceindex.LangPython, JSONTags: true,
+			ExportedDecls:   []string{"SearchResult", "SearchService", "logger"},
+			ValueDecls:      []string{"logger"},
+			ExportedMethods: []string{"SearchService.close", "SearchService.search"},
+		}, false},
+		"models with conversions": {sourceindex.PackageEvidence{
+			Path: "shop/chunks", Language: sourceindex.LangPython, JSONTags: true,
+			ExportedDecls:   []string{"Chunk", "Page", "SourceType"},
+			ExportedMethods: []string{"Chunk.from_node", "Page.to_dict", "Page.model_copy"},
+		}, true},
+		"runner beside data classes, with a logger": {sourceindex.PackageEvidence{
+			Path: "shop/migrations", Language: sourceindex.LangPython, JSONTags: true,
+			ExportedDecls:   []string{"AppliedMigration", "Migration", "MigrationRunner", "logger"},
+			ValueDecls:      []string{"logger"},
+			DeclCalls:       map[string]string{"logger": "logging.getLogger"},
+			ExportedMethods: []string{"MigrationRunner.run_down", "MigrationRunner.run_up"},
+		}, false},
+		"go types with formatting": {sourceindex.PackageEvidence{
+			Path: "internal/money", JSONTags: true,
+			ExportedDecls:   []string{"Amount", "Currency"},
+			ExportedMethods: []string{"Amount.String", "Currency.MarshalJSON"},
+		}, true},
+		"go constants beside a client": {sourceindex.PackageEvidence{
+			Path: "internal/vault", JSONTags: true,
+			ExportedDecls:   []string{"Client", "DefaultPort", "Secret", "TimeoutSeconds"},
+			ValueDecls:      []string{"DefaultPort", "TimeoutSeconds"},
+			ExportedMethods: []string{"Client.Fetch", "Client.Token"},
+		}, false},
+	} {
+		if got := dtoRole(t, tc.ev); got != tc.want {
+			t.Errorf("%s: dto = %v, want %v", name, got, tc.want)
+		}
+	}
+}

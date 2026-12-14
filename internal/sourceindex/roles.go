@@ -683,10 +683,98 @@ const maxShapeHelperExports = 6
 
 // hasBehaviourEvidence reports code that does work beyond holding data: process
 // execution, file writes, or command-line dispatch. A shape carrier does none of
-// these, so any of them rules the package out of the dto shape, whatever its exports.
+// these, and a Python package that binds a module-level logger does work, so any
+// of them rules the package out of the dto shape, whatever its exports.
 func hasBehaviourEvidence(ev PackageEvidence) bool {
 	return ev.ImportsOsExec || ev.ExportFileWrite || ev.CLIDispatchExport ||
-		ev.CLIFlagParse || ev.CLISubcommand || ev.ConstructorReturnsInterface
+		ev.CLIFlagParse || ev.CLISubcommand || ev.ConstructorReturnsInterface ||
+		hasModuleLogger(ev)
+}
+
+// moduleLoggerCalls are the calls that make a module-level logger, such as
+// logger = logging.getLogger(__name__) or structlog.get_logger().
+var moduleLoggerCalls = map[string]struct{}{"getLogger": {}, "get_logger": {}}
+
+// hasModuleLogger reports a Python package that binds a logger at module
+// level. A package that logs does work, so it is no shape carrier, however
+// many data classes sit beside its behaviour class: in the corpus every
+// Python shape package with a logger held a runner, workflow or factory,
+// and no model package had one.
+func hasModuleLogger(ev PackageEvidence) bool {
+	for _, call := range ev.DeclCalls {
+		name := call
+		if i := strings.LastIndex(call, "."); i >= 0 {
+			name = call[i+1:]
+		}
+		if _, ok := moduleLoggerCalls[name]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// shapeDeclCount counts the declarations that make a package a shape: its
+// exported types, without module-level values such as logger, and without
+// behaviour types, whose methods do more than convert, validate or format
+// their data.
+func shapeDeclCount(ev PackageEvidence) int {
+	skip := behaviourTypes(ev.ExportedMethods)
+	for _, name := range ev.ValueDecls {
+		skip[name] = struct{}{}
+	}
+	n := 0
+	for _, name := range ev.ExportedDecls {
+		if _, ok := skip[name]; !ok {
+			n++
+		}
+	}
+	return n
+}
+
+// behaviourTypes returns the types among methods, each written Type.Method,
+// that have a method beyond a data method such as from_dict, to_json,
+// model_copy, String or Validate.
+func behaviourTypes(methods []string) map[string]struct{} {
+	out := map[string]struct{}{}
+	for _, m := range methods {
+		typ, name, ok := strings.Cut(m, ".")
+		if ok && !isDataMethod(name) {
+			out[typ] = struct{}{}
+		}
+	}
+	return out
+}
+
+// dataMethodPrefixes start the name of a method that converts or validates
+// its type's data: from_dict, to_json, as_kwargs, validate_name, FromProto,
+// ToModel, AsMap, ValidateName.
+var dataMethodPrefixes = []string{"from_", "to_", "as_", "validate_", "From", "To", "As", "Validate"}
+
+// dataMethodNames are the other methods a data type carries: pydantic and
+// dataclass copies and dumps, and Go's formatting and encoding methods.
+var dataMethodNames = map[string]struct{}{
+	"model_copy": {}, "model_dump": {}, "model_dump_json": {}, "model_validate": {},
+	"model_validate_json": {}, "dict": {}, "json": {}, "copy": {}, "validate": {},
+	"String": {}, "GoString": {}, "Error": {}, "MarshalJSON": {}, "UnmarshalJSON": {},
+	"MarshalText": {}, "UnmarshalText": {}, "MarshalYAML": {}, "UnmarshalYAML": {},
+}
+
+func isDataMethod(name string) bool {
+	if _, ok := dataMethodNames[name]; ok {
+		return true
+	}
+	for _, prefix := range dataMethodPrefixes {
+		rest, ok := strings.CutPrefix(name, prefix)
+		if !ok {
+			continue
+		}
+		// Go's To and As need a capital after them, so Token and Assign
+		// stay behaviour.
+		if rest == "" || prefix[len(prefix)-1] == '_' || ('A' <= rest[0] && rest[0] <= 'Z') {
+			return true
+		}
+	}
+	return false
 }
 
 // looksLikeShapePackage reports JSON/type carriers that may export a few helpers.
@@ -714,7 +802,7 @@ func looksLikeShapePackage(ev PackageEvidence) bool {
 	if exportsOrchestration(ev) {
 		return false
 	}
-	decls := len(ev.ExportedDecls)
+	decls := shapeDeclCount(ev)
 	exports := len(ev.ExportedFuncs) + len(ev.ExportedMethods)
 	if exports == 0 {
 		// Type-only package (classic dto). ExportedDecls may still name the structs.

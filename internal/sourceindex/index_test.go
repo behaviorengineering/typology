@@ -195,3 +195,23 @@ func TestBuild_scansFilesAnotherPlatformBuilds(t *testing.T) {
 		t.Fatalf("files = %v, want %v", pkg.Files, wantFiles)
 	}
 }
+
+// Exported vars and consts are ValueDecls; types are not.
+func TestBuild_valueDecls(t *testing.T) {
+	t.Parallel()
+	repo := t.TempDir()
+	mustWrite(t, filepath.Join(repo, "go.mod"), "module example.com/sourceindex\n\ngo 1.26.5\n")
+	mustWrite(t, filepath.Join(repo, "internal", "vault", "vault.go"),
+		"package vault\n\nconst DefaultPort = 8200\n\nvar Timeout = 3\n\ntype Secret struct{}\n")
+	idx, err := sourceindex.Build(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkg, ok := idx.Package("internal/vault")
+	if !ok {
+		t.Fatalf("no internal/vault in %+v", idx.Packages)
+	}
+	if want := []string{"DefaultPort", "Timeout"}; strings.Join(pkg.ValueDecls, ",") != strings.Join(want, ",") {
+		t.Errorf("ValueDecls = %v, want %v", pkg.ValueDecls, want)
+	}
+}
