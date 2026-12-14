@@ -1,0 +1,7 @@
+# source -> target: case [fields]
+src -> tsyringe: root
+src/crusts -> tsyringe: parameter
+src/loaves -> tsyringe: locator
+# src/ovens/oven.spec.mts resolves from the container, but test files are not read.
+src/ovens -> tsyringe: parameter
+src/trays -> tsyringe: root

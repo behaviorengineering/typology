@@ -1,0 +1,8 @@
+# source -> target: case [fields]
+# src/menu imports only routes and exceptions from @nestjs/common, so it gets no edge.
+src -> @nestjs: root
+src/health -> @nestjs: locator
+src/kitchen -> @nestjs: root
+src/oven -> @nestjs: parameter
+src/pantry -> @nestjs: locator
+src/tables -> @nestjs: none
