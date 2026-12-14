@@ -124,6 +124,16 @@ export const legendMarks: MarkEntry[] = [
     ),
   },
   {
+    id: 'advisory',
+    title: 'Runtime advisory',
+    read: 'The package receives the whole runtime as a parameter but reads only a few of its fields. Amber pill; the cable stays gray. Hover the package for the fields and whether the type checker (typed) or name matching (syntax) found them. Never blocks.',
+    sample: (
+      <span className="mark-sample__wiring" aria-hidden style={{ gap: '4px' }}>
+        <span className="pkg-node__advisory-pill">advisory</span>
+      </span>
+    ),
+  },
+  {
     id: 'cycle',
     title: 'Cycle',
     read: 'Packages import each other in a loop. Red border and red cable on Imports.',
@@ -214,7 +224,7 @@ export function MarksLegend() {
         ))}
       </ul>
       <p className="marks-legend__hint">
-        Cycle, mesh, and wrong-way marks show on Imports. Missing binding shows on boundary
+        Cycle, mesh, wrong-way and advisory marks show on Imports. Missing binding shows on boundary
         cables (External dependents / Depends on others).
       </p>
     </div>

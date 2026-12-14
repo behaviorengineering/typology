@@ -12,6 +12,7 @@ import (
 	"charm.land/huh/v2"
 	"golang.org/x/term"
 
+	"github.com/behaviorengineering/typology/pkg/assemblygraph"
 	"github.com/behaviorengineering/typology/pkg/boardregistry"
 	"github.com/behaviorengineering/typology/pkg/catalog"
 )
@@ -210,14 +211,15 @@ func runBoardsRegisterWizard(stdout, stderr io.Writer) int {
 	}
 
 	opts := harvestOpts{
-		Repo:    repoPath,
-		Prefix:  prefix,
-		Module:  module,
-		Catalog: catalogPath,
-		Viewer:  viewerPublic,
-		Label:   label,
-		MakeDef: makeDefault,
-		Source:  repoPath,
+		Repo:      repoPath,
+		Prefix:    prefix,
+		Module:    module,
+		Catalog:   catalogPath,
+		Viewer:    viewerPublic,
+		Label:     label,
+		MakeDef:   makeDefault,
+		Source:    repoPath,
+		Precision: assemblygraph.PrecisionTyped,
 	}
 
 	switch mode {
