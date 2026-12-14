@@ -108,3 +108,70 @@ func TestProject_externalFrameworkHasNoBinding(t *testing.T) {
 		}
 	}
 }
+
+// A TypeScript package's frameworks become nodes keyed in TypeScript. A
+// lookup without wiring is a wrong-way locator whose reason names the
+// lookup, a NestJS import with no container name gets no edge, and a
+// creator or an entrypoint that looks services up is a root.
+func TestFromHarvest_typeScriptFrameworkNodes(t *testing.T) {
+	t.Parallel()
+	ts := func(path string, uses map[string]sourceindex.ImportUse) sourceindex.PackageEvidence {
+		return sourceindex.PackageEvidence{Path: path, Language: sourceindex.LangTypeScript, FrameworkUses: uses}
+	}
+	h := evidence.Result{
+		Graph: map[string][]string{"src/jobs": {}, "src/routes": {}, "src": {}, "scripts": {}},
+		Topo: sourceindex.RoleTopology{Packages: []sourceindex.RoleNode{
+			{Path: "src/jobs", Role: sourceindex.RoleAdapter, Language: sourceindex.LangTypeScript},
+			{Path: "src/routes", Role: sourceindex.RoleHTTPSurface, Language: sourceindex.LangTypeScript},
+			{Path: "src", Role: sourceindex.RoleEntrypoint, Language: sourceindex.LangTypeScript},
+			{Path: "scripts", Role: sourceindex.RoleEntrypoint, Language: sourceindex.LangTypeScript},
+		}},
+		Index: sourceindex.Index{Packages: map[string]sourceindex.PackageEvidence{
+			"typescript:src/jobs": ts("src/jobs", map[string]sourceindex.ImportUse{
+				sourceindex.FrameworkTsyringe: {Names: []string{"container"}, Fields: map[string][]string{"container": {"resolve"}}},
+			}),
+			"typescript:src/routes": ts("src/routes", map[string]sourceindex.ImportUse{
+				sourceindex.FrameworkNestJS: {Names: []string{"Controller", "Get"}},
+			}),
+			"typescript:scripts": ts("scripts", map[string]sourceindex.ImportUse{
+				sourceindex.FrameworkTsyringe: {Names: []string{"container"}, Fields: map[string][]string{"container": {"resolve"}}},
+			}),
+			"typescript:src": ts("src", map[string]sourceindex.ImportUse{
+				sourceindex.FrameworkNestJS: {Names: []string{"NestFactory"}, Fields: map[string][]string{"NestFactory": {"create"}, "INestApplication": {"get"}}},
+			}),
+		}},
+	}
+	g := assemblygraph.FromHarvest(h)
+	type want struct {
+		containerCase, reason string
+		wrongWay              bool
+	}
+	wants := map[string]want{
+		"src__jobs__typescript:tsyringe": {assemblygraph.CaseLocator, "adapter calls container.resolve on a container it did not wire", true},
+		"src__typescript:@nestjs":        {containerCase: assemblygraph.CaseRoot},
+		"scripts__typescript:tsyringe":   {containerCase: assemblygraph.CaseRoot},
+	}
+	external := 0
+	for _, n := range g.Nodes {
+		if n.External {
+			external++
+		}
+	}
+	if external != 2 {
+		t.Fatalf("external nodes = %d, want tsyringe and @nestjs: %+v", external, g.Nodes)
+	}
+	for _, e := range g.Edges {
+		w, ok := wants[e.ID]
+		if !ok {
+			t.Errorf("unexpected edge %s", e.ID)
+			continue
+		}
+		delete(wants, e.ID)
+		if got := (want{e.ContainerCase, e.WrongWayReason, e.WrongWay}); got != w {
+			t.Errorf("%s: got %+v, want %+v", e.ID, got, w)
+		}
+	}
+	if len(wants) > 0 {
+		t.Fatalf("missing edges %v in %+v", wants, g.Edges)
+	}
+}

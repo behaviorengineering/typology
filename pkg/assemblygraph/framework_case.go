@@ -54,11 +54,22 @@ func judgeFrameworkUse(framework string, use sourceindex.ImportUse) containerJud
 	return containerJudgement{}
 }
 
-// frameworkEdge judges an edge from a Go package into a framework node. Only
-// a locator counts as wrong-way, and never from an unknown or contract
+// frameworkEdge judges an edge from a Go or TypeScript package into a
+// framework node. A TypeScript entrypoint that looks services up is a root.
+// Only a locator counts as wrong-way, and never from an unknown or contract
 // package.
-func frameworkEdge(framework, srcRole string, use sourceindex.ImportUse) containerEdge {
+func frameworkEdge(framework string, src sourceindex.PackageEvidence, srcRole string, use sourceindex.ImportUse) containerEdge {
 	j := judgeFrameworkUse(framework, use)
+	format := "%s calls %s on a *dig.Container it did not create"
+	if src.Language == sourceindex.LangTypeScript {
+		j = judgeTSFrameworkUse(framework, use, src.NestModuleWiring)
+		format = "%s calls %s on a container it did not wire"
+		if j.Case == CaseLocator && srcRole == sourceindex.RoleEntrypoint {
+			// An entrypoint that resolves its services is the composition
+			// root: tsyringe resolves injectable classes nobody registered.
+			j = containerJudgement{Case: CaseRoot}
+		}
+	}
 	out := containerEdge{judged: true, containerCase: j.Case}
 	if j.Case == "" {
 		return out
@@ -66,21 +77,24 @@ func frameworkEdge(framework, srcRole string, use sourceindex.ImportUse) contain
 	out.precision = PrecisionSyntax
 	if j.Case == CaseLocator && !isUnknown(srcRole) && !isContract(srcRole) {
 		out.wrongWay = true
-		out.reason = fmt.Sprintf("%s calls %s on a *dig.Container it did not create", srcRole, strings.Join(j.Accessors, ", "))
+		out.reason = fmt.Sprintf(format, srcRole, strings.Join(j.Accessors, ", "))
 	}
 	return out
 }
 
 // addFrameworkNodes adds one external container node for each framework a
-// Go package uses, and an edge from each importer, judged by the names it
-// uses. Importers that only dot-import a framework get an edge without a
-// case. Each importer is listed under its import graph key from keyByID,
+// Go or TypeScript package uses, and an edge from each importer, judged by
+// the names it uses. Importers that only dot-import a framework get an edge
+// without a case, and a NestJS import that uses no container name gets no
+// edge. Each importer is listed under its import graph key from keyByID,
 // the form ImportedBy uses.
 func addFrameworkNodes(nodes []Node, edges []Edge, evByID map[string]sourceindex.PackageEvidence, keyByID map[string]string) ([]Node, []Edge) {
-	importers := map[string][]string{} // framework -> importer ids
+	importers := map[string][]string{} // framework key -> importer ids
+	pathByKey := map[string]string{}
 	for i := range nodes {
 		n := &nodes[i]
-		uses := evByID[n.ID].FrameworkUses
+		src := evByID[n.ID]
+		uses := src.FrameworkUses
 		if len(uses) == 0 {
 			continue
 		}
@@ -91,11 +105,15 @@ func addFrameworkNodes(nodes []Node, edges []Edge, evByID map[string]sourceindex
 		sort.Strings(frameworks)
 		for _, fw := range frameworks {
 			use := uses[fw]
-			tgtKey := frameworkKey(fw)
+			if src.Language == sourceindex.LangTypeScript && !drawsTSFrameworkEdge(fw, use) {
+				continue
+			}
+			tgtKey := frameworkKey(src.Language, fw)
+			pathByKey[tgtKey] = fw
 			tgtID := NormalizeID(tgtKey)
 			var ce containerEdge
 			if !use.Dot {
-				ce = frameworkEdge(fw, n.Role, use)
+				ce = frameworkEdge(fw, src, n.Role, use)
 			}
 			edges = append(edges, Edge{
 				ID:             n.ID + "__" + tgtID,
@@ -111,20 +129,20 @@ func addFrameworkNodes(nodes []Node, edges []Edge, evByID map[string]sourceindex
 			n.Imports = append(n.Imports, tgtKey)
 			sort.Strings(n.Imports)
 			n.OutDegree++
-			importers[fw] = append(importers[fw], keyByID[n.ID])
+			importers[tgtKey] = append(importers[tgtKey], keyByID[n.ID])
 		}
 	}
-	frameworks := make([]string, 0, len(importers))
-	for fw := range importers {
-		frameworks = append(frameworks, fw)
+	keys := make([]string, 0, len(importers))
+	for key := range importers {
+		keys = append(keys, key)
 	}
-	sort.Strings(frameworks)
-	for _, fw := range frameworks {
-		by := importers[fw]
+	sort.Strings(keys)
+	for _, key := range keys {
+		by := importers[key]
 		sort.Strings(by)
 		nodes = append(nodes, Node{
-			ID:         NormalizeID(frameworkKey(fw)),
-			Path:       fw,
+			ID:         NormalizeID(key),
+			Path:       pathByKey[key],
 			InDegree:   len(by),
 			ImportedBy: by,
 			IsLeaf:     true,
@@ -137,8 +155,12 @@ func addFrameworkNodes(nodes []Node, edges []Edge, evByID map[string]sourceindex
 	return nodes, edges
 }
 
-// frameworkKey is a Go package key, such as go:go.uber.org/fx, in the form
-// node imports use.
-func frameworkKey(path string) string {
-	return sourceindex.LangGo + ":" + path
+// frameworkKey is a framework's package key in the importer's language,
+// such as go:go.uber.org/fx or typescript:inversify, in the form node
+// imports use.
+func frameworkKey(language, path string) string {
+	if language == "" {
+		language = sourceindex.LangGo
+	}
+	return language + ":" + path
 }

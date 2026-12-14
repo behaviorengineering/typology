@@ -72,7 +72,7 @@ func appendSymbolFact(pkgPath, relFile string, fact TSSymbolFact) {
 }
 
 func collectTSInjectDecorator(n *gts.Node, lang *gts.Language, src []byte, pkgPath, relFile string) {
-	if n == nil || n.Type(lang) != "decorator" {
+	if n == nil || n.Type(lang) != tsDecorator {
 		return
 	}
 	var call *gts.Node
@@ -195,7 +195,7 @@ func walkTSNodeSymbols(
 	}
 	typ := n.Type(lang)
 	switch typ {
-	case "decorator":
+	case tsDecorator:
 		collectTSInjectDecorator(n, lang, src, pkgPath, relFile)
 	case tsClassDeclaration, "abstract_class_declaration":
 		for i := 0; i < n.NamedChildCount(); i++ {

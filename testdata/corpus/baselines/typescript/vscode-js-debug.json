@@ -1,12 +1,16 @@
 {
   "repo": "vscode-js-debug",
   "commit": "466d5510f891d63128fb2b6e1e9fd1139fff4f1f",
-  "nodes": 32,
-  "edges": 220,
+  "nodes": 33,
+  "edges": 240,
   "wrongWay": [
     {
       "id": "typescript:src__adapter__templates__typescript:src__common",
       "reason": "dto (layer 3) imports outer view (layer 2)"
+    },
+    {
+      "id": "typescript:src__adapter__typescript:inversify",
+      "reason": "config calls Container.get on a container it did not wire"
     }
   ]
 }

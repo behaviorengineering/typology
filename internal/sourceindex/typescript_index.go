@@ -322,6 +322,9 @@ func scanTypeScriptPackage(
 			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
 			collectTSImportUses(root, lang, raw, uses)
 			collectTSModuleBindings(root, lang, raw, exportedVars, accessors)
+			if hasNestModuleWiring(root, lang, raw) {
+				ev.NestModuleWiring = true
+			}
 			if hasTopLevelEntryCall(root, lang, raw) {
 				ev.HasMain = true
 			}
@@ -339,6 +342,7 @@ func scanTypeScriptPackage(
 	if len(exportedVars) > 0 {
 		ev.ExportedVars = sortedKeys(exportedVars)
 	}
+	ev.FrameworkUses = tsFrameworkUses(uses)
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	if includeBodies {
 		ev.ExportedBodies = exportedBodies
@@ -511,7 +515,7 @@ func recordTSShape(
 		if exported {
 			collectTSExportedBindings(n, lang, src, exportedDecls, exportedFuncs, exportedBodies)
 		}
-	case "decorator":
+	case tsDecorator:
 		text := strings.ToLower(n.Text(src))
 		if strings.Contains(text, "get(") || strings.Contains(text, "post(") ||
 			strings.Contains(text, "controller(") || strings.Contains(text, "put(") ||
@@ -1042,11 +1046,24 @@ func isTypeScriptSourceFile(name string) bool {
 	if strings.HasSuffix(name, ".d.ts") {
 		return false
 	}
-	for _, s := range []string{".spec.ts", ".spec.tsx", ".test.ts", ".test.tsx", ".stories.ts", ".stories.tsx"} {
-		if strings.HasSuffix(name, s) {
-			return false
+	for _, ext := range tsSourceExtensions {
+		stem, ok := strings.CutSuffix(name, ext)
+		if !ok {
+			continue
 		}
+		for _, kind := range tsNonSourceKinds {
+			if strings.HasSuffix(stem, kind) {
+				return false
+			}
+		}
+		return true
 	}
-	return strings.HasSuffix(name, ".ts") || strings.HasSuffix(name, ".tsx") ||
-		strings.HasSuffix(name, ".mts") || strings.HasSuffix(name, ".cts")
+	return false
 }
+
+// tsSourceExtensions are the extensions of TypeScript source files.
+var tsSourceExtensions = []string{".ts", ".tsx", ".mts", ".cts"}
+
+// tsNonSourceKinds mark test and story files, such as foo.test.ts or
+// foo.spec.mts, which typology doesn't read as production code.
+var tsNonSourceKinds = []string{".spec", ".test", ".stories"}

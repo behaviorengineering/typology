@@ -1,0 +1,6 @@
+# source -> target: case [fields]
+src -> src/ioc: root
+src/beds -> inversify: locator
+src/ioc -> inversify: root
+src/seeds -> inversify: parameter
+src/watering -> inversify: root

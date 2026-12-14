@@ -170,9 +170,13 @@ type PackageEvidence struct {
 	// export const container = new Container(). TypeScript only.
 	ExportedVars []string `json:"exportedVars,omitempty"`
 	// FrameworkUses maps each dependency injection framework this package
-	// imports (fx, dig or wire), by import path, to the names it uses from
-	// it. Go only.
+	// imports to the names it uses from it: fx, dig or wire by import path
+	// in Go, and @nestjs, inversify or tsyringe in TypeScript, where
+	// @nestjs stands for @nestjs/core and @nestjs/common together.
 	FrameworkUses map[string]ImportUse `json:"frameworkUses,omitempty"`
+	// NestModuleWiring marks a TypeScript package with a NestJS @Module
+	// decorator whose options list providers or imports.
+	NestModuleWiring bool `json:"nestModuleWiring,omitempty"`
 	// importUses holds the parsed files until the index build knows every
 	// first-party package's name.
 	importUses *importUseShapes

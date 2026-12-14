@@ -1,7 +1,16 @@
 {
   "repo": "jina-reader",
   "commit": "a9c8d46c1e4f8a2f4a4fe19e0f154c115d2aa974",
-  "nodes": 14,
-  "edges": 46,
-  "wrongWay": []
+  "nodes": 15,
+  "edges": 56,
+  "wrongWay": [
+    {
+      "id": "typescript:src__services__typescript:tsyringe",
+      "reason": "server calls container.resolve on a container it did not wire"
+    },
+    {
+      "id": "typescript:src__stand-alone__typescript:tsyringe",
+      "reason": "server calls container.resolve on a container it did not wire"
+    }
+  ]
 }
