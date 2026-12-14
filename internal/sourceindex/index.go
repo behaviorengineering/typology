@@ -163,12 +163,12 @@ type PackageEvidence struct {
 	ImportUses map[string]ImportUse `json:"importUses,omitempty"`
 	// GlobalAccessors are exported functions whose body returns a
 	// package-level variable, such as Default returning std. In TypeScript
-	// the variable is a module-level one of the same file, such as
-	// getContainer returning container. Go and TypeScript.
+	// and Python the variable is a module-level one of the same file, such
+	// as getContainer returning container. Go, Python and TypeScript.
 	GlobalAccessors []string `json:"globalAccessors,omitempty"`
 	// ExportedVars are the exported module-level variables of a TypeScript
-	// package that aren't functions, such as container in
-	// export const container = new Container(). TypeScript only.
+	// or Python package that aren't functions or classes, such as container
+	// in export const container = new Container() or container = Runtime().
 	ExportedVars []string `json:"exportedVars,omitempty"`
 	// FrameworkUses maps each dependency injection framework this package
 	// imports to the names it uses from it: fx, dig or wire by import path

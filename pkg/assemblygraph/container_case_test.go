@@ -231,45 +231,94 @@ func TestFromHarvest_containerCases(t *testing.T) {
 // so the layer rule alone would flag none of them.
 func TestFromHarvest_typeScriptContainerCases(t *testing.T) {
 	t.Parallel()
-	const target = "src/runtime"
+	checkSingletonCases(t, sourceindex.LangTypeScript, "src/runtime", sourceindex.PackageEvidence{
+		ExportedDecls:   []string{"AppRuntime", "container"},
+		ExportedFuncs:   []string{"createContainer", "currentRuntime"},
+		ExportedVars:    []string{"container"},
+		GlobalAccessors: []string{"currentRuntime"},
+	}, map[string]singletonCase{
+		"src/routes": {
+			use:  sourceindex.ImportUse{Names: []string{"container"}, Fields: map[string][]string{"container": {"db", "get"}}},
+			want: singletonWant{assemblygraph.CaseLocator, "server reads container container.db, container.get", true},
+		},
+		"src/jobs": {
+			use:  sourceindex.ImportUse{Names: []string{"currentRuntime"}},
+			want: singletonWant{assemblygraph.CaseLocator, "server reads container currentRuntime()", true},
+		},
+		"src/setup": {
+			use:  sourceindex.ImportUse{Names: []string{"container"}, Fields: map[string][]string{"container": {"get", "register"}}},
+			want: singletonWant{containerCase: assemblygraph.CaseRoot},
+		},
+		"src/handler": {
+			use:  sourceindex.ImportUse{Names: []string{"AppRuntime"}, Types: []string{"AppRuntime"}, Fields: map[string][]string{"AppRuntime": {"db"}}},
+			want: singletonWant{containerCase: assemblygraph.CaseParameter},
+		},
+	})
+}
+
+func TestFromHarvest_pythonContainerCases(t *testing.T) {
+	t.Parallel()
+	checkSingletonCases(t, sourceindex.LangPython, "shop/runtime", sourceindex.PackageEvidence{
+		ExportedDecls:   []string{"AppRuntime", "container"},
+		ExportedFuncs:   []string{"init", "get_container"},
+		ExportedVars:    []string{"container"},
+		GlobalAccessors: []string{"get_container"},
+	}, map[string]singletonCase{
+		"shop/routes": {
+			use:  sourceindex.ImportUse{Names: []string{"container"}, Fields: map[string][]string{"container": {"db"}}},
+			want: singletonWant{assemblygraph.CaseLocator, "server reads container container.db", true},
+		},
+		"shop/jobs": {
+			use:  sourceindex.ImportUse{Names: []string{"AppRuntime", "get_container"}, Types: []string{"AppRuntime"}},
+			want: singletonWant{assemblygraph.CaseLocator, "server reads container get_container()", true},
+		},
+		"shop/setup": {
+			use:  sourceindex.ImportUse{Names: []string{"init"}},
+			want: singletonWant{containerCase: assemblygraph.CaseRoot},
+		},
+		"shop/wiring": {
+			use:  sourceindex.ImportUse{Names: []string{"container"}, Fields: map[string][]string{"container": {"register_singleton"}}},
+			want: singletonWant{containerCase: assemblygraph.CaseRoot},
+		},
+		"shop/handler": {
+			use:  sourceindex.ImportUse{Names: []string{"AppRuntime"}, Types: []string{"AppRuntime"}, Fields: map[string][]string{"AppRuntime": {"db"}}},
+			want: singletonWant{containerCase: assemblygraph.CaseParameter},
+		},
+	})
+}
+
+// singletonWant is the judgement expected on one cable into a container.
+type singletonWant struct {
+	containerCase, reason string
+	wrongWay              bool
+}
+
+// singletonCase is one importer of a module singleton: its record of names
+// and the judgement expected on its cable.
+type singletonCase struct {
+	use  sourceindex.ImportUse
+	want singletonWant
+}
+
+// checkSingletonCases builds a harvest with one container at target, whose
+// evidence is tgt, and one server importer per case, then checks each cable.
+func checkSingletonCases(t *testing.T, lang, target string, tgt sourceindex.PackageEvidence, cases map[string]singletonCase) {
+	t.Helper()
+	tgt.Path, tgt.Language = target, lang
 	h := evidence.Result{
 		Graph: map[string][]string{target: {}},
 		Topo: sourceindex.RoleTopology{Packages: []sourceindex.RoleNode{
-			{Path: target, Role: sourceindex.RoleContainer, Confidence: 0.9, Language: sourceindex.LangTypeScript},
+			{Path: target, Role: sourceindex.RoleContainer, Confidence: 0.9, Language: lang},
 		}},
-		Index: sourceindex.Index{Packages: map[string]sourceindex.PackageEvidence{
-			"typescript:" + target: {
-				Path: target, Language: sourceindex.LangTypeScript,
-				ExportedDecls:   []string{"AppRuntime", "container"},
-				ExportedFuncs:   []string{"createContainer", "currentRuntime"},
-				ExportedVars:    []string{"container"},
-				GlobalAccessors: []string{"currentRuntime"},
-			},
-		}},
+		Index: sourceindex.Index{Packages: map[string]sourceindex.PackageEvidence{lang + ":" + target: tgt}},
 	}
-	uses := map[string]sourceindex.ImportUse{
-		"src/routes":  {Names: []string{"container"}, Fields: map[string][]string{"container": {"db", "get"}}},
-		"src/jobs":    {Names: []string{"currentRuntime"}},
-		"src/setup":   {Names: []string{"container"}, Fields: map[string][]string{"container": {"get", "register"}}},
-		"src/handler": {Names: []string{"AppRuntime"}, Types: []string{"AppRuntime"}, Fields: map[string][]string{"AppRuntime": {"db"}}},
-	}
-	for p, use := range uses {
+	for p, c := range cases {
 		h.Graph[p] = []string{target}
-		h.Topo.Packages = append(h.Topo.Packages, sourceindex.RoleNode{Path: p, Role: sourceindex.RoleHTTPSurface, Confidence: 0.9, Language: sourceindex.LangTypeScript})
-		h.Index.Packages["typescript:"+p] = sourceindex.PackageEvidence{
-			Path: p, Language: sourceindex.LangTypeScript,
-			ImportUses: map[string]sourceindex.ImportUse{target: use},
+		h.Topo.Packages = append(h.Topo.Packages, sourceindex.RoleNode{Path: p, Role: sourceindex.RoleHTTPSurface, Confidence: 0.9, Language: lang})
+		h.Index.Packages[lang+":"+p] = sourceindex.PackageEvidence{
+			Path: p, Language: lang,
+			ImportUses: map[string]sourceindex.ImportUse{target: c.use},
 		}
-	}
-	type want struct {
-		containerCase, reason string
-		wrongWay              bool
-	}
-	wants := map[string]want{
-		"src/routes":  {assemblygraph.CaseLocator, "server reads container container.db, container.get", true},
-		"src/jobs":    {assemblygraph.CaseLocator, "server reads container currentRuntime()", true},
-		"src/setup":   {containerCase: assemblygraph.CaseRoot},
-		"src/handler": {containerCase: assemblygraph.CaseParameter},
 	}
 	g := assemblygraph.FromHarvest(h)
 	pathByID := map[string]string{}
@@ -278,16 +327,16 @@ func TestFromHarvest_typeScriptContainerCases(t *testing.T) {
 	}
 	seen := 0
 	for _, e := range g.Edges {
-		w, ok := wants[pathByID[e.Source]]
+		c, ok := cases[pathByID[e.Source]]
 		if !ok {
 			continue
 		}
 		seen++
-		if got := (want{e.ContainerCase, e.WrongWayReason, e.WrongWay}); got != w {
-			t.Errorf("%s: got %+v, want %+v", e.ID, got, w)
+		if got := (singletonWant{e.ContainerCase, e.WrongWayReason, e.WrongWay}); got != c.want {
+			t.Errorf("%s: got %+v, want %+v", e.ID, got, c.want)
 		}
 	}
-	if seen != len(wants) {
-		t.Fatalf("saw %d cables into the container, want %d: %+v", seen, len(wants), g.Edges)
+	if seen != len(cases) {
+		t.Fatalf("saw %d cables into the container, want %d: %+v", seen, len(cases), g.Edges)
 	}
 }

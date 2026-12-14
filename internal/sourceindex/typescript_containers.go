@@ -6,22 +6,39 @@ import (
 	"unicode/utf8"
 )
 
-// tsContainerWords are the words a TypeScript container binding is named
-// by, or ends in, in any case.
-var tsContainerWords = []string{"container", "runtime"}
+// containerWords are the words a TypeScript or Python container binding is
+// named by, or ends in, in any case.
+var containerWords = []string{"container", "runtime"}
 
-// The lifecycle functions that boot or start a container. A top-level call
-// to either also marks an entrypoint.
+// The lifecycle functions that boot or start a container, in TypeScript and
+// Python. A top-level TypeScript call to bootstrap or start also marks an
+// entrypoint.
 const (
-	tsBootstrap = "bootstrap"
-	tsStart     = "start"
+	lifecycleBootstrap = "bootstrap"
+	lifecycleStart     = "start"
+	lifecycleBoot      = "boot"
 )
+
+// containerLifecycleNames are the functions that start or stop a
+// container in both TypeScript and Python.
+var containerLifecycleNames = []string{
+	"init", "initialize", lifecycleBootstrap, lifecycleBoot, lifecycleStart, "shutdown",
+}
+
+// lifecycleSet returns the shared lifecycle names and the given extra ones.
+func lifecycleSet(extra ...string) map[string]struct{} {
+	out := map[string]struct{}{}
+	for _, names := range [][]string{containerLifecycleNames, extra} {
+		for _, n := range names {
+			out[n] = struct{}{}
+		}
+	}
+	return out
+}
 
 // tsLifecycleNames are the functions that start or stop a TypeScript
 // container besides a creator such as createContainer.
-var tsLifecycleNames = map[string]struct{}{
-	"init": {}, "initialize": {}, tsBootstrap: {}, "boot": {}, tsStart: {}, "shutdown": {}, "setDefault": {},
-}
+var tsLifecycleNames = lifecycleSet("setDefault")
 
 // tsCreatorPrefixes start the name of a function that builds a container,
 // such as createContainer or buildRuntime.
@@ -32,7 +49,7 @@ var tsCreatorPrefixes = []string{"create", "build", "make"}
 // appContainer or AppRuntime.
 func IsTypeScriptContainerName(name string) bool {
 	lower := strings.ToLower(name)
-	for _, w := range tsContainerWords {
+	for _, w := range containerWords {
 		if strings.HasSuffix(lower, w) {
 			return true
 		}

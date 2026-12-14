@@ -141,27 +141,29 @@ type containerEdge struct {
 	reason         string
 }
 
-// judgeContainerEdge judges an edge from a Go or TypeScript importer into a
-// container by how the importer uses it. Only a locator edge counts as
-// wrong-way, whatever the layers of its ends, and never when either end is
-// unknown or a contract. It returns judged false when the importer's names
-// can't be read: a Python importer, which keeps the layer rule until its own
-// recogniser lands, a dot import, or an import the evidence did not record.
+// judgeContainerEdge judges an edge from a Go, Python or TypeScript importer
+// into a container by how the importer uses it. Only a locator edge counts
+// as wrong-way, whatever the layers of its ends, and never when either end
+// is unknown or a contract. It returns judged false when the importer's
+// names can't be read: a dot import, or an import the evidence did not
+// record.
 func judgeContainerEdge(src sourceindex.PackageEvidence, srcRole, dest string, tgt sourceindex.PackageEvidence) containerEdge {
-	if src.Language != sourceindex.LangGo && src.Language != sourceindex.LangTypeScript {
-		return containerEdge{}
-	}
 	use, ok := importUseFor(src.ImportUses, dest, src.Language)
 	if !ok || use.Dot {
 		return containerEdge{}
 	}
 	var j containerJudgement
-	reads := "calls container accessor"
-	if src.Language == sourceindex.LangTypeScript {
-		j = judgeTSContainerUse(use, tgt)
-		reads = "reads container"
-	} else {
+	reads := "reads container"
+	switch src.Language {
+	case sourceindex.LangGo:
 		j = judgeContainerUse(use, tgt.GlobalAccessors)
+		reads = "calls container accessor"
+	case sourceindex.LangTypeScript:
+		j = judgeTSContainerUse(use, tgt)
+	case sourceindex.LangPython:
+		j = judgePyContainerUse(use, tgt)
+	default:
+		return containerEdge{}
 	}
 	out := containerEdge{judged: true, containerCase: j.Case}
 	if j.Case == "" {
