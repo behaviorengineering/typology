@@ -145,7 +145,7 @@ typology assembly-graph REPO --catalog PATH --all-slices --out-dir DIR
 - Arrow direction: **importer → imported**
 - Click a package to detangle its 1-hop neighborhood; click canvas to restore
 - Layers filter role-kind cables (`imports`, `fills_dto`, …); default layer is Imports
-- Risk marks: cycles, mesh density, wrong-way role-layer cables
+- Risk marks: cycles, mesh density, wrong-way role-layer cables, and an amber `advisory` pill on a package whose parameter cable receives the whole runtime (hover for the fields it reads and their precision)
 - Boundary stubs and missing-binding cables appear on slice-projected boards
 - Layout, selection, and cable nudges are saved per board id in localStorage
 - Repo filter groups the board switcher when `boards[].repo` is set

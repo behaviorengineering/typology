@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { Handle, Position, type NodeProps, type Node } from '@xyflow/react'
 import { InboundSocket } from './PlugGlyph'
+import type { AdvisoryRef } from './risks'
 import { stubMetaLabel } from './scope'
 
 export type PortRef = {
@@ -22,6 +23,8 @@ export type PackageNodeData = {
   inCycle: boolean
   inMesh: boolean
   wrongWay: boolean
+  /** Parameter cables out of this package that receive the whole runtime. */
+  advisories: AdvisoryRef[]
   role: string
   roleConfidence?: number
   modifiers: string[]
@@ -168,6 +171,42 @@ function PackageRolloverPanel({
         </div>
       ) : null}
 
+      {data.advisories.length > 0 ? (
+        <div className="pkg-rollover__section">
+          <div className="pkg-rollover__subhead">Runtime Advisories</div>
+          {data.advisories.map((adv) => (
+            <div key={adv.edgeId} className="pkg-rollover__advisory-row">
+              <span className="pkg-rollover__surface-label">→ {adv.target}</span>
+              <div className="pkg-rollover__chips">
+                {adv.fields.length > 0 ? (
+                  adv.fields.map((f) => (
+                    <code key={f} className="pkg-rollover__code-chip">
+                      {f}
+                    </code>
+                  ))
+                ) : (
+                  <span className="pkg-rollover__fallback">no fields read</span>
+                )}
+              </div>
+              <span
+                className={`pkg-rollover__precision pkg-rollover__precision--${adv.precision}`}
+                title={
+                  adv.precision === 'typed'
+                    ? 'Fields resolved by the type checker'
+                    : 'Fields matched by name; read the code to confirm them'
+                }
+              >
+                {adv.precision}
+              </span>
+            </div>
+          ))}
+          <div className="pkg-rollover__advisory-note">
+            Receives the whole runtime but reads only these fields. Pass just these services in
+            when this package is changed.
+          </div>
+        </div>
+      ) : null}
+
       {(data.exportedDecls && data.exportedDecls.length > 0) ||
       (data.exportedFuncs && data.exportedFuncs.length > 0) ? (
         <div className="pkg-rollover__section">
@@ -291,6 +330,7 @@ function PackageNodeView({ data }: NodeProps<PackageFlowNode>) {
     data.inCycle ? 'cycle' : '',
     data.wrongWay ? 'wrong-way' : '',
     data.inMesh ? 'mesh' : '',
+    data.advisories.length > 0 ? 'advisory' : '',
   ].filter(Boolean)
 
   return (
@@ -328,8 +368,16 @@ function PackageNodeView({ data }: NodeProps<PackageFlowNode>) {
               marks.length > 0 ? ` · ${marks.join(' · ')}` : ''
             }`}
       </div>
-      {data.modifiers.length > 0 ? (
-        <div className="pkg-node__modifiers" aria-label="Secondary role modifiers">
+      {data.modifiers.length > 0 || data.advisories.length > 0 ? (
+        <div className="pkg-node__modifiers" aria-label="Secondary role modifiers and advisories">
+          {data.advisories.length > 0 ? (
+            <span
+              className="pkg-node__advisory-pill"
+              title={`Receives the whole runtime through ${data.advisories.length} cable(s); hover for the fields it reads`}
+            >
+              advisory
+            </span>
+          ) : null}
           {data.modifiers.map((modifier) => (
             <span
               key={modifier}

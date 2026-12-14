@@ -29,12 +29,32 @@ export type GraphEdge = {
   wrongWayReason?: string
   bindingStatus?: 'declared' | 'missing' | string
   boundaryKind?: string
+  /** A cable with an unknown role at either end; never counts as wrong-way. */
+  unclassified?: boolean
+  /** A cable with a generated API package at either end; never counts as wrong-way. */
+  contract?: boolean
+  /** How the source uses a container it imports: locator, root or parameter. */
+  containerCase?: 'locator' | 'root' | 'parameter' | string
+  /** Set on a parameter cable that receives the whole runtime: whole_runtime. */
+  advisory?: 'whole_runtime' | string
+  /** The runtime fields and methods the source reads through the cable. */
+  advisoryFields?: string[]
+  /** Where advisoryFields came from: syntax (name matching) or typed (type checker). */
+  precision?: 'syntax' | 'typed' | string
+}
+
+export type GraphUnread = {
+  parseFailures?: number
+  skippedFolderImports?: number
+  unresolvedAliasImports?: number
+  unresolvedRelativeImports?: number
 }
 
 export type PackageGraph = {
   nodes: GraphNode[]
   edges: GraphEdge[]
   slice?: string
+  unread?: GraphUnread
 }
 
 export function pathToId(path: string): string {

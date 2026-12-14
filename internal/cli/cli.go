@@ -456,15 +456,11 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 	for i := 0; i < len(rest); i++ {
 		switch rest[i] {
 		case "--precision":
-			if i+1 >= len(rest) {
-				_, _ = fmt.Fprintln(stderr, "assembly-graph: --precision requires typed or syntax")
+			p, ok := precisionArg(stderr, "assembly-graph", rest, i)
+			if !ok {
 				return 2
 			}
-			precision = rest[i+1]
-			if precision != assemblygraph.PrecisionTyped && precision != assemblygraph.PrecisionSyntax {
-				_, _ = fmt.Fprintf(stderr, "assembly-graph: --precision must be typed or syntax, not %q\n", precision)
-				return 2
-			}
+			precision = p
 			i++
 		case "--module":
 			if i+1 >= len(rest) {
@@ -533,7 +529,7 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "assembly-graph: %v\n", err)
 		return 1
 	}
-	_, _ = fmt.Fprintln(stdout, precisionLine(g.TypedLoad))
+	_, _ = fmt.Fprintln(stdout, precisionLine("assembly-graph", g.TypedLoad))
 
 	if sliceID == "" && !allSlices {
 		if err := assemblygraph.WriteJSON(outPath, g); err != nil {
@@ -989,14 +985,29 @@ func repoRootFromCatalogPath(catalogPath string) (string, error) {
 	return root, nil
 }
 
+// precisionArg reads the value after --precision at args[i] and reports a
+// missing or unknown value on stderr, prefixed with cmd.
+func precisionArg(stderr io.Writer, cmd string, args []string, i int) (string, bool) {
+	if i+1 >= len(args) {
+		_, _ = fmt.Fprintf(stderr, "%s: --precision requires typed or syntax\n", cmd)
+		return "", false
+	}
+	p := args[i+1]
+	if p != assemblygraph.PrecisionTyped && p != assemblygraph.PrecisionSyntax {
+		_, _ = fmt.Fprintf(stderr, "%s: --precision must be typed or syntax, not %q\n", cmd, p)
+		return "", false
+	}
+	return p, true
+}
+
 // precisionLine says how the advisory fields were read: from the syntax tree
 // only, or from the type checker, with the packages that kept the syntax
 // result and why.
-func precisionLine(t *assemblygraph.TypedLoad) string {
+func precisionLine(cmd string, t *assemblygraph.TypedLoad) string {
 	if t == nil {
-		return "assembly-graph: precision syntax (typed load skipped)"
+		return cmd + ": precision syntax (typed load skipped)"
 	}
-	line := fmt.Sprintf("assembly-graph: precision typed for %d packages", t.Typed)
+	line := fmt.Sprintf("%s: precision typed for %d packages", cmd, t.Typed)
 	if total := t.FallbackTotal(); total > 0 {
 		reasons := make([]string, 0, len(t.Fallback))
 		for reason, n := range t.Fallback {
