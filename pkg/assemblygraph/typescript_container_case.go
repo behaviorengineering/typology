@@ -13,7 +13,7 @@ const tsDefaultImport = "default"
 // singletonRegistrationNames are the members and functions that register
 // services into a TypeScript or Python container, besides any name that
 // starts with register, such as registerSingleton or register_singleton.
-var singletonRegistrationNames = map[string]struct{}{"bind": {}, "provide": {}}
+var singletonRegistrationNames = map[string]struct{}{memberBind: {}, "provide": {}}
 
 // registerPrefix starts the name of a registration member such as register,
 // registerSingleton or register_singleton.

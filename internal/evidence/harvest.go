@@ -198,6 +198,10 @@ func mergeIndex(dst sourceindex.Index, src sourceindex.Index) {
 
 func mergeGraph(dst map[string][]string, src map[string][]string) {
 	for from, tos := range src {
+		if _, ok := dst[from]; !ok {
+			// Keep a package with no first-party imports that src lists.
+			dst[from] = nil
+		}
 		seen := map[string]struct{}{}
 		for _, t := range dst[from] {
 			seen[t] = struct{}{}

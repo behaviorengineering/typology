@@ -46,7 +46,7 @@ var creatorNames = map[string]struct{}{
 // registrationNames are functions that register services into a container
 // or run functions with services from it, as fx.Provide and fx.Invoke do.
 var registrationNames = map[string]struct{}{
-	"Provide": {}, "Invoke": {}, "Run": {}, "Register": {}, "Singleton": {},
+	nameProvide: {}, "Invoke": {}, "Run": {}, "Register": {}, "Singleton": {},
 }
 
 // containerJudgement is what typology reads from how one importer uses one

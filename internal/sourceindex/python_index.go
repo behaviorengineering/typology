@@ -73,6 +73,20 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 		ev.ImportUses = byTarget
 		index.Packages[path] = ev
 	}
+	for path, raw := range uses {
+		fw := pyFrameworkUses(raw, names.byFirst)
+		if fw == nil {
+			continue
+		}
+		ev := index.Packages[path]
+		ev.FrameworkUses = fw
+		index.Packages[path] = ev
+		if _, ok := graph[path]; !ok {
+			// A package whose only imports are frameworks still needs a
+			// node, so the assembly graph can draw its framework edges.
+			graph[path] = nil
+		}
+	}
 	return index, graph, nil
 }
 
@@ -218,6 +232,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		declCalls:       map[string]string{},
 	}
 	accessors := map[string]struct{}{}
+	containerClasses := map[string]struct{}{}
 	contract := contractTally{generators: map[string]struct{}{}}
 	uses := map[pyImportKey]*pyRawUse{}
 
@@ -257,6 +272,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		w.src = src
 		w.walk(mod.Body)
 		collectPythonAccessors(mod.Body, accessors)
+		collectPythonContainerClasses(mod.Body, containerClasses)
 		collectPythonImportUses(mod, uses)
 	}
 	ev.ExportedDecls = sortedKeys(w.exportedDecls)
@@ -267,6 +283,9 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	}
 	if len(accessors) > 0 {
 		ev.GlobalAccessors = sortedKeys(accessors)
+	}
+	if len(containerClasses) > 0 {
+		ev.ContainerClasses = sortedKeys(containerClasses)
 	}
 	ev.ExportedBodies = w.bodies
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()

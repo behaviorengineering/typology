@@ -1,9 +1,13 @@
 {
   "repo": "flux0",
   "commit": "8d04176642b091ddb5c5020486f353d4e824460b",
-  "nodes": 26,
-  "edges": 58,
+  "nodes": 28,
+  "edges": 62,
   "wrongWay": [
+    {
+      "id": "python:packages__api__src__flux0_api__python:lagom",
+      "reason": "server calls Container.__getitem__ on a container it did not wire"
+    },
     {
       "id": "python:packages__api__src__flux0_api__python:packages__core__src__flux0_core",
       "reason": "server (layer 1) imports outer entrypoint (layer 0)"

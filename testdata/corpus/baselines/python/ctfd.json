@@ -1,9 +1,37 @@
 {
   "repo": "ctfd",
   "commit": "794de5d3bb366118673a39bb5467f48f3c289983",
-  "nodes": 55,
-  "edges": 284,
+  "nodes": 56,
+  "edges": 309,
   "wrongWay": [
+    {
+      "id": "python:CTFd__admin__python:flask",
+      "reason": "server calls current_app.app_context, current_app.root_path on a container it did not wire"
+    },
+    {
+      "id": "python:CTFd__api__python:flask",
+      "reason": "server calls current_app.config on a container it did not wire"
+    },
+    {
+      "id": "python:CTFd__api__v1__python:flask",
+      "reason": "server calls current_app.events_manager on a container it did not wire"
+    },
+    {
+      "id": "python:CTFd__cli__python:flask",
+      "reason": "server calls current_app.root_path on a container it did not wire"
+    },
+    {
+      "id": "python:CTFd__events__python:flask",
+      "reason": "server calls current_app.events_manager on a container it did not wire"
+    },
+    {
+      "id": "python:CTFd__plugins__python:flask",
+      "reason": "server calls current_app.add_url_rule, current_app.admin_plugin_menu_bar, current_app.admin_plugin_scripts, current_app.admin_plugin_stylesheets, current_app.config, current_app.db, current_app.jinja_env, current_app.overridden_functions, current_app.plugin_menu_bar, current_app.plugin_scripts, current_app.plugin_stylesheets, current_app.plugins_dir on a container it did not wire"
+    },
+    {
+      "id": "python:CTFd__python:flask",
+      "reason": "server calls current_app.app_context, current_app.config, current_app.root_path on a container it did not wire"
+    },
     {
       "id": "python:CTFd__utils__exports__python:CTFd",
       "reason": "export (layer 2) imports outer server (layer 1)"
@@ -11,6 +39,10 @@
     {
       "id": "python:CTFd__utils__exports__python:CTFd__plugins",
       "reason": "export (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:CTFd__utils__exports__python:flask",
+      "reason": "export calls current_app.config, current_app.db, current_app.overridden_functions, current_app.root_path on a container it did not wire"
     }
   ]
 }

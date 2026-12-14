@@ -1,0 +1,4 @@
+# source -> target: case [fields]
+# teahouse/server builds FastAPI() and teahouse/cups reads Flask's g, so neither gets an edge.
+teahouse/kettles -> flask: locator
+teahouse/routes -> fastapi: parameter

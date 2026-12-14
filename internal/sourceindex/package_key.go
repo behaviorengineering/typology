@@ -57,8 +57,13 @@ func WithLanguageKeys(idx Index, graph map[string][]string) (Index, map[string][
 			seen[nt] = struct{}{}
 			next = append(next, nt)
 		}
-		if len(next) > 0 {
+		switch {
+		case len(next) > 0:
 			outGraph[nf] = next
+		case len(out.Packages[nf].FrameworkUses) > 0:
+			// A package whose only imports are frameworks keeps its entry,
+			// so the assembly graph can draw its framework edges.
+			outGraph[nf] = nil
 		}
 	}
 	return out, outGraph

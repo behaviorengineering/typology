@@ -43,11 +43,12 @@ func IsPythonContainerLifecycle(name string) bool {
 	return false
 }
 
-// hasPyContainerShape reports a Python module singleton: the package binds a
-// container-named instance at module level, or exports a global accessor
-// named for one, beside a lifecycle function.
+// hasPyContainerShape reports a Python container: a module singleton, where
+// the package binds a container-named instance at module level, or exports a
+// global accessor named for one, beside a lifecycle function; or a class
+// that subclasses a dependency-injector container.
 func hasPyContainerShape(ev PackageEvidence) bool {
-	return hasPyContainerBinding(ev) && hasPyContainerLifecycle(ev)
+	return len(ev.ContainerClasses) > 0 || hasPyContainerBinding(ev) && hasPyContainerLifecycle(ev)
 }
 
 func hasPyContainerBinding(ev PackageEvidence) bool {

@@ -17,7 +17,7 @@ const digContainerType = "Container"
 // makes one of them is a composition root.
 var frameworkWiring = map[string]map[string]struct{}{
 	sourceindex.FrameworkFx: {
-		"New": {}, "Provide": {}, "Invoke": {}, "Options": {}, "Module": {}, "Supply": {},
+		"New": {}, nameProvide: {}, "Invoke": {}, "Options": {}, "Module": {}, "Supply": {},
 		"Decorate": {}, "Replace": {}, "Annotate": {}, "Populate": {}, "Extract": {}, "Error": {},
 	},
 	sourceindex.FrameworkWire: {
@@ -54,19 +54,25 @@ func judgeFrameworkUse(framework string, use sourceindex.ImportUse) containerJud
 	return containerJudgement{}
 }
 
-// frameworkEdge judges an edge from a Go or TypeScript package into a
-// framework node. A TypeScript entrypoint that looks services up is a root.
-// Only a locator counts as wrong-way, and never from an unknown or contract
-// package.
+// frameworkEdge judges an edge from a Go, Python or TypeScript package into
+// a framework node. A Python or TypeScript entrypoint that looks services up
+// is a root. Only a locator counts as wrong-way, and never from an unknown
+// or contract package.
 func frameworkEdge(framework string, src sourceindex.PackageEvidence, srcRole string, use sourceindex.ImportUse) containerEdge {
 	j := judgeFrameworkUse(framework, use)
 	format := "%s calls %s on a *dig.Container it did not create"
-	if src.Language == sourceindex.LangTypeScript {
-		j = judgeTSFrameworkUse(framework, use, src.NestModuleWiring)
+	switch src.Language {
+	case sourceindex.LangTypeScript, sourceindex.LangPython:
+		if src.Language == sourceindex.LangTypeScript {
+			j = judgeTSFrameworkUse(framework, use, src.NestModuleWiring)
+		} else {
+			j = judgePyFrameworkUse(framework, use)
+		}
 		format = "%s calls %s on a container it did not wire"
 		if j.Case == CaseLocator && srcRole == sourceindex.RoleEntrypoint {
 			// An entrypoint that resolves its services is the composition
-			// root: tsyringe resolves injectable classes nobody registered.
+			// root: tsyringe and injector resolve injectable classes nobody
+			// registered.
 			j = containerJudgement{Case: CaseRoot}
 		}
 	}
@@ -83,10 +89,10 @@ func frameworkEdge(framework string, src sourceindex.PackageEvidence, srcRole st
 }
 
 // addFrameworkNodes adds one external container node for each framework a
-// Go or TypeScript package uses, and an edge from each importer, judged by
-// the names it uses. Importers that only dot-import a framework get an edge
-// without a case, and a NestJS import that uses no container name gets no
-// edge. Each importer is listed under its import graph key from keyByID,
+// Go, Python or TypeScript package uses, and an edge from each importer,
+// judged by the names it uses. Importers that only dot-import a framework
+// get an edge without a case, and a web framework import that uses no
+// container name, such as NestJS routes or FastAPI(), gets no edge. Each importer is listed under its import graph key from keyByID,
 // the form ImportedBy uses.
 func addFrameworkNodes(nodes []Node, edges []Edge, evByID map[string]sourceindex.PackageEvidence, keyByID map[string]string) ([]Node, []Edge) {
 	importers := map[string][]string{} // framework key -> importer ids
@@ -105,7 +111,7 @@ func addFrameworkNodes(nodes []Node, edges []Edge, evByID map[string]sourceindex
 		sort.Strings(frameworks)
 		for _, fw := range frameworks {
 			use := uses[fw]
-			if src.Language == sourceindex.LangTypeScript && !drawsTSFrameworkEdge(fw, use) {
+			if !drawsFrameworkEdge(src.Language, fw, use) {
 				continue
 			}
 			tgtKey := frameworkKey(src.Language, fw)
@@ -153,6 +159,18 @@ func addFrameworkNodes(nodes []Node, edges []Edge, evByID map[string]sourceindex
 	}
 	sort.Slice(nodes, func(i, j int) bool { return nodes[i].ID < nodes[j].ID })
 	return nodes, edges
+}
+
+// drawsFrameworkEdge reports whether an import of a framework gets an edge:
+// a web framework import does only when it uses a container name.
+func drawsFrameworkEdge(language, framework string, use sourceindex.ImportUse) bool {
+	switch language {
+	case sourceindex.LangTypeScript:
+		return drawsTSFrameworkEdge(framework, use)
+	case sourceindex.LangPython:
+		return drawsPyFrameworkEdge(framework, use)
+	}
+	return true
 }
 
 // frameworkKey is a framework's package key in the importer's language,

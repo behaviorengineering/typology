@@ -172,9 +172,15 @@ type PackageEvidence struct {
 	ExportedVars []string `json:"exportedVars,omitempty"`
 	// FrameworkUses maps each dependency injection framework this package
 	// imports to the names it uses from it: fx, dig or wire by import path
-	// in Go, and @nestjs, inversify or tsyringe in TypeScript, where
-	// @nestjs stands for @nestjs/core and @nestjs/common together.
+	// in Go, @nestjs, inversify or tsyringe in TypeScript, where @nestjs
+	// stands for @nestjs/core and @nestjs/common together, and
+	// dependency_injector, injector, punq, lagom, fastapi or flask by
+	// top-level module in Python.
 	FrameworkUses map[string]ImportUse `json:"frameworkUses,omitempty"`
+	// ContainerClasses are the public classes of a Python package that
+	// subclass a dependency-injector container, such as Container in
+	// class Container(containers.DeclarativeContainer).
+	ContainerClasses []string `json:"containerClasses,omitempty"`
 	// NestModuleWiring marks a TypeScript package with a NestJS @Module
 	// decorator whose options list providers or imports.
 	NestModuleWiring bool `json:"nestModuleWiring,omitempty"`
