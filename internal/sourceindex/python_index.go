@@ -229,6 +229,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		exportedFuncs:   map[string]struct{}{},
 		exportedMethods: map[string]struct{}{},
 		exportedVars:    map[string]struct{}{},
+		typeAliases:     map[string]struct{}{},
 		declCalls:       map[string]string{},
 	}
 	accessors := map[string]struct{}{}
@@ -280,6 +281,15 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	ev.ExportedMethods = sortedKeys(w.exportedMethods)
 	if len(w.exportedVars) > 0 {
 		ev.ExportedVars = sortedKeys(w.exportedVars)
+	}
+	values := map[string]struct{}{}
+	for name := range w.exportedVars {
+		if _, alias := w.typeAliases[name]; !alias {
+			values[name] = struct{}{}
+		}
+	}
+	if len(values) > 0 {
+		ev.ValueDecls = sortedKeys(values)
 	}
 	if len(accessors) > 0 {
 		ev.GlobalAccessors = sortedKeys(accessors)
@@ -340,10 +350,13 @@ type pythonWalk struct {
 	exportedFuncs   map[string]struct{}
 	exportedMethods map[string]struct{}
 	exportedVars    map[string]struct{}
-	declCalls       map[string]string
-	bodies          []SymbolBody
-	imports         []pythonImport
-	typeOnly        bool
+	// typeAliases are the module-level assignments that name a type, such
+	// as Provider = Callable[[Settings], Factory].
+	typeAliases map[string]struct{}
+	declCalls   map[string]string
+	bodies      []SymbolBody
+	imports     []pythonImport
+	typeOnly    bool
 	// depth counts the def and class statements around the current one. Only
 	// statements at depth 0 export: module level, including the bodies of
 	// module-level if, try, with and loop blocks.
@@ -390,6 +403,9 @@ func (w *pythonWalk) stmt(st parser2.Stmt) {
 		inspectExpr(n.Value, w.ev)
 		inspectExpr(n.Annotation, w.ev)
 		w.assign(n.Target, n.Value, n.P)
+		if t, ok := n.Target.(*parser2.Name); ok && pyLastName(n.Annotation) == pyTypeAliasAnnotation {
+			w.typeAliases[t.Id] = struct{}{}
+		}
 	case *parser2.TypeAlias:
 		if n.Name != nil && w.depth == 0 && isPublicPythonName(n.Name.Id) {
 			w.exportedDecls[n.Name.Id] = struct{}{}
@@ -439,6 +455,9 @@ func (w *pythonWalk) assign(target, value parser2.Expr, p parser2.Pos) {
 		}
 		w.exportedDecls[t.Id] = struct{}{}
 		w.exportedVars[t.Id] = struct{}{}
+		if isPyTypeAliasValue(value) {
+			w.typeAliases[t.Id] = struct{}{}
+		}
 		if call, ok := value.(*parser2.Call); ok {
 			if name := exprName(call.Func); name != "" {
 				if _, seen := w.declCalls[t.Id]; !seen {

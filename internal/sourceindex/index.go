@@ -170,6 +170,12 @@ type PackageEvidence struct {
 	// or Python package that aren't functions or classes, such as container
 	// in export const container = new Container() or container = Runtime().
 	ExportedVars []string `json:"exportedVars,omitempty"`
+	// ValueDecls are the ExportedDecls that hold a value rather than declare
+	// a type: Go vars and consts, and Python module-level assignments other
+	// than type aliases, such as logger or MAX_RETRIES. The shape rule
+	// doesn't count them, because they say nothing about whether a package
+	// holds data or behaviour. Go and Python.
+	ValueDecls []string `json:"valueDecls,omitempty"`
 	// FrameworkUses maps each dependency injection framework this package
 	// imports to the names it uses from it: fx, dig or wire by import path
 	// in Go, @nestjs, inversify or tsyringe in TypeScript, where @nestjs
@@ -436,6 +442,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	exportedFuncs := map[string]struct{}{}
 	exportedMethods := map[string]struct{}{}
 	unexportedDecls := map[string]struct{}{}
+	valueDecls := map[string]struct{}{}
 	unexportedFuncs := map[string]struct{}{}
 	unexportedMethods := map[string]struct{}{}
 	errorTypes := map[string]struct{}{}
@@ -633,6 +640,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 							}
 							if ast.IsExported(name.Name) {
 								exportedDecls[name.Name] = struct{}{}
+								valueDecls[name.Name] = struct{}{}
 								if isHTTPSurfaceIdent(name.Name) {
 									httpSurfaceIdent = true
 								}
@@ -649,6 +657,9 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 		}
 	}
 	ev.ExportedDecls = sortedKeys(exportedDecls)
+	if len(valueDecls) > 0 {
+		ev.ValueDecls = sortedKeys(valueDecls)
+	}
 	ev.ExportedFuncs = sortedKeys(exportedFuncs)
 	ev.ExportedMethods = sortedKeys(exportedMethods)
 	ev.UnexportedDecls = sortedKeys(unexportedDecls)

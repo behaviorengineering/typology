@@ -9,10 +9,6 @@
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
-      "id": "go:deploy__deployconfig__go:config",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
       "id": "go:hugolib__go:internal__warpc",
       "reason": "aggregator (layer 2) imports outer server (layer 1)"
     },

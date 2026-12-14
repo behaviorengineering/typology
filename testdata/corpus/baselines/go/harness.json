@@ -7,10 +7,6 @@
     {
       "id": "go:registry__app__pkg__types__huggingface__go:registry__app__pkg",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:registry__job__handler__go:registry__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
     }
   ]
 }
