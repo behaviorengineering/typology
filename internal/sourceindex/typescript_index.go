@@ -129,6 +129,13 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 		ev.ImportUses = u
 		index.Packages[key] = ev
 	}
+	for key, ev := range index.Packages {
+		if _, ok := graph[key]; !ok && len(ev.FrameworkUses) > 0 {
+			// A package whose only imports are frameworks still needs a
+			// node, so the assembly graph can draw its framework edges.
+			graph[key] = nil
+		}
+	}
 	return index, graph, nil
 }
 
