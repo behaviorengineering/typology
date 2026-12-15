@@ -1,8 +1,8 @@
 {
   "repo": "velog",
   "commit": "63dcace01e1c87b35a38027f681d9e7c0f210467",
-  "nodes": 338,
-  "edges": 1156,
+  "nodes": 345,
+  "edges": 1163,
   "wrongWay": [
     {
       "id": "typescript:apps__book-server__src__common__plugins__global__typescript:apps__book-server__src",
