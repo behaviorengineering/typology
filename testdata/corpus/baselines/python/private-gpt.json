@@ -33,10 +33,6 @@
       "reason": "worker (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__chat__python:private_gpt__server__ingest",
-      "reason": "locator (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "python:private_gpt__components__chunk__python:private_gpt__events__models",
       "reason": "dto (layer 3) imports outer locator (layer 2)"
     },
@@ -77,10 +73,6 @@
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "python:private_gpt__components__ingest__transformations__python:private_gpt",
-      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:private_gpt__components__llm__python:private_gpt",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
@@ -91,10 +83,6 @@
     {
       "id": "python:private_gpt__components__skills__models__python:private_gpt__components__skills",
       "reason": "dto (layer 3) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__skills__services__python:private_gpt",
-      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
     {
       "id": "python:private_gpt__components__sqlite__python:private_gpt",

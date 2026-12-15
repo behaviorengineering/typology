@@ -21,16 +21,8 @@
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:mlrun__serving__python:mlrun",
-      "reason": "config must not import entrypoint"
-    },
-    {
       "id": "python:mlrun__utils__python:mlrun",
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:server__py__framework__db__sqldb__python:mlrun",
-      "reason": "config must not import entrypoint"
     },
     {
       "id": "python:server__py__framework__routers__python:mlrun",

@@ -540,7 +540,7 @@ func (w *pythonWalk) classMethods(n *parser2.ClassDef) {
 		if name != "" && isPublicPythonName(name) {
 			w.exportedMethods[n.Name+"."+name] = struct{}{}
 			methods[name] = true
-			collectRoleFuncName(name, ev)
+			collectRoleName(name, ev)
 		}
 	}
 	if methods["Kind"] && methods["Validate"] && methods["Run"] {
@@ -752,7 +752,43 @@ func isDunderMainGuard(test parser2.Expr) bool {
 	return ok && s == "__main__"
 }
 
+// collectRoleFuncName records the role evidence a function name gives,
+// config loaders and locator names included.
 func collectRoleFuncName(name string, ev *PackageEvidence) {
+	collectRoleName(name, ev)
+	if isConfigLoaderName(name) {
+		ev.ConfigSurface = true
+	}
+	if isLocatorName(name) {
+		ev.LocatorSurface = true
+	}
+}
+
+// isConfigLoaderName reports a load, load_config or load_* name.
+func isConfigLoaderName(name string) bool {
+	return name == "load" || name == "load_config" || strings.HasPrefix(name, "load_")
+}
+
+// isLocatorName reports a name that finds or maps a path, such as find_root
+// or pii_to_enc.
+func isLocatorName(name string) bool {
+	switch name {
+	case "find", "resolve", "root", "content_root", "static_dir", "instance_root", "is_process_extract", "is_under_pii":
+		return true
+	}
+	for _, prefix := range []string{"find_", "pii_", "enc_", "normalize_", "prefix_"} {
+		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// collectRoleName records the role evidence a name gives, except config
+// loaders and locator names. A Python method named load or find works on its
+// own object, such as a model read from a file or a row in a table, so only
+// module-level functions with those names mark a config or locator package.
+func collectRoleName(name string, ev *PackageEvidence) {
 	switch name {
 	case "enqueue", "submit", "delay":
 		ev.JobEnqueueExport = true
@@ -768,10 +804,6 @@ func collectRoleFuncName(name string, ev *PackageEvidence) {
 		ev.IngestWatch = true
 	case "build", "render":
 		ev.ViewBuildExport = true
-	case "find", "find_root", "find_product", "resolve", "root", "content_root", "static_dir", "instance_root", "pii_to_enc", "enc_to_pii", "prefix_match", "normalize_rel":
-		ev.LocatorSurface = true
-	case "load", "load_config", "load_with_ownership":
-		ev.ConfigSurface = true
 	case "validate", "validate_all", "validate_refs", "validate_file", "validate_product":
 		ev.ValidationSurface = true
 	case "write_payload":
@@ -779,12 +811,6 @@ func collectRoleFuncName(name string, ev *PackageEvidence) {
 	}
 	if strings.HasPrefix(name, "export_") || strings.HasPrefix(name, "marshal_") {
 		ev.ExportSurface = true
-	}
-	if strings.HasPrefix(name, "load_") {
-		ev.ConfigSurface = true
-	}
-	if strings.HasPrefix(name, "find_") || strings.HasPrefix(name, "pii_") || strings.HasPrefix(name, "enc_") || strings.HasPrefix(name, "normalize_") || strings.HasPrefix(name, "prefix_") || name == "is_process_extract" || name == "is_under_pii" {
-		ev.LocatorSurface = true
 	}
 	if strings.HasPrefix(name, "validate_") {
 		ev.ValidationSurface = true
