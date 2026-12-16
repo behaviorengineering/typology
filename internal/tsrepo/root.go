@@ -136,11 +136,12 @@ func HasTypeScriptRoot(repoRoot string) (bool, error) {
 }
 
 // SkipDir reports directories that must not be walked for roots or packages.
+// It skips testdata as the go tool does, so fixtures stay out of the graph.
 func SkipDir(name string) bool {
 	switch name {
 	case ".git", ".cursor", ".typology", "node_modules", "vendor",
 		"dist", "build", "coverage", "out", "generated",
-		".next", ".nuxt", ".output", ".vite", "storybook-static":
+		".next", ".nuxt", ".output", ".vite", "storybook-static", "testdata":
 		return true
 	default:
 		return false

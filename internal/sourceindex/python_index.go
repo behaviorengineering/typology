@@ -129,7 +129,7 @@ func listPythonPackages(absRepo, projectRoot string) ([]pythonPkg, error) {
 			}
 			name := d.Name()
 			switch name {
-			case ".git", ".venv", "venv", "__pycache__", ".tox", "node_modules", "tests", "test", ".eggs":
+			case ".git", ".venv", "venv", "__pycache__", ".tox", "node_modules", "tests", "test", "testdata", ".eggs":
 				if path != search {
 					return filepath.SkipDir
 				}

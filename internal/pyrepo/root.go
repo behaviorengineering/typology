@@ -46,7 +46,7 @@ func FindRoots(repoRoot string) ([]Root, error) {
 			name := d.Name()
 			switch name {
 			case ".git", ".cursor", ".typology", "node_modules", "vendor",
-				".venv", "venv", "__pycache__", ".tox", ".mypy_cache", ".pytest_cache":
+				".venv", "venv", "__pycache__", ".tox", ".mypy_cache", ".pytest_cache", "testdata":
 				if path != absRepo {
 					return filepath.SkipDir
 				}

@@ -18,6 +18,7 @@ func TestFindRoots_markersAndSkips(t *testing.T) {
 	mustWrite(t, filepath.Join(root, "node_modules", "pkg", "package.json"), `{"name":"skip-me"}`+"\n")
 	mustWrite(t, filepath.Join(root, "dist", "package.json"), `{"name":"built"}`+"\n")
 	mustWrite(t, filepath.Join(root, ".git", "hooks", "package.json"), `{"name":"git"}`+"\n")
+	mustWrite(t, filepath.Join(root, "testdata", "fixture", "package.json"), `{"name":"fixture"}`+"\n")
 
 	roots, err := tsrepo.FindRoots(root)
 	if err != nil {
@@ -32,7 +33,7 @@ func TestFindRoots_markersAndSkips(t *testing.T) {
 			t.Fatalf("missing root %q in %+v", want, roots)
 		}
 	}
-	for _, skip := range []string{"node_modules/pkg", "dist", ".git/hooks"} {
+	for _, skip := range []string{"node_modules/pkg", "dist", ".git/hooks", "testdata/fixture"} {
 		if _, ok := got[skip]; ok {
 			t.Fatalf("unexpected skipped root %q in %+v", skip, roots)
 		}
