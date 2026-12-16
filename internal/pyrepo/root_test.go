@@ -18,6 +18,7 @@ func TestFindRoots_markersAndSkips(t *testing.T) {
 	mustWrite(t, filepath.Join(root, "venv", "lib", "pyproject.toml"), "[project]\nname = \"skip-me\"\n")
 	mustWrite(t, filepath.Join(root, ".git", "hooks", "setup.py"), "print('no')\n")
 	mustWrite(t, filepath.Join(root, "node_modules", "pkg", "setup.cfg"), "[metadata]\nname = npm\n")
+	mustWrite(t, filepath.Join(root, "testdata", "fixture", "pyproject.toml"), "[project]\nname = \"fixture\"\n")
 
 	roots, err := pyrepo.FindRoots(root)
 	if err != nil {
@@ -32,7 +33,7 @@ func TestFindRoots_markersAndSkips(t *testing.T) {
 			t.Fatalf("missing root %q in %+v", want, roots)
 		}
 	}
-	for _, skip := range []string{"venv/lib", ".git/hooks", "node_modules/pkg"} {
+	for _, skip := range []string{"venv/lib", ".git/hooks", "node_modules/pkg", "testdata/fixture"} {
 		if _, ok := got[skip]; ok {
 			t.Fatalf("unexpected skipped root %q in %+v", skip, roots)
 		}
