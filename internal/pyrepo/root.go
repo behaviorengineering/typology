@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/behaviorengineering/typology/internal/gitignored"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
@@ -36,6 +37,7 @@ func FindRoots(repoRoot string) ([]Root, error) {
 		absRepo = resolved
 	}
 
+	ignored := gitignored.For(absRepo)
 	seen := map[string]struct{}{}
 	var roots []Root
 	err = filepath.WalkDir(absRepo, func(path string, d fs.DirEntry, walkErr error) error {
@@ -43,6 +45,9 @@ func FindRoots(repoRoot string) ([]Root, error) {
 			return walkErr
 		}
 		if d.IsDir() {
+			if path != absRepo && ignored.Has(path) {
+				return filepath.SkipDir
+			}
 			name := d.Name()
 			switch name {
 			case ".git", ".cursor", ".typology", "node_modules", "vendor",
