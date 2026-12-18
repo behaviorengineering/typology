@@ -57,11 +57,16 @@ func uniqueRoots(abs, resolved string) []string {
 func load(root string) Set {
 	// --directory lists a folder ignored as a whole once, so a large clone
 	// costs one line. Paths print relative to cmd.Dir.
-	cmd := exec.Command("git", "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z")
+	git, err := exec.LookPath("git")
+	if err != nil {
+		// No git: nothing is known to be ignored.
+		return Set{}
+	}
+	cmd := exec.Command(git, "ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z") //nolint:gosec // git comes from LookPath and the arguments are fixed.
 	cmd.Dir = root
 	out, err := cmd.Output()
 	if err != nil {
-		// Not a git work tree, or no git: nothing is known to be ignored.
+		// Not a git work tree: nothing is known to be ignored.
 		return Set{}
 	}
 	return parse(out)

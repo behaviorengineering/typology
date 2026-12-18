@@ -2,9 +2,10 @@ package gitignored
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"github.com/behaviorengineering/typology/internal/gitignored/gitignoredtest"
 )
 
 func TestHas_foldersFilesAndRoot(t *testing.T) {
@@ -43,11 +44,12 @@ func TestHas_zeroValueIgnoresNothing(t *testing.T) {
 
 func TestFor_readsGitIgnore(t *testing.T) {
 	t.Parallel()
-	root := initRepo(t)
-	mustWrite(t, filepath.Join(root, ".gitignore"), "tmp/\n*.log\n")
-	mustWrite(t, filepath.Join(root, "tmp", "clone", "package.json"), "{}\n")
-	mustWrite(t, filepath.Join(root, "src", "app.ts"), "export {}\n")
-	mustWrite(t, filepath.Join(root, "src", "debug.log"), "x\n")
+	root := gitignoredtest.Repo(t, map[string]string{
+		".gitignore":             "tmp/\n*.log\n",
+		"tmp/clone/package.json": "{}\n",
+		"src/app.ts":             "export {}\n",
+		"src/debug.log":          "x\n",
+	})
 
 	s := For(root)
 	if !s.Has(filepath.Join(root, "tmp", "clone")) {
@@ -63,9 +65,10 @@ func TestFor_readsGitIgnore(t *testing.T) {
 
 func TestFor_ignoredScanRootIsNotIgnored(t *testing.T) {
 	t.Parallel()
-	root := initRepo(t)
-	mustWrite(t, filepath.Join(root, ".gitignore"), "tmp/\n")
-	mustWrite(t, filepath.Join(root, "tmp", "clone", "src", "app.ts"), "export {}\n")
+	root := gitignoredtest.Repo(t, map[string]string{
+		".gitignore":           "tmp/\n",
+		"tmp/clone/src/app.ts": "export {}\n",
+	})
 
 	scan := filepath.Join(root, "tmp", "clone")
 	s := For(scan)
@@ -82,20 +85,6 @@ func TestFor_outsideGitIgnoresNothing(t *testing.T) {
 	if For(root).Has(filepath.Join(root, "tmp")) {
 		t.Error("outside a git work tree nothing is ignored")
 	}
-}
-
-func initRepo(t *testing.T) string {
-	t.Helper()
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("git not installed")
-	}
-	root := t.TempDir()
-	cmd := exec.Command("git", "init", "-q")
-	cmd.Dir = root
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("git init: %v: %s", err, out)
-	}
-	return root
 }
 
 func mustWrite(t *testing.T, path, body string) {

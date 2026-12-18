@@ -2,10 +2,10 @@ package tsrepo_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
+	"github.com/behaviorengineering/typology/internal/gitignored/gitignoredtest"
 	"github.com/behaviorengineering/typology/internal/tsrepo"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
@@ -125,31 +125,16 @@ func mustWrite(t *testing.T, path, content string) {
 
 func TestFindRoots_skipsGitIgnored(t *testing.T) {
 	t.Parallel()
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("git not installed")
-	}
-	root := t.TempDir()
-	cmd := exec.Command("git", "init", "-q")
-	cmd.Dir = root
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("git init: %v: %s", err, out)
-	}
-	mustWrite(t, filepath.Join(root, ".gitignore"), "tmp/\n")
-	mustWrite(t, filepath.Join(root, "app", "package.json"), `{"name":"x"}`+"\n")
-	mustWrite(t, filepath.Join(root, "tmp", "clone", "package.json"), `{"name":"x"}`+"\n")
-
+	root := gitignoredtest.Repo(t, map[string]string{
+		".gitignore":             "tmp/\n",
+		"app/package.json":       "{\"name\":\"x\"}\n",
+		"tmp/clone/package.json": "{\"name\":\"x\"}\n",
+	})
 	roots, err := tsrepo.FindRoots(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := map[string]struct{}{}
-	for _, r := range roots {
-		got[r.Rel] = struct{}{}
-	}
-	if _, ok := got["app"]; !ok {
-		t.Fatalf("missing root app in %+v", roots)
-	}
-	if _, ok := got["tmp/clone"]; ok {
-		t.Fatalf("root in a git-ignored folder was found: %+v", roots)
+	if len(roots) != 1 || roots[0].Rel != "app" {
+		t.Fatalf("roots=%+v want only app; tmp/clone is git-ignored", roots)
 	}
 }
