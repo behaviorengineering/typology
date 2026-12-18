@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/behaviorengineering/typology/internal/gitignored/gitignoredtest"
 	"github.com/behaviorengineering/typology/internal/pyrepo"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
@@ -106,5 +107,21 @@ func TestFindRoots_setupModuleInPackage(t *testing.T) {
 	}
 	if len(roots) != 1 || roots[0].Rel != "." {
 		t.Fatalf("roots=%+v want only the repo root", roots)
+	}
+}
+
+func TestFindRoots_skipsGitIgnored(t *testing.T) {
+	t.Parallel()
+	root := gitignoredtest.Repo(t, map[string]string{
+		".gitignore":               "tmp/\n",
+		"app/pyproject.toml":       "[project]\nname = \"x\"\n",
+		"tmp/clone/pyproject.toml": "[project]\nname = \"x\"\n",
+	})
+	roots, err := pyrepo.FindRoots(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(roots) != 1 || roots[0].Rel != "app" {
+		t.Fatalf("roots=%+v want only app; tmp/clone is git-ignored", roots)
 	}
 }

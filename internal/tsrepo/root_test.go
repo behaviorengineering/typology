@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/behaviorengineering/typology/internal/gitignored/gitignoredtest"
 	"github.com/behaviorengineering/typology/internal/tsrepo"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
@@ -119,5 +120,21 @@ func mustWrite(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestFindRoots_skipsGitIgnored(t *testing.T) {
+	t.Parallel()
+	root := gitignoredtest.Repo(t, map[string]string{
+		".gitignore":             "tmp/\n",
+		"app/package.json":       "{\"name\":\"x\"}\n",
+		"tmp/clone/package.json": "{\"name\":\"x\"}\n",
+	})
+	roots, err := tsrepo.FindRoots(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(roots) != 1 || roots[0].Rel != "app" {
+		t.Fatalf("roots=%+v want only app; tmp/clone is git-ignored", roots)
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/behaviorengineering/typology/internal/gitignored"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
@@ -44,6 +45,7 @@ func FindRootsContext(ctx context.Context, repoRoot string) ([]Root, error) {
 		absRepo = resolved
 	}
 
+	ignored := gitignored.For(absRepo)
 	seen := map[string]struct{}{}
 	var roots []Root
 	err = filepath.WalkDir(absRepo, func(path string, d fs.DirEntry, walkErr error) error {
@@ -55,7 +57,7 @@ func FindRootsContext(ctx context.Context, repoRoot string) ([]Root, error) {
 				With("path", path)
 		}
 		if d.IsDir() {
-			if SkipDir(d.Name()) && path != absRepo {
+			if path != absRepo && (SkipDir(d.Name()) || ignored.Has(path)) {
 				return filepath.SkipDir
 			}
 			return nil

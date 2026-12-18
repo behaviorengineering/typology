@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/behaviorengineering/typology/internal/gitignored"
 	"github.com/behaviorengineering/typology/internal/tsrepo"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	gts "github.com/odvcencio/gotreesitter"
@@ -143,6 +144,7 @@ func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([
 	var out []typescriptPkg
 	seen := map[string]struct{}{}
 	outputs := newTSCodegenOutputs()
+	ignored := gitignored.For(absRepo)
 	err := filepath.WalkDir(projectRoot, func(path string, d os.DirEntry, walkErr error) error {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -153,6 +155,9 @@ func listTypeScriptPackages(ctx context.Context, absRepo, projectRoot string) ([
 		}
 		if !d.IsDir() {
 			return nil
+		}
+		if path != projectRoot && ignored.Has(path) {
+			return filepath.SkipDir
 		}
 		// A generated folder is walked, and keeps only its contract packages below.
 		if tsrepo.SkipDir(d.Name()) && d.Name() != tsGeneratedFolder && path != projectRoot {

@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/behaviorengineering/typology/internal/gitignored"
 	"github.com/behaviorengineering/typology/internal/gorepo"
 	"github.com/behaviorengineering/typology/internal/sourceindex"
 	"github.com/behaviorengineering/typology/pkg/catalog"
@@ -405,6 +406,9 @@ func listPackageInfosInModule(modRoot string) ([]packageInfo, error) {
 			With("stderr", strings.TrimSpace(stderr.String())).
 			With("dir", modRoot)
 	}
+	// A package in a folder git ignores stays out, as in the Python and
+	// TypeScript scans. The module root itself is never ignored.
+	ignored := gitignored.For(modRoot)
 	dec := json.NewDecoder(bytes.NewReader(out))
 	var infos []packageInfo
 	for {
@@ -416,7 +420,7 @@ func listPackageInfosInModule(modRoot string) ([]packageInfo, error) {
 			return nil, terrors.Wrap(err, terrors.CodeInternal, "discover.listPackages", "decode go list json").
 				With("dir", modRoot)
 		}
-		if strings.TrimSpace(info.ImportPath) == "" || info.Error != nil {
+		if strings.TrimSpace(info.ImportPath) == "" || info.Error != nil || ignored.Has(info.Dir) {
 			continue
 		}
 		if err := addPlatformImports(&info); err != nil {
