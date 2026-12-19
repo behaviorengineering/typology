@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -276,6 +277,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 
 	layerByID := map[string]int{}
 	roleByID := map[string]string{}
+	containerMod := map[string]bool{}
 	evByID := map[string]sourceindex.PackageEvidence{}
 	keyByID := map[string]string{}
 	nodes := make([]Node, 0, len(paths))
@@ -298,6 +300,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 		layer := roleLayer(roleName)
 		layerByID[id] = layer
 		roleByID[id] = roleName
+		containerMod[id] = slices.Contains(role.Modifiers, sourceindex.RoleContainer)
 		evByID[id] = ev
 		keyByID[id] = normPath(p)
 		nodes = append(nodes, Node{
@@ -332,7 +335,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 			contract := isContract(roleByID[n.ID]) || isContract(roleByID[tgtID])
 			unclassified := !contract && (isUnknown(roleByID[n.ID]) || isUnknown(roleByID[tgtID]))
 			var ce containerEdge
-			if roleByID[tgtID] == sourceindex.RoleContainer {
+			if roleByID[tgtID] == sourceindex.RoleContainer || isPyEntrypointContainer(roleByID[tgtID], evByID[tgtID], containerMod[tgtID]) {
 				ce = judgeContainerEdge(evByID[n.ID], roleByID[n.ID], dest, evByID[tgtID])
 			}
 			if ce.judged {

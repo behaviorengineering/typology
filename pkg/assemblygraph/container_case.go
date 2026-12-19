@@ -184,6 +184,15 @@ func judgeContainerEdge(src sourceindex.PackageEvidence, srcRole, dest string, t
 	return out
 }
 
+// isPyEntrypointContainer reports a Python package that wins the entrypoint
+// role, because it has a main module, and still carries the container
+// modifier, such as a top-level package that holds both the dependency
+// injector and the application factory. Its importers are judged like the
+// importers of a container, so a call to its accessor is a locator.
+func isPyEntrypointContainer(role string, ev sourceindex.PackageEvidence, hasContainerModifier bool) bool {
+	return role == sourceindex.RoleEntrypoint && hasContainerModifier && ev.Language == sourceindex.LangPython
+}
+
 // importUseFor finds the importer's record for dest under any of its keys.
 func importUseFor(uses map[string]sourceindex.ImportUse, dest, language string) (sourceindex.ImportUse, bool) {
 	for _, k := range pathAliases(dest, language) {

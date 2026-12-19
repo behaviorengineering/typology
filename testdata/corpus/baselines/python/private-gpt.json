@@ -9,12 +9,12 @@
       "reason": "adapter (layer 2) imports outer entrypoint (layer 0)"
     },
     {
-      "id": "python:private_gpt__celery__python:private_gpt",
-      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+      "id": "python:private_gpt__arq__python:private_gpt",
+      "reason": "entrypoint reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__celery__tasks__ingestion__python:private_gpt",
-      "reason": "worker (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "worker reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__celery__tasks__ingestion__python:private_gpt__celery",
@@ -26,7 +26,7 @@
     },
     {
       "id": "python:private_gpt__celery__tasks__tools__python:private_gpt",
-      "reason": "worker (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "worker reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__celery__tasks__tools__python:private_gpt__celery",
@@ -62,7 +62,7 @@
     },
     {
       "id": "python:private_gpt__components__engines__chat__python:private_gpt",
-      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "locator reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__components__engines__chat__python:private_gpt__arq",
@@ -74,7 +74,7 @@
     },
     {
       "id": "python:private_gpt__components__llm__python:private_gpt",
-      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "locator reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__components__llm__tokenizers__python:private_gpt__components__llm__tokenizers__models",
@@ -85,12 +85,8 @@
       "reason": "dto (layer 3) imports outer locator (layer 2)"
     },
     {
-      "id": "python:private_gpt__components__sqlite__python:private_gpt",
-      "reason": "adapter (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:private_gpt__components__tools__builders__python:private_gpt",
-      "reason": "view (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "view reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__components__tools__builders__python:private_gpt__server__content",
@@ -106,7 +102,7 @@
     },
     {
       "id": "python:private_gpt__components__tools__python:private_gpt",
-      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "locator reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__components__tools__python:private_gpt__celery",
@@ -130,15 +126,19 @@
     },
     {
       "id": "python:private_gpt__server__content__python:private_gpt",
-      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+      "reason": "server reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__server__ingest__python:private_gpt",
-      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
+      "reason": "server reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__settings__python:private_gpt",
-      "reason": "config must not import entrypoint"
+      "reason": "config reads container get_global_injector()"
+    },
+    {
+      "id": "python:scripts__python:private_gpt",
+      "reason": "entrypoint reads container get_global_injector()"
     }
   ]
 }
