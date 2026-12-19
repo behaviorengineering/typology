@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/behaviorengineering/typology/internal/gitignored"
 	"github.com/behaviorengineering/typology/internal/pyrepo"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 	"github.com/tamnd/gopapy/v2/parser2"
@@ -117,6 +118,7 @@ func listPythonPackages(absRepo, projectRoot string) ([]pythonPkg, error) {
 		searchRoots = []string{srcDir}
 	}
 
+	ignored := gitignored.For(absRepo)
 	var out []pythonPkg
 	seen := map[string]struct{}{}
 	for _, search := range searchRoots {
@@ -126,6 +128,9 @@ func listPythonPackages(absRepo, projectRoot string) ([]pythonPkg, error) {
 			}
 			if !d.IsDir() {
 				return nil
+			}
+			if path != search && ignored.Has(path) {
+				return filepath.SkipDir
 			}
 			name := d.Name()
 			switch name {
