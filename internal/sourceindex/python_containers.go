@@ -14,12 +14,17 @@ var pyLifecycleNames = lifecycleSet("set_default")
 // container, such as create_container or init_runtime.
 var pyCreatorPrefixes = []string{"create_", "build_", "make_", "init_", "setup_"}
 
+// pyContainerWords are the words a Python container binding is named by or
+// ends in: the shared words, and injector for a dependency-injection library.
+var pyContainerWords = append(append([]string{}, containerWords...), "injector")
+
 // IsPythonContainerName reports a binding a Python container goes by:
-// container or runtime, or a name ending in either, in any case and with any
-// leading underscores, such as _container, app_runtime or AppContainer.
+// container, runtime or injector, or a name ending in one of them, in any
+// case and with any leading underscores, such as _container, app_runtime,
+// AppContainer or Injector.
 func IsPythonContainerName(name string) bool {
 	lower := strings.ToLower(strings.TrimLeft(name, "_"))
-	for _, w := range containerWords {
+	for _, w := range pyContainerWords {
 		if strings.HasSuffix(lower, w) {
 			return true
 		}
@@ -77,27 +82,97 @@ func hasPyContainerLifecycle(ev PackageEvidence) bool {
 // v.field, or of a call with no arguments such as v.get(), also counts.
 // Returns inside nested functions and classes don't count, and nor does a
 // local that shadows the binding without a global statement.
+//
+// A public function annotated to return a container type, such as
+// get_injector() -> Injector, is an accessor too when it declares one of the
+// module-level bindings global, or when it returns a call to another
+// accessor of the file, such as get_global_injector returning get_injector().
 func collectPythonAccessors(body []parser2.Stmt, accessors map[string]struct{}) {
 	bindings := map[string]struct{}{}
 	pyModuleBindings(body, bindings)
 	if len(bindings) == 0 {
 		return
 	}
+	var typed []pyTypedFunc
 	for _, st := range body {
-		var name string
-		var fnBody []parser2.Stmt
-		switch fn := st.(type) {
+		var fn pyTypedFunc
+		switch f := st.(type) {
 		case *parser2.FunctionDef:
-			name, fnBody = fn.Name, fn.Body
+			fn = pyTypedFunc{name: f.Name, body: f.Body, returns: f.Returns}
 		case *parser2.AsyncFunctionDef:
-			name, fnBody = fn.Name, fn.Body
+			fn = pyTypedFunc{name: f.Name, body: f.Body, returns: f.Returns}
 		default:
 			continue
 		}
-		if isPublicPythonName(name) && returnsPyModuleBinding(fnBody, bindings) {
-			accessors[name] = struct{}{}
+		if !isPublicPythonName(fn.name) {
+			continue
+		}
+		switch {
+		case returnsPyModuleBinding(fn.body, bindings):
+			accessors[fn.name] = struct{}{}
+		case fn.returns != nil && IsPythonContainerName(exprName(fn.returns)):
+			typed = append(typed, fn)
 		}
 	}
+	for changed := true; changed; {
+		changed = false
+		for _, fn := range typed {
+			if _, done := accessors[fn.name]; done {
+				continue
+			}
+			if declaresPyGlobalBinding(fn.body, bindings) || returnsPyAccessorCall(fn.body, accessors) {
+				accessors[fn.name] = struct{}{}
+				changed = true
+			}
+		}
+	}
+}
+
+// pyTypedFunc is a public module-level function with its return annotation.
+type pyTypedFunc struct {
+	name    string
+	body    []parser2.Stmt
+	returns parser2.Expr
+}
+
+// declaresPyGlobalBinding reports a function body that declares one of the
+// module-level bindings global, so it reads or sets the shared instance.
+func declaresPyGlobalBinding(body []parser2.Stmt, bindings map[string]struct{}) bool {
+	globals := map[string]struct{}{}
+	pyFunctionScope(body, globals, map[string]struct{}{}, new([]string))
+	for name := range globals {
+		if _, ok := bindings[name]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+// returnsPyAccessorCall reports a function body with a return of a call to
+// one of accessors, with any arguments.
+func returnsPyAccessorCall(body []parser2.Stmt, accessors map[string]struct{}) bool {
+	for _, st := range body {
+		if ret, ok := st.(*parser2.Return); ok {
+			if call, ok := ret.Value.(*parser2.Call); ok {
+				if name, ok := call.Func.(*parser2.Name); ok {
+					if _, ok := accessors[name.Id]; ok {
+						return true
+					}
+				}
+			}
+			continue
+		}
+		bodies := nestedPythonBodies(st)
+		if n, ok := st.(*parser2.If); ok {
+			bodies = [][]parser2.Stmt{n.Body, n.Orelse}
+		}
+		for _, b := range bodies {
+			if returnsPyAccessorCall(b, accessors) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // pyModuleBindings adds the names a module binds by assignment at module
