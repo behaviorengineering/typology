@@ -151,7 +151,9 @@ type Edge struct {
 	BoundaryKind string `json:"boundaryKind,omitempty"`
 	// Unclassified marks a cable with the role unknown at either end. Typology
 	// cannot tell which way such a cable should run, so it never counts as
-	// wrong-way; the board lists it apart instead.
+	// wrong-way; the board lists it apart instead. One exception: a locator
+	// cable into a known container counts even when the importer's role is
+	// unknown, because the lookup itself is the finding.
 	Unclassified bool `json:"unclassified,omitempty"`
 	// Contract marks a cable with a generated contract at either end. Any
 	// package may import a contract, and a generator wrote a contract's own
@@ -339,7 +341,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 				ce = judgeContainerEdge(evByID[n.ID], roleByID[n.ID], dest, evByID[tgtID])
 			}
 			if ce.judged {
-				ww, reason = ce.wrongWay && !unclassified && !contract, ce.reason
+				ww, reason = ce.wrongWay && !isUnknown(roleByID[tgtID]) && !contract, ce.reason
 				if !ww {
 					reason = ""
 				}

@@ -21,6 +21,10 @@
       "reason": "config must not import adapter"
     },
     {
+      "id": "go:internal__ent__hooks__go:internal__integrations__runtime",
+      "reason": "unknown calls container accessor Default"
+    },
+    {
       "id": "go:internal__graphapi__go:internal__integrations__runtime",
       "reason": "server calls container accessor Default"
     },
@@ -175,6 +179,10 @@
     {
       "id": "go:internal__integrations__definitions__zitadel__go:pkg__urlx",
       "reason": "dto (layer 3) imports outer adapter (layer 2)"
+    },
+    {
+      "id": "go:internal__workflows__engine__go:internal__integrations__runtime",
+      "reason": "unknown calls container accessor Default"
     },
     {
       "id": "go:pkg__entitlements__go:pkg__urlx",
