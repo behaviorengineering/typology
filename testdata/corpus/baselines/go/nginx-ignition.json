@@ -5,6 +5,22 @@
   "edges": 2115,
   "wrongWay": [
     {
+      "id": "go:internal__business__core__i18n__go:internal__business__core__container",
+      "reason": "unknown calls container accessor Get"
+    },
+    {
+      "id": "go:internal__business__domain__certificate__go:internal__business__core__container",
+      "reason": "unknown calls container accessor Get"
+    },
+    {
+      "id": "go:internal__business__domain__integration__go:internal__business__core__container",
+      "reason": "unknown calls container accessor Get"
+    },
+    {
+      "id": "go:internal__business__domain__vpn__go:internal__business__core__container",
+      "reason": "unknown calls container accessor Get"
+    },
+    {
       "id": "typescript:frontend__src__core__components__context__typescript:frontend__src__domain",
       "reason": "dto (layer 3) imports outer view (layer 2)"
     },

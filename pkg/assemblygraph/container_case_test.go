@@ -166,7 +166,9 @@ func containerHarvest(uses map[string]sourceindex.ImportUse, roles map[string]st
 
 // Only a locator cable into a container counts as wrong-way, whatever the
 // layers of its ends. A root, parameter or caseless cable never counts. An
-// importer whose names typology can't read keeps the layer rule.
+// importer whose names typology can't read keeps the layer rule. An importer
+// with an unknown role still counts when it looks a container up, and stays
+// listed as unclassified.
 func TestFromHarvest_containerCases(t *testing.T) {
 	t.Parallel()
 	roles := map[string]string{
@@ -198,7 +200,7 @@ func TestFromHarvest_containerCases(t *testing.T) {
 		"internal/shape":  {containerCase: assemblygraph.CaseParameter, advisory: assemblygraph.AdvisoryWholeRuntime, precision: assemblygraph.PrecisionSyntax, fields: []string{"Bus", "Store"}},
 		"internal/health": {},
 		"internal/dotted": {wrongWay: true},
-		"internal/misc":   {containerCase: assemblygraph.CaseLocator, precision: assemblygraph.PrecisionSyntax, unclassified: true},
+		"internal/misc":   {containerCase: assemblygraph.CaseLocator, precision: assemblygraph.PrecisionSyntax, wrongWay: true, unclassified: true},
 		"web/panel":       {wrongWay: true},
 	}
 	pathByID := map[string]string{}

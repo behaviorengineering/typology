@@ -13,6 +13,10 @@
       "reason": "entrypoint reads container get_global_injector()"
     },
     {
+      "id": "python:private_gpt__arq__tasks__chat__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
       "id": "python:private_gpt__celery__tasks__ingestion__python:private_gpt",
       "reason": "worker reads container get_global_injector()"
     },
@@ -33,12 +37,20 @@
       "reason": "worker (layer 2) imports outer server (layer 1)"
     },
     {
+      "id": "python:private_gpt__components__chat__processors__chat_history__memory__strategies__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
       "id": "python:private_gpt__components__chunk__python:private_gpt__events__models",
       "reason": "dto (layer 3) imports outer locator (layer 2)"
     },
     {
       "id": "python:private_gpt__components__chunk__python:private_gpt__server__ingest",
       "reason": "dto (layer 3) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:private_gpt__components__concurrency__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__components__context__models",
@@ -73,6 +85,14 @@
       "reason": "locator (layer 2) imports outer server (layer 1)"
     },
     {
+      "id": "python:private_gpt__components__engines__citations__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
+      "id": "python:private_gpt__components__ingest__transformations__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
       "id": "python:private_gpt__components__llm__python:private_gpt",
       "reason": "locator reads container get_global_injector()"
     },
@@ -81,8 +101,28 @@
       "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
     },
     {
+      "id": "python:private_gpt__components__multimodality__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
+      "id": "python:private_gpt__components__readers__pptx2md__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
+      "id": "python:private_gpt__components__readers__vision__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
       "id": "python:private_gpt__components__skills__models__python:private_gpt__components__skills",
       "reason": "dto (layer 3) imports outer locator (layer 2)"
+    },
+    {
+      "id": "python:private_gpt__components__skills__services__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
+      "id": "python:private_gpt__components__streaming__tasks__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__components__tools__builders__python:private_gpt",
@@ -111,6 +151,18 @@
     {
       "id": "python:private_gpt__components__tools__python:private_gpt__server__files",
       "reason": "locator (layer 2) imports outer server (layer 1)"
+    },
+    {
+      "id": "python:private_gpt__components__web__web_search__processors__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
+      "id": "python:private_gpt__components__workflows__others__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
+      "id": "python:private_gpt__components__workflows__retrieval__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
     },
     {
       "id": "python:private_gpt__events__models__python:private_gpt__server__ingest",
