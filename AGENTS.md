@@ -44,6 +44,10 @@ go tool typology version
 
 After emit, agents in that repo start at `AGENTS.md` → `.typology/README.md` → skills. Full layout: [README.md](README.md) § Consumer setup. Use `--module PATH` only for first-map or focused runs; it does not transfer catalog ownership between repositories.
 
+## Missions
+
+This repository holds no missions. A mission records work too big for one session, and it can hold sensitive detail, so it is kept in a private repository and never committed here. Do not create a `missions/` folder or a mission log in this repository, and do not name a private repository, host or path in any file here.
+
 ## Wire host discovery
 
 Skills ship under [ai-copilots/](ai-copilots/). They are not bound to any one agent product. Execute [ai-copilots/BOOTSTRAP.md](ai-copilots/BOOTSTRAP.md) in **wire mode** to symlink into `.cursor/skills`, `.github/skills`, `.claude/skills`, or `.codex/skills`.
