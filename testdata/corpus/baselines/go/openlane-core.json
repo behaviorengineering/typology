@@ -53,116 +53,16 @@
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "go:internal__integrations__definitions__awssecurityhub__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__awssecurityhub__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azureentraid__go:internal__integrations__definitions__microsoft",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azureentraid__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azureentraid__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azuresecuritycenter__go:internal__integrations__definitions__microsoft",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azuresecuritycenter__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__azuresecuritycenter__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__cloudflare",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__githubapp",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__onedrive",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__definitions__webhook",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__catalog__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
       "id": "go:internal__integrations__definitions__cloudflare__go:internal__integrations__registry",
       "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__gcpscc__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__gcpscc__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__githubapp__go:internal__integrations__registry",
       "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
-      "id": "go:internal__integrations__definitions__googleworkspace__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__googleworkspace__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__microsoftteams__go:internal__ent__generated",
-      "reason": "dto (layer 3) imports outer validation (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__definitions__microsoft",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__microsoftteams__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__oidclocal__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__oidclocal__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
       "id": "go:internal__integrations__definitions__onedrive__go:internal__integrations__registry",
       "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__tailscale__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__tailscale__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
     },
     {
       "id": "go:internal__integrations__definitions__webhook__go:internal__integrations__registry",
@@ -170,15 +70,7 @@
     },
     {
       "id": "go:internal__integrations__definitions__zitadel__go:internal__integrations__registry",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__zitadel__go:internal__integrations__types",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__zitadel__go:pkg__urlx",
-      "reason": "dto (layer 3) imports outer adapter (layer 2)"
+      "reason": "adapter (layer 2) imports outer server (layer 1)"
     },
     {
       "id": "go:internal__workflows__engine__go:internal__integrations__runtime",

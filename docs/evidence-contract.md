@@ -40,7 +40,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 
 | Token | Meaning |
 |---|---|
-| `has_main` / `cli_main` | Entrypoint / `__main__` / console script. A Python `if __name__ == "__main__":` block does not count in a package another package imports |
+| `has_main` / `cli_main` | Entrypoint / `__main__` / console script. A Python `if __name__ == "__main__":` block does not count in a package another package imports, unless `pyproject.toml` declares a module of that package as a command |
 | `json_tags` / `typed_fields` | Serialization or typed data shapes (Go tags; Pydantic/dataclass/TypedDict) |
 | `delivery:http` / `http_surface` | HTTP app or handler surface |
 | `delivery:grpc` | gRPC service surface |

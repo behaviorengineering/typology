@@ -100,15 +100,17 @@ func TestBuildPython_importedMainGuard(t *testing.T) {
 	t.Parallel()
 	const guard = "def run():\n    pass\n\n\nif __name__ == \"__main__\":\n    run()\n"
 	idx := buildPythonFiles(t, map[string]string{
-		"pyproject.toml":         "[project]\nname = \"mill\"\n",
+		"pyproject.toml":         "[project]\nname = \"mill\"\n\n[project.scripts]\nmill = \"mill.cmd.main:run\"\n",
 		"mill/__init__.py":       "",
+		"mill/cmd/__init__.py":   "",
+		"mill/cmd/main.py":       guard,
 		"mill/lib/__init__.py":   guard,
 		"mill/tool/__init__.py":  guard,
 		"mill/app/__init__.py":   "def start():\n    pass\n",
 		"mill/app/__main__.py":   "start = 1\n",
-		"mill/store/__init__.py": "from mill.lib import run\nfrom mill.app import start\n",
+		"mill/store/__init__.py": "from mill.lib import run\nfrom mill.app import start\nfrom mill.cmd.main import run as cmd\n",
 	})
-	for pkg, want := range map[string]bool{"mill/lib": false, "mill/tool": true, "mill/app": true} {
+	for pkg, want := range map[string]bool{"mill/lib": false, "mill/cmd": true, "mill/tool": true, "mill/app": true} {
 		ev := idx.Packages[pkg]
 		if ev.HasMain != want {
 			t.Errorf("%s HasMain = %v, want %v", pkg, ev.HasMain, want)

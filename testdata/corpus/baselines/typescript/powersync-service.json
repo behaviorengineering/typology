@@ -11,10 +11,6 @@
     {
       "id": "typescript:packages__service-core-benchmarks__src__types__typescript:packages__service-core-benchmarks__src__utils",
       "reason": "dto (layer 3) imports outer server (layer 1)"
-    },
-    {
-      "id": "typescript:packages__service-core__src__util__config__typescript:packages__service-core__src__auth",
-      "reason": "dto (layer 3) imports outer server (layer 1)"
     }
   ]
 }
