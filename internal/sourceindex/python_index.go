@@ -38,10 +38,7 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 	}
 
 	index := Index{Packages: make(map[string]PackageEvidence)}
-	names := pythonPackageNames{
-		byName:  map[string]string{},
-		byFirst: map[string]string{},
-	}
+	names := newPythonNameScopes()
 	imports := map[string][]pythonImport{} // package path -> imports its files make
 	uses := map[string]map[pyImportKey]*pyRawUse{}
 	modules := map[string]map[string]struct{}{}
@@ -60,7 +57,7 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 			imports[key] = imps
 			uses[key] = raw
 			modules[key] = pythonModuleStems(pkg.Files)
-			names.add(pkg.Name, key)
+			names.add(root.Dir, pkg, key)
 		}
 	}
 
@@ -77,7 +74,7 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 		index.Packages[path] = ev
 	}
 	for path, raw := range uses {
-		fw := pyFrameworkUses(raw, names.byFirst)
+		fw := pyFrameworkUses(raw, names.all.byFirst)
 		if fw == nil {
 			continue
 		}
@@ -119,11 +116,12 @@ func dropImportedMainGuards(index Index, graph map[string][]string, commands map
 
 // pythonCommandPackages finds the packages that hold a module some
 // pyproject.toml in the repository declares as a command.
-func pythonCommandPackages(roots []pyrepo.Root, names pythonPackageNames, modules map[string]map[string]struct{}) map[string]bool {
+func pythonCommandPackages(roots []pyrepo.Root, names pythonNameScopes, modules map[string]map[string]struct{}) map[string]bool {
 	out := map[string]bool{}
 	for _, root := range roots {
 		for _, mod := range pyrepo.ScriptModules(root.Dir) {
-			if path, ok := names.byName[mod]; ok {
+			scope := names.fromDir(root.Dir, mod)
+			if path, ok := scope.lookup(mod); ok {
 				out[path] = true
 				continue
 			}
@@ -131,7 +129,7 @@ func pythonCommandPackages(roots []pyrepo.Root, names pythonPackageNames, module
 			if i < 0 {
 				continue
 			}
-			path, ok := names.byName[mod[:i]]
+			path, ok := scope.lookup(mod[:i])
 			if !ok {
 				continue
 			}
@@ -958,6 +956,90 @@ type pythonPackageNames struct {
 	// byFirst holds the shortest package path under each first segment. It
 	// stands in for a top-level namespace folder that is not a package.
 	byFirst map[string]string
+	// regular holds the first segments whose folder has an __init__.py. Python
+	// reads such a package from one place only, so no other project adds to it.
+	regular map[string]struct{}
+	// wider is asked for a name this table does not hold, or is nil.
+	wider *pythonPackageNames
+}
+
+func newPythonPackageNames() pythonPackageNames {
+	return pythonPackageNames{
+		byName:  map[string]string{},
+		byFirst: map[string]string{},
+		regular: map[string]struct{}{},
+	}
+}
+
+// pythonNameScopes keeps the package names of each project in a repository
+// apart, because two projects can each have a package with the same name.
+type pythonNameScopes struct {
+	all    pythonPackageNames            // every project's names; a later project wins
+	byRoot map[string]pythonPackageNames // project folder -> its own names
+	rootOf map[string]string             // package path -> project folder
+}
+
+func newPythonNameScopes() pythonNameScopes {
+	return pythonNameScopes{
+		all:    newPythonPackageNames(),
+		byRoot: map[string]pythonPackageNames{},
+		rootOf: map[string]string{},
+	}
+}
+
+func (s pythonNameScopes) add(root string, pkg pythonPkg, path string) {
+	own, ok := s.byRoot[root]
+	if !ok {
+		own = newPythonPackageNames()
+		s.byRoot[root] = own
+	}
+	own.add(pkg.Name, path)
+	s.all.add(pkg.Name, path)
+	if !strings.Contains(pkg.Name, ".") && slices.Contains(pkg.Files, "__init__.py") {
+		own.regular[pkg.Name] = struct{}{}
+	}
+	s.rootOf[path] = root
+}
+
+// forImport returns the names to look mod up in when the package at path
+// imports it: those of the package's own project when it has the top-level
+// name, then of each project folder around it, and last of every project. A
+// namespace package can be spread over projects, so its other parts are still
+// found.
+func (s pythonNameScopes) forImport(path, mod string) pythonPackageNames {
+	return s.fromDir(s.rootOf[path], mod)
+}
+
+// fromDir returns the names to look mod up in from a project folder.
+func (s pythonNameScopes) fromDir(dir, mod string) pythonPackageNames {
+	first, _, _ := strings.Cut(mod, ".")
+	for dir != "" {
+		if own, ok := s.byRoot[dir]; ok {
+			if _, has := own.byFirst[first]; has {
+				if _, regular := own.regular[first]; !regular {
+					own.wider = &s.all
+				}
+				return own
+			}
+		}
+		up := filepath.Dir(dir)
+		if up == dir {
+			break
+		}
+		dir = up
+	}
+	return s.all
+}
+
+// lookup finds the package with exactly this dotted name.
+func (n pythonPackageNames) lookup(name string) (string, bool) {
+	if target, ok := n.byName[name]; ok {
+		return target, true
+	}
+	if n.wider != nil {
+		return n.wider.lookup(name)
+	}
+	return "", false
 }
 
 func (n pythonPackageNames) add(name, path string) {
@@ -975,7 +1057,7 @@ func (n pythonPackageNames) add(name, path string) {
 // package's scan recorded, keyed by package path. It also returns, per
 // package, the relative imports that climb above the top-level package and
 // so get no edge.
-func collectPythonImportGraph(index Index, imports map[string][]pythonImport, names pythonPackageNames) (map[string][]string, map[string]int) {
+func collectPythonImportGraph(index Index, imports map[string][]pythonImport, names pythonNameScopes) (map[string][]string, map[string]int) {
 	graph := map[string][]string{}
 	unresolved := map[string]int{}
 	for path, list := range imports {
@@ -988,7 +1070,7 @@ func collectPythonImportGraph(index Index, imports map[string][]pythonImport, na
 				unresolved[path]++
 				continue
 			}
-			for _, target := range names.resolve(abs) {
+			for _, target := range names.forImport(path, abs.Module).resolve(abs) {
 				if target == path {
 					continue
 				}
@@ -1039,7 +1121,7 @@ func (n pythonPackageNames) resolve(imp pythonImport) []string {
 	}
 	var out []string
 	for _, name := range imp.Names {
-		if target, ok := n.byName[imp.Module+"."+name]; ok {
+		if target, ok := n.lookup(imp.Module + "." + name); ok {
 			out = append(out, target)
 		}
 	}
@@ -1057,7 +1139,7 @@ func (n pythonPackageNames) resolve(imp pythonImport) []string {
 // shop.container.build lands on shop.container when no build package exists.
 func (n pythonPackageNames) longestPrefix(mod string) (string, bool) {
 	for name := mod; name != ""; {
-		if target, ok := n.byName[name]; ok {
+		if target, ok := n.lookup(name); ok {
 			return target, true
 		}
 		i := strings.LastIndexByte(name, '.')
