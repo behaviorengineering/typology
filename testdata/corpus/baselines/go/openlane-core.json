@@ -5,10 +5,6 @@
   "edges": 1976,
   "wrongWay": [
     {
-      "id": "go:config__go:internal__httpserve__handlers",
-      "reason": "config must not import server"
-    },
-    {
       "id": "go:config__go:pkg__middleware__csrf",
       "reason": "config must not import adapter"
     },
@@ -26,51 +22,7 @@
     },
     {
       "id": "go:internal__graphapi__go:internal__integrations__runtime",
-      "reason": "server calls container accessor Default"
-    },
-    {
-      "id": "go:internal__httpserve__config__go:internal__httpserve__handlers",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__httpserve__server__go:internal__httpserve__handlers",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__httpserve__server__go:internal__httpserve__route",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__httpserve__server__go:internal__httpserve__specs",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__httpserve__serveropts__go:internal__graphapi",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__httpserve__serveropts__go:internal__graphapi__history",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__cloudflare__go:internal__integrations__registry",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__githubapp__go:internal__integrations__registry",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__onedrive__go:internal__integrations__registry",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__webhook__go:internal__integrations__registry",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:internal__integrations__definitions__zitadel__go:internal__integrations__registry",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
+      "reason": "unknown calls container accessor Default"
     },
     {
       "id": "go:internal__workflows__engine__go:internal__integrations__runtime",

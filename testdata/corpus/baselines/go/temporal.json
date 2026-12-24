@@ -5,40 +5,8 @@
   "edges": 3705,
   "wrongWay": [
     {
-      "id": "go:chasm__go:common__nexus__nexusrpc",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:chasm__lib__activity__go:common__nexus__nexusrpc",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:chasm__lib__callback__go:common__nexus__nexusrpc",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:chasm__lib__nexusoperation__go:common__nexus__nexusrpc",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
       "id": "go:common__config__go:common__cluster",
       "reason": "config must not import adapter"
-    },
-    {
-      "id": "go:common__nexus__go:common__nexus__nexusrpc",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:service__history__go:common__nexus__nexusrpc",
-      "reason": "adapter (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:service__history__hsm__nexusoperations__go:common__nexus__nexusrpc",
-      "reason": "pipeline (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:service__history__workflow__go:common__nexus__nexusrpc",
-      "reason": "pipeline (layer 2) imports outer server (layer 1)"
     }
   ]
 }

@@ -656,7 +656,7 @@ func writeReviewLine(stdout io.Writer, nodes []assemblygraph.Node) {
 	}
 	if n > 0 {
 		_, _ = fmt.Fprintf(stdout,
-			"assembly-graph: %d packages need a role review (needsReview in the JSON): they look like dto, but show signs of real work\n", n)
+			"assembly-graph: %d packages need a role review (needsReview in the JSON): their code does not settle whether they are the candidateRole\n", n)
 	}
 }
 

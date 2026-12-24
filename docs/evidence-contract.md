@@ -52,6 +52,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `load_save_exports` | Config load/save surface |
 | `exports_client_surface` | Thin external adapter |
 | `starts_goroutine` / `uses_channel` / `takes_context` / `calls:<package>.<name>` | Signs of real work in a Go package that otherwise looks like `dto` |
+| `handles_requests:<n>` / `weak_serving_calls:<n>` | Traces of serving in a Go package that otherwise only looks like a server |
 | `method:<Type>.<name>` / `func:<name>` | Signs of real work in a Python package that otherwise looks like `dto` |
 
 ## Doubtful `dto` roles
@@ -62,6 +63,18 @@ in `evidence`. In a Go package one sign is a doubt and two or more remove the
 suspicion. In a Python package any sign is a doubt. In the assembly graph,
 `needsReview` marks the doubtful packages with a cable that would be wrong-way
 if they were `dto`: read their code to settle the role.
+
+## Go `server` roles
+
+HTTP names, embedded files and generated stubs also appear in shared code, so
+they do not make a Go package a `server`. Its hand-written code must bind a
+route path, register a gRPC service, build a Connect handler or start a
+listener, or at least half of its function lines must be request handlers.
+
+A package with a weaker trace, such as one handler or a route call without a
+path in sight, is published as `role: unknown` and `candidate_role: server`,
+and `needsReview` marks it in the same way as a doubtful `dto`. A package with
+no trace gets the role its other evidence supports.
 
 ## Contracts / RLM markdown
 
