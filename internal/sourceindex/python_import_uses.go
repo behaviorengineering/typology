@@ -785,14 +785,14 @@ func pythonImportUses(
 	index Index,
 	graph map[string][]string,
 	raw map[string]map[pyImportKey]*pyRawUse,
-	names pythonPackageNames,
+	names pythonNameScopes,
 	modules map[string]map[string]struct{},
 ) map[string]map[string]ImportUse {
 	out := map[string]map[string]ImportUse{}
 	for path, targets := range graph {
 		merged := map[string]*specUse{}
 		for key, u := range raw[path] {
-			target, namespace, ok := names.resolveUse(index.Packages[path].Name, key, modules)
+			target, namespace, ok := names.resolveUse(path, index.Packages[path].Name, key, modules)
 			if !ok || target == path {
 				continue
 			}
@@ -838,17 +838,18 @@ func addPyEntity(su *specUse, name string, e *pyEntityUse, typeOnly bool) {
 	}
 }
 
-// resolveUse finds the package an import made in package pkg lands on, and
+// resolveUse finds the package an import made in package pkg at path lands on, and
 // whether the binding names a module, whose attributes are the names used,
 // or an entity of the package. A from import names a module when it names
 // a subpackage or a module file of the package.
-func (n pythonPackageNames) resolveUse(pkg string, key pyImportKey, modules map[string]map[string]struct{}) (string, bool, bool) {
+func (s pythonNameScopes) resolveUse(path, pkg string, key pyImportKey, modules map[string]map[string]struct{}) (string, bool, bool) {
 	abs, ok := absolutePythonImport(pkg, pythonImport{Module: key.module, Level: key.level})
 	if !ok || abs.Module == "" {
 		return "", false, false
 	}
+	n := s.forImport(path, abs.Module)
 	if key.name != "" {
-		if target, ok := n.byName[abs.Module+"."+key.name]; ok {
+		if target, ok := n.lookup(abs.Module + "." + key.name); ok {
 			return target, true, true
 		}
 	}
@@ -859,7 +860,7 @@ func (n pythonPackageNames) resolveUse(pkg string, key pyImportKey, modules map[
 	if key.name == "" {
 		return target, true, true
 	}
-	if exact, ok := n.byName[abs.Module]; ok && exact == target {
+	if exact, ok := n.lookup(abs.Module); ok && exact == target {
 		if _, isModule := modules[target][key.name]; isModule {
 			return target, true, true
 		}
