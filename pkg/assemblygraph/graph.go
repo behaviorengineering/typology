@@ -118,12 +118,19 @@ type Node struct {
 	IsLeaf         bool     `json:"isLeaf"`
 	Role           string   `json:"role,omitempty"`
 	RoleConfidence float64  `json:"roleConfidence,omitempty"`
-	Modifiers      []string `json:"modifiers,omitempty"`
-	Layer          int      `json:"layer"`
-	Doc            string   `json:"doc,omitempty"`
-	Evidence       []string `json:"evidence,omitempty"`
-	ExportedDecls  []string `json:"exportedDecls,omitempty"`
-	ExportedFuncs  []string `json:"exportedFuncs,omitempty"`
+	// CandidateRole is the role typology suspects but did not publish, because
+	// the evidence conflicts. Role is then unknown.
+	CandidateRole string `json:"candidateRole,omitempty"`
+	// NeedsReview marks a suspected dto with a cable that would be wrong-way if
+	// the role were right. A reader of the code should settle the role; the
+	// conflicting signs are in Evidence.
+	NeedsReview   bool     `json:"needsReview,omitempty"`
+	Modifiers     []string `json:"modifiers,omitempty"`
+	Layer         int      `json:"layer"`
+	Doc           string   `json:"doc,omitempty"`
+	Evidence      []string `json:"evidence,omitempty"`
+	ExportedDecls []string `json:"exportedDecls,omitempty"`
+	ExportedFuncs []string `json:"exportedFuncs,omitempty"`
 	// IsBoundary marks a lightweight stub for a package outside the selected slice.
 	IsBoundary bool `json:"isBoundary,omitempty"`
 	// BoundaryKind is slice, library, unowned or external when IsBoundary is true.
@@ -316,6 +323,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 			IsLeaf:         n.IsLeaf,
 			Role:           roleName,
 			RoleConfidence: role.Confidence,
+			CandidateRole:  role.CandidateRole,
 			Modifiers:      role.Modifiers,
 			Layer:          layer,
 			Doc:            ev.PackageDoc,
@@ -362,9 +370,42 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 			})
 		}
 	}
+	markReviews(nodes, edges)
 	nodes, edges = addFrameworkNodes(nodes, edges, evByID, keyByID)
 	sort.Slice(edges, func(i, j int) bool { return edges[i].ID < edges[j].ID })
 	return Graph{Nodes: nodes, Edges: edges, Unread: countUnread(idx)}
+}
+
+// markReviews sets NeedsReview on each suspected dto with a cable that would
+// be wrong-way if every suspected dto were one. The rest can wait: settling
+// their role would report nothing new.
+func markReviews(nodes []Node, edges []Edge) {
+	suspect := map[string]int{}
+	role := map[string]string{}
+	for i, n := range nodes {
+		role[n.ID] = n.Role
+		if isUnknown(n.Role) && n.CandidateRole == sourceindex.RoleDTO {
+			suspect[n.ID] = i
+			role[n.ID] = n.CandidateRole
+		}
+	}
+	for _, e := range edges {
+		src, srcOK := suspect[e.Source]
+		tgt, tgtOK := suspect[e.Target]
+		if !srcOK && !tgtOK {
+			continue
+		}
+		from, to := role[e.Source], role[e.Target]
+		if ww, _ := wrongWay(from, roleLayer(from), to, roleLayer(to)); !ww {
+			continue
+		}
+		if srcOK {
+			nodes[src].NeedsReview = true
+		}
+		if tgtOK {
+			nodes[tgt].NeedsReview = true
+		}
+	}
 }
 
 // roleLayer: lower = outer (may import inward); higher = inner (must not import outer).

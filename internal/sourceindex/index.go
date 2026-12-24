@@ -65,14 +65,21 @@ type PackageEvidence struct {
 	PrivateOneHopBodies []SymbolBody      `json:"privateOneHopBodies,omitempty"`
 	HasMain             bool              `json:"hasMain,omitempty"`
 	JSONTags            bool              `json:"jsonTags,omitempty"` // Go tags or Python typed fields
-	GoEmbed             bool              `json:"goEmbed,omitempty"`
-	EmbedsStatic        bool              `json:"embedsStatic,omitempty"`
-	ImportsNetHTTP      bool              `json:"importsNetHTTP,omitempty"`
-	ImportsOsExec       bool              `json:"importsOsExec,omitempty"`
-	ImportsGRPC         bool              `json:"importsGrpc,omitempty"`
-	ImportsOTel         bool              `json:"importsOtel,omitempty"`
-	ImportsPrometheus   bool              `json:"importsPrometheus,omitempty"`
-	HTTPSurfaceIdent    bool              `json:"httpSurfaceIdent,omitempty"`
+	// WorkSigns are what a Go package's function bodies do beyond handling
+	// data: start a goroutine, use a channel, take a context, or call a
+	// package outside goPurePackages.
+	WorkSigns []string `json:"workSigns,omitempty"`
+	// DefaultExportsBehaviour marks a TypeScript package with a file whose
+	// default export is a function, a class or a component.
+	DefaultExportsBehaviour bool `json:"defaultExportsBehaviour,omitempty"`
+	GoEmbed                 bool `json:"goEmbed,omitempty"`
+	EmbedsStatic            bool `json:"embedsStatic,omitempty"`
+	ImportsNetHTTP          bool `json:"importsNetHTTP,omitempty"`
+	ImportsOsExec           bool `json:"importsOsExec,omitempty"`
+	ImportsGRPC             bool `json:"importsGrpc,omitempty"`
+	ImportsOTel             bool `json:"importsOtel,omitempty"`
+	ImportsPrometheus       bool `json:"importsPrometheus,omitempty"`
+	HTTPSurfaceIdent        bool `json:"httpSurfaceIdent,omitempty"`
 	// Mechanical HTTP serving signals (production .go only; never from _test.go).
 	HTTPMuxParam         bool `json:"httpMuxParam,omitempty"`         // exported func takes *http.ServeMux
 	HTTPRouteRegister    bool `json:"httpRouteRegister,omitempty"`    // Handle / HandleFunc registration
@@ -461,6 +468,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	telemetry := newTelemetryShapes()
 	uses := newImportUseShapes()
 	accessors := newAccessorShapes()
+	work := newGoWorkShapes()
 	for _, file := range files {
 		// go list GoFiles omits tests; skip explicitly so serving signals stay production-only.
 		if strings.HasSuffix(file, "_test.go") {
@@ -488,6 +496,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 		telemetry.add(parsed)
 		uses.add(parsed)
 		accessors.add(parsed)
+		work.add(parsed)
 		if ev.PackageDoc == "" && parsed.Doc != nil {
 			ev.PackageDoc = compactPackageDoc(parsed.Doc.Text())
 		}
@@ -677,6 +686,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	if hasJobHandlerTrio(handlerMethods) {
 		ev.JobHandlerImpl = true
 	}
+	ev.WorkSigns = work.result()
 	ev.DeliveryHint = deliveryHint(ev, httpSurfaceIdent)
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	ev.ConstructorReturnsInterface = shape.returnsOwnInterface()
@@ -758,7 +768,7 @@ func deliveryHint(ev PackageEvidence, httpSurfaceIdent bool) string {
 	if ev.ImportsGRPC && ev.GRPCServerIdent {
 		return DeliveryServerGRPC
 	}
-	if looksLikeShapePackage(ev) {
+	if call, _ := judgeShape(ev); call == shapeYes {
 		return DeliveryDTO
 	}
 	return ""

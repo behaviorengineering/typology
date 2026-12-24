@@ -24,7 +24,7 @@ packages:
     evidence: [json_tags, ...]    # portable token strings; never folder names
     inspected_stage: 1
     language: go                  # go|python|typescript (optional for readers; writers always set)
-    candidate_role: ...           # optional
+    candidate_role: ...           # optional; the suspected role when role is unknown
 edges:
   - from: internal/server
     to: internal/board
@@ -40,7 +40,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 
 | Token | Meaning |
 |---|---|
-| `has_main` / `cli_main` | Entrypoint / `__main__` / console script |
+| `has_main` / `cli_main` | Entrypoint / `__main__` / console script. A Python `if __name__ == "__main__":` block does not count in a package another package imports |
 | `json_tags` / `typed_fields` | Serialization or typed data shapes (Go tags; Pydantic/dataclass/TypedDict) |
 | `delivery:http` / `http_surface` | HTTP app or handler surface |
 | `delivery:grpc` | gRPC service surface |
@@ -51,6 +51,17 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `orchestration_export` | Aggregator/collect/build surface |
 | `load_save_exports` | Config load/save surface |
 | `exports_client_surface` | Thin external adapter |
+| `starts_goroutine` / `uses_channel` / `takes_context` / `calls:<package>.<name>` | Signs of real work in a Go package that otherwise looks like `dto` |
+| `method:<Type>.<name>` / `func:<name>` | Signs of real work in a Python package that otherwise looks like `dto` |
+
+## Doubtful `dto` roles
+
+A package that looks like `dto` but shows signs of real work is published as
+`role: unknown`, `candidate_role: dto` and `confidence: 0.40`, with the signs
+in `evidence`. In a Go package one sign is a doubt and two or more remove the
+suspicion. In a Python package any sign is a doubt. In the assembly graph,
+`needsReview` marks the doubtful packages with a cable that would be wrong-way
+if they were `dto`: read their code to settle the role.
 
 ## Contracts / RLM markdown
 
