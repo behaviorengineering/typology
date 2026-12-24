@@ -46,7 +46,7 @@ After emit, agents in that repo start at `AGENTS.md` â†’ `.typology/README.md` â
 
 ## Missions
 
-This repository holds no missions. A mission records work too big for one session, and it can hold sensitive detail, so it is kept in a private repository and never committed here. Do not create a `missions/` folder or a mission log in this repository, and do not name a private repository, host or path in any file here.
+This repository holds no missions. They are kept elsewhere, in a private repository. Before you start, continue or record a mission, find where they live in the mission hosts index in your Claude config. If this repository is not listed, invoke the run-mission skill, which asks where the missions live and adds the entry.
 
 ## Wire host discovery
 
