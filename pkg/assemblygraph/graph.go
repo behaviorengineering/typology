@@ -121,7 +121,7 @@ type Node struct {
 	// CandidateRole is the role typology suspects but did not publish, because
 	// the evidence conflicts. Role is then unknown.
 	CandidateRole string `json:"candidateRole,omitempty"`
-	// NeedsReview marks a suspected dto with a cable that would be wrong-way if
+	// NeedsReview marks a suspected dto or server with a cable that would be wrong-way if
 	// the role were right. A reader of the code should settle the role; the
 	// conflicting signs are in Evidence.
 	NeedsReview   bool     `json:"needsReview,omitempty"`
@@ -376,15 +376,15 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 	return Graph{Nodes: nodes, Edges: edges, Unread: countUnread(idx)}
 }
 
-// markReviews sets NeedsReview on each suspected dto with a cable that would
-// be wrong-way if every suspected dto were one. The rest can wait: settling
-// their role would report nothing new.
+// markReviews sets NeedsReview on each suspected dto or server with a cable
+// that would be wrong-way if every suspicion were right. The rest can wait:
+// settling their role would report nothing new.
 func markReviews(nodes []Node, edges []Edge) {
 	suspect := map[string]int{}
 	role := map[string]string{}
 	for i, n := range nodes {
 		role[n.ID] = n.Role
-		if isUnknown(n.Role) && n.CandidateRole == sourceindex.RoleDTO {
+		if isUnknown(n.Role) && (n.CandidateRole == sourceindex.RoleDTO || n.CandidateRole == sourceindex.RoleHTTPSurface) {
 			suspect[n.ID] = i
 			role[n.ID] = n.CandidateRole
 		}

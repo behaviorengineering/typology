@@ -2,6 +2,7 @@ package sourceindex
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"sort"
@@ -112,13 +113,16 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 		paths = append(paths, p)
 	}
 	sort.Strings(paths)
+	// gateGoServer rewrites evidence, so work on a copy of the caller's map.
+	idx.Packages = maps.Clone(idx.Packages)
 
 	nodes := make([]RoleNode, 0, len(paths))
 	byPath := make(map[string]RoleNode, len(paths))
 	for _, p := range paths {
 		ev := idx.Packages[p]
 		internalOut := countInternalImports(p, importGraph)
-		node := classifyPackage(ev, internalOut)
+		ev, node := gateGoServer(ev, classifyPackage(ev, internalOut), internalOut)
+		idx.Packages[p] = ev
 		nodes = append(nodes, node)
 		indexRoleNode(byPath, p, ev, node)
 	}
@@ -193,6 +197,14 @@ func promoteHandlerAssemblers(paths []string, nodes []RoleNode, byPath map[strin
 			Language:       nodes[i].Language,
 		}
 		promoted.Modifiers = collectModifiers(ev, RoleHTTPSurface)
+		if promoted.Language == LangGo {
+			gated, node := gateGoServer(ev, promoted, countInternalImports(p, importGraph))
+			if ev.ServerSigns.judgeServer() == serverNo {
+				node = nodes[i]
+			}
+			idx.Packages[p] = gated
+			ev, promoted = gated, node
+		}
 		nodes[i] = promoted
 		indexRoleNode(byPath, p, ev, promoted)
 	}

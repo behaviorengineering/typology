@@ -3,14 +3,5 @@
   "commit": "e507e223eaac02d796f75d2ab0a6ca53325cb3ed",
   "nodes": 224,
   "edges": 1175,
-  "wrongWay": [
-    {
-      "id": "go:hugolib__go:internal__warpc",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    },
-    {
-      "id": "go:hugolib__go:search",
-      "reason": "aggregator (layer 2) imports outer server (layer 1)"
-    }
-  ]
+  "wrongWay": []
 }

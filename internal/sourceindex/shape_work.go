@@ -113,18 +113,7 @@ func newGoWorkShapes() *goWorkShapes {
 // add reads every function body of a file, and the function literals held in
 // package variables, where a command keeps its work.
 func (w *goWorkShapes) add(file *ast.File) {
-	imports := map[string]string{} // local name -> import path
-	for _, imp := range file.Imports {
-		p, err := strconv.Unquote(imp.Path.Value)
-		if err != nil {
-			continue
-		}
-		name := goImportName(p)
-		if imp.Name != nil {
-			name = imp.Name.Name
-		}
-		imports[name] = p
-	}
+	imports := fileImports(file)
 	for _, decl := range file.Decls {
 		switch d := decl.(type) {
 		case *ast.FuncDecl:
@@ -141,13 +130,30 @@ func (w *goWorkShapes) add(file *ast.File) {
 	}
 }
 
+// fileImports maps the name a file uses for each import to its path.
+func fileImports(file *ast.File) map[string]string {
+	imports := map[string]string{}
+	for _, imp := range file.Imports {
+		p, err := strconv.Unquote(imp.Path.Value)
+		if err != nil {
+			continue
+		}
+		name := goImportName(p)
+		if imp.Name != nil {
+			name = imp.Name.Name
+		}
+		imports[name] = p
+	}
+	return imports
+}
+
 func (w *goWorkShapes) body(typ *ast.FuncType, body *ast.BlockStmt, imports map[string]string) {
 	if body == nil {
 		return
 	}
 	if typ.Params != nil {
 		for _, p := range typ.Params.List {
-			if from, name := importedName(p.Type, imports); from == "context" && name == "Context" {
+			if from, name := importedName(p.Type, imports); from == "context" && name == goContextType {
 				w.context = true
 			}
 		}
