@@ -53,22 +53,6 @@
       "reason": "unknown reads container get_global_injector()"
     },
     {
-      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__components__context__models",
-      "reason": "dto (layer 3) imports outer view (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__components__llm",
-      "reason": "dto (layer 3) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__components__llm__custom",
-      "reason": "dto (layer 3) imports outer locator (layer 2)"
-    },
-    {
-      "id": "python:private_gpt__components__engines__chat__models__python:private_gpt__events__models",
-      "reason": "dto (layer 3) imports outer locator (layer 2)"
-    },
-    {
       "id": "python:private_gpt__components__engines__chat__python:injector",
       "reason": "locator calls Injector.get on a container it did not wire"
     },
@@ -97,10 +81,6 @@
       "reason": "locator reads container get_global_injector()"
     },
     {
-      "id": "python:private_gpt__components__llm__tokenizers__python:private_gpt__components__llm__tokenizers__models",
-      "reason": "locator (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:private_gpt__components__multimodality__python:private_gpt",
       "reason": "unknown reads container get_global_injector()"
     },
@@ -111,10 +91,6 @@
     {
       "id": "python:private_gpt__components__readers__vision__python:private_gpt",
       "reason": "unknown reads container get_global_injector()"
-    },
-    {
-      "id": "python:private_gpt__components__skills__models__python:private_gpt__components__skills",
-      "reason": "dto (layer 3) imports outer locator (layer 2)"
     },
     {
       "id": "python:private_gpt__components__skills__services__python:private_gpt",

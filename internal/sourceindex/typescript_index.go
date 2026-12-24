@@ -334,6 +334,9 @@ func scanTypeScriptPackage(
 			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
 			collectTSImportUses(root, lang, raw, uses)
 			collectTSModuleBindings(root, lang, raw, exportedVars, accessors)
+			if tsDefaultExportsBehaviour(string(raw)) {
+				ev.DefaultExportsBehaviour = true
+			}
 			if hasNestModuleWiring(root, lang, raw) {
 				ev.NestModuleWiring = true
 			}
@@ -359,13 +362,7 @@ func scanTypeScriptPackage(
 	if includeBodies {
 		ev.ExportedBodies = exportedBodies
 	}
-	if ev.HasMain {
-		ev.DeliveryHint = DeliveryCLI
-	} else if looksLikeHTTPServer(ev, false) {
-		ev.DeliveryHint = DeliveryServerHTTP
-	} else if looksLikeShapePackage(ev) {
-		ev.DeliveryHint = DeliveryDTO
-	}
+	ev.DeliveryHint = scriptDeliveryHint(ev)
 	sort.Strings(imports)
 	return ev, tsPackageImports{specs: imports, uses: uses}, nil
 }

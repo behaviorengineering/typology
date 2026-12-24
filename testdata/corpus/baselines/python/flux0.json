@@ -9,16 +9,8 @@
       "reason": "server calls Container.__getitem__ on a container it did not wire"
     },
     {
-      "id": "python:packages__api__src__flux0_api__python:packages__core__src__flux0_core",
-      "reason": "server (layer 1) imports outer entrypoint (layer 0)"
-    },
-    {
       "id": "python:packages__cli__src__flux0_cli__cmds__python:packages__cli__src__flux0_cli",
       "reason": "cli (layer 2) imports outer entrypoint (layer 0)"
-    },
-    {
-      "id": "python:packages__stream__src__flux0_stream__python:packages__core__src__flux0_core",
-      "reason": "dto (layer 3) imports outer entrypoint (layer 0)"
     }
   ]
 }

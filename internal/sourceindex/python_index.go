@@ -3,6 +3,7 @@ package sourceindex
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -64,6 +65,7 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 	}
 
 	graph, unresolved := collectPythonImportGraph(index, imports, names)
+	dropImportedMainGuards(index, graph, pythonCommandPackages(roots, names, modules))
 	for path, n := range unresolved {
 		ev := index.Packages[path]
 		ev.UnresolvedRelativeImports = n
@@ -89,6 +91,74 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 		}
 	}
 	return index, graph, nil
+}
+
+// dropImportedMainGuards takes the entrypoint mark off a package that has an
+// `if __name__ == "__main__":` block and is imported by another package. Such
+// a block is a demo or a debug aid in library code. A __main__.py file still
+// makes an entrypoint, and so does a guard in a package nothing imports
+// or in one of commands, the packages the project declares as commands.
+func dropImportedMainGuards(index Index, graph map[string][]string, commands map[string]bool) {
+	imported := map[string]bool{}
+	for from, targets := range graph {
+		for _, to := range targets {
+			if to != from {
+				imported[to] = true
+			}
+		}
+	}
+	for path, ev := range index.Packages {
+		if !ev.HasMain || !imported[path] || commands[path] || hasPythonMainFile(ev.Files) {
+			continue
+		}
+		ev.HasMain = false
+		ev.DeliveryHint = scriptDeliveryHint(ev)
+		index.Packages[path] = ev
+	}
+}
+
+// pythonCommandPackages finds the packages that hold a module some
+// pyproject.toml in the repository declares as a command.
+func pythonCommandPackages(roots []pyrepo.Root, names pythonPackageNames, modules map[string]map[string]struct{}) map[string]bool {
+	out := map[string]bool{}
+	for _, root := range roots {
+		for _, mod := range pyrepo.ScriptModules(root.Dir) {
+			if path, ok := names.byName[mod]; ok {
+				out[path] = true
+				continue
+			}
+			i := strings.LastIndexByte(mod, '.')
+			if i < 0 {
+				continue
+			}
+			path, ok := names.byName[mod[:i]]
+			if !ok {
+				continue
+			}
+			if _, isModule := modules[path][mod[i+1:]]; isModule {
+				out[path] = true
+			}
+		}
+	}
+	return out
+}
+
+func hasPythonMainFile(files []string) bool {
+	return slices.ContainsFunc(files, func(f string) bool { return filepath.Base(f) == pythonMainFile })
+}
+
+// scriptDeliveryHint is the delivery hint of a Python or TypeScript package.
+func scriptDeliveryHint(ev PackageEvidence) string {
+	if ev.HasMain {
+		return DeliveryCLI
+	}
+	if looksLikeHTTPServer(ev, false) {
+		return DeliveryServerHTTP
+	}
+	if call, _ := judgeShape(ev); call == shapeYes {
+		return DeliveryDTO
+	}
+	return ""
 }
 
 // pythonModuleStems returns the module names of a package's files, such as
@@ -312,13 +382,7 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 	if !ev.ImportsHTTPFramework {
 		ev.HTTPFrameworkRoute = false
 	}
-	if ev.HasMain {
-		ev.DeliveryHint = DeliveryCLI
-	} else if looksLikeHTTPServer(ev, false) {
-		ev.DeliveryHint = DeliveryServerHTTP
-	} else if looksLikeShapePackage(ev) {
-		ev.DeliveryHint = DeliveryDTO
-	}
+	ev.DeliveryHint = scriptDeliveryHint(ev)
 	return ev, w.imports, uses, nil
 }
 

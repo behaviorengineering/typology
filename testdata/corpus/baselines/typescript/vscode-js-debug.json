@@ -5,10 +5,6 @@
   "edges": 240,
   "wrongWay": [
     {
-      "id": "typescript:src__adapter__templates__typescript:src__common",
-      "reason": "dto (layer 3) imports outer view (layer 2)"
-    },
-    {
       "id": "typescript:src__adapter__typescript:inversify",
       "reason": "config calls Container.get on a container it did not wire"
     }

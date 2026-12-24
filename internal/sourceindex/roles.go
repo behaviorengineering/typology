@@ -362,13 +362,20 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 			Evidence: promptEvidence(ev), InspectedStage: 1,
 		}
 	}
-	if looksLikeShapePackage(ev) {
+	if call, signs := judgeShape(ev); call != shapeNo {
 		evidence := []string{"json_tags"}
 		exports := len(ev.ExportedFuncs) + len(ev.ExportedMethods)
 		if exports == 0 {
 			evidence = append(evidence, "no_exported_funcs", "no_exported_methods")
 		} else {
 			evidence = append(evidence, "decl_heavy_export_surface")
+		}
+		if call == shapeDoubt {
+			// Published as unknown, so no cable is judged on a doubtful role.
+			return RoleNode{
+				Path: path, Role: RoleUnknown, Confidence: confidenceConflict,
+				Evidence: append(evidence, signs...), InspectedStage: 1, CandidateRole: RoleDTO,
+			}
 		}
 		return RoleNode{
 			Path: path, Role: RoleDTO, Confidence: confidenceStage1,

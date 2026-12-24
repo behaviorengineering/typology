@@ -540,6 +540,7 @@ func runAssemblyGraph(args []string, stdout, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stdout, "assembly-graph: wrote %s (%d nodes, %d edges, %d wrong-way, %d advisories, %d unclassified, %d contract)\n",
 			outPath, len(g.Nodes), len(g.Edges), marks.wrong, marks.advisories, marks.unclassified, marks.contract)
 		writeUnreadLine(stdout, g.Unread)
+		writeReviewLine(stdout, g.Nodes)
 		return 0
 	}
 
@@ -642,6 +643,21 @@ func writeUnreadLine(stdout io.Writer, u *assemblygraph.Unread) {
 	_, _ = fmt.Fprintf(stdout,
 		"assembly-graph: unread %d files the parser rejected, %d imports into skipped folders, %d unresolved alias imports, %d unresolved relative imports\n",
 		c.ParseFailures, c.SkippedFolderImports, c.UnresolvedAliasImports, c.UnresolvedRelativeImports)
+}
+
+// writeReviewLine says how many packages need a reader to settle their role.
+// It prints nothing when there are none.
+func writeReviewLine(stdout io.Writer, nodes []assemblygraph.Node) {
+	n := 0
+	for _, node := range nodes {
+		if node.NeedsReview {
+			n++
+		}
+	}
+	if n > 0 {
+		_, _ = fmt.Fprintf(stdout,
+			"assembly-graph: %d packages need a role review (needsReview in the JSON): they look like dto, but show signs of real work\n", n)
+	}
 }
 
 // edgeMarks counts the marked cables for the summary line.
