@@ -74,3 +74,11 @@ ln -snf "$MOD/ai-copilots/rules/slice-domain.mdc" "$HOST_RULES/typology-slice-do
 `$HOST_SKILLS` is whatever that host already uses (for example `.cursor/skills`, `.claude/skills`, `.codex/skills`). `$HOST_RULES` is the host rules folder when the IDE supports it (for example `.cursor/rules`). MUST keep the link pointing at this module's `ai-copilots/` tree so updates follow the pin. MUST NOT copy the files into the host tree unless the host cannot follow symlinks. MUST NOT paste Typology operator content into cursor-packs.
 
 You MAY skip linking and Read the `SKILL.md` files in place from this file.
+
+## SonarCloud
+
+This repository is scanned by SonarCloud. The SonarCloud organization is `behaviorengineering`. The project key is `behaviorengineering_typology`.
+
+SonarCloud uses Autoscan (automatic analysis) on `main` and on pull requests. The quality gate requires new-code security rating A.
+
+This repository has no `providers/switchyard` submodule, so the Switchyard `sonar.exclusions` entry does not apply.
