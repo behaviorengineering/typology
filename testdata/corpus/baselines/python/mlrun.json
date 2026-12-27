@@ -2,7 +2,7 @@
   "repo": "mlrun",
   "commit": "6e3a643d10110f5cbf1155121569f06ad6455172",
   "nodes": 124,
-  "edges": 683,
+  "edges": 682,
   "wrongWay": [
     {
       "id": "python:mlrun__datastore__python:mlrun",
