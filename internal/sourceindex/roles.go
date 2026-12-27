@@ -439,7 +439,12 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 		})
 	}
 
-	return publishNode(path, candidates)
+	node := publishNode(path, candidates)
+	if node.Role == RoleAdapter && ev.AdapterSigns.judgeAdapter() == adapterDoubt {
+		// Published as unknown, so no cable is judged on a doubtful role.
+		node.Role, node.CandidateRole, node.Confidence = RoleUnknown, RoleAdapter, confidenceConflict
+	}
+	return node
 }
 
 func publishNode(path string, candidates []roleCandidate) RoleNode {
@@ -569,7 +574,8 @@ func hasPipelineSignal(ev PackageEvidence) bool {
 }
 
 func hasAdapterSignal(ev PackageEvidence) bool {
-	return (exportsClientSurface(ev) || ev.ClientConstructor) && (ev.ImportsNetHTTP || ev.ImportsExternalDriver)
+	return (exportsClientSurface(ev) || ev.ClientConstructor) && (ev.ImportsNetHTTP || ev.ImportsExternalDriver) &&
+		ev.AdapterSigns.judgeAdapter() != adapterNo
 }
 
 func hasServerSignal(ev PackageEvidence) bool {
@@ -912,15 +918,13 @@ func looksLikeCLI(ev PackageEvidence) bool {
 	return ev.CLIFlagParse || ev.CLISubcommand
 }
 
-// looksLikeAdapter reports HTTP or driver-backed external-service clients (never servers).
+// looksLikeAdapter reports HTTP or driver-backed external-service clients
+// (never servers). A Go package needs code that reaches out, or a trace of it.
 func looksLikeAdapter(ev PackageEvidence) bool {
 	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
 		return false
 	}
-	if !exportsClientSurface(ev) && !ev.ClientConstructor {
-		return false
-	}
-	return ev.ImportsNetHTTP || ev.ImportsExternalDriver
+	return hasAdapterSignal(ev)
 }
 
 // looksLikePipeline reports DSPy/module wiring (registry register or JobRunner construction).
@@ -1306,7 +1310,7 @@ func adapterEvidence(ev PackageEvidence) []string {
 	if ev.ClientConstructor {
 		out = append(out, "client_constructor")
 	}
-	return out
+	return append(out, ev.AdapterSigns.evidence()...)
 }
 
 func pipelineEvidence(ev PackageEvidence) []string {

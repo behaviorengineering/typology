@@ -28,7 +28,8 @@ type Client struct {
 }
 
 func New() (*Client, error) {
-	return &Client{}, nil
+	d, err := neo4j.NewDriverWithContext("neo4j://localhost", neo4j.NoAuth())
+	return &Client{driver: d}, err
 }
 `,
 				"go.mod": `module example.com/clusters
@@ -53,6 +54,10 @@ type Client struct {
 
 func NewClient() *Client {
 	return &Client{c: http.DefaultClient}
+}
+
+func (c *Client) Send(req *http.Request) (*http.Response, error) {
+	return c.c.Do(req)
 }
 `,
 			},

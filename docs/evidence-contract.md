@@ -53,6 +53,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `exports_client_surface` | Thin external adapter |
 | `starts_goroutine` / `uses_channel` / `takes_context` / `calls:<package>.<name>` | Signs of real work in a Go package that otherwise looks like `dto` |
 | `handles_requests:<n>` / `weak_serving_calls:<n>` | Traces of serving in a Go package that otherwise only looks like a server |
+| `calls_out:<n>` / `mentions_http_client:<n>` / `uses_sdk:<n>` | Traces of reaching another system in a Go package that exports a client or a `New` function |
 | `method:<Type>.<name>` / `func:<name>` | Signs of real work in a Python package that otherwise looks like `dto` |
 
 ## Doubtful `dto` roles
@@ -75,6 +76,20 @@ A package with a weaker trace, such as one handler or a route call without a
 path in sight, is published as `role: unknown` and `candidate_role: server`,
 and `needsReview` marks it in the same way as a doubtful `dto`. A package with
 no trace gets the role its other evidence supports.
+
+## Go `adapter` roles
+
+Shared code also imports `net/http` and exports `New` functions, so they do not
+make a Go package an `adapter`. Its hand-written code must reach another system:
+send an HTTP request, open a connection, run a query or build another package's
+client. The functions that do so must hold at least 4% of its function lines,
+and the package must not use a command-line library.
+
+A package with a weaker trace, such as a mention of `http.Client`, use of an SDK
+or too small a share, is published as `role: unknown` and
+`candidate_role: adapter`, and `needsReview` marks it in the same way as a
+doubtful `dto`. A package with no trace gets the role its other evidence
+supports. Calls made through a library typology does not know leave no trace.
 
 ## Contracts / RLM markdown
 
