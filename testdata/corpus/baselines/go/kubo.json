@@ -3,10 +3,5 @@
   "commit": "8d5e17c3c12149831a3936ea711a51f54f3afead",
   "nodes": 81,
   "edges": 284,
-  "wrongWay": [
-    {
-      "id": "go:repo__fsrepo__go:repo__fsrepo__migrations",
-      "reason": "config must not import adapter"
-    }
-  ]
+  "wrongWay": []
 }

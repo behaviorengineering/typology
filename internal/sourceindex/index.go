@@ -72,6 +72,9 @@ type PackageEvidence struct {
 	// ServerSigns are what a Go package's bodies do to receive requests, or
 	// nil when they were not read.
 	ServerSigns *ServerSigns `json:"serverSigns,omitempty"`
+	// AdapterSigns are what a Go package's bodies do to reach another system,
+	// or nil when they were not read.
+	AdapterSigns *AdapterSigns `json:"adapterSigns,omitempty"`
 	// DefaultExportsBehaviour marks a TypeScript package with a file whose
 	// default export is a function, a class or a component.
 	DefaultExportsBehaviour bool `json:"defaultExportsBehaviour,omitempty"`
@@ -473,6 +476,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 	accessors := newAccessorShapes()
 	work := newGoWorkShapes()
 	ev.ServerSigns = &ServerSigns{}
+	ev.AdapterSigns = &AdapterSigns{}
 	for _, file := range files {
 		// go list GoFiles omits tests; skip explicitly so serving signals stay production-only.
 		if strings.HasSuffix(file, "_test.go") {
@@ -502,6 +506,7 @@ func scanPackage(repoRoot string, pkg listPackage) (PackageEvidence, error) {
 		accessors.add(parsed)
 		work.add(parsed)
 		ev.ServerSigns.add(fset, parsed)
+		ev.AdapterSigns.add(fset, parsed)
 		if ev.PackageDoc == "" && parsed.Doc != nil {
 			ev.PackageDoc = compactPackageDoc(parsed.Doc.Text())
 		}

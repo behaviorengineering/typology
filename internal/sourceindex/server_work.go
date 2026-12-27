@@ -190,6 +190,8 @@ func (s *ServerSigns) addCall(call *ast.CallExpr) {
 
 // Names the readers of Go function bodies look for.
 const (
+	goHTTPImport      = "net/http"
+	goClientType      = "Client"
 	goContextType     = "Context"
 	goFiberCtxType    = "Ctx"
 	goHandlerFuncType = "HandlerFunc"
@@ -215,7 +217,7 @@ func requestParams(typ *ast.FuncType, imports map[string]string) (handles, wraps
 	for _, p := range typ.Params.List {
 		from, name := importedName(unstar(p.Type), imports)
 		switch {
-		case from == "net/http":
+		case from == goHTTPImport:
 			writer = writer || name == "ResponseWriter"
 			request = request || name == "Request"
 			wraps = wraps || name == "Handler" || name == goHandlerFuncType

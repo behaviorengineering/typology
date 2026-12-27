@@ -137,8 +137,8 @@ func NewClient() *Client {
 	return &Client{c: http.DefaultClient}
 }
 
-func (c *Client) Get(url string) (*http.Response, error) {
-	return c.c.Get(url)
+func (c *Client) Send(req *http.Request) (*http.Response, error) {
+	return c.c.Do(req)
 }
 `,
 			},
