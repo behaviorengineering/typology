@@ -6,14 +6,13 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
-// The server rule must be answerable from the shared tree alone, so the rule is
-// written here a second time over the tree and has to count the same signs.
+// The server rule must count the same signs from the shared tree as from
+// go/ast.
 func TestServerSigns_sameFromSharedTree(t *testing.T) {
 	t.Parallel()
 	const head = "package p\n\nimport (\n\tweb \"net/http\"\n\n\tpb \"example.com/api/v2\"\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/gofiber/fiber/v2\"\n)\n\n"
@@ -96,105 +95,6 @@ func bothServerSigns(t *testing.T, reader *meaning.GoReader, src []byte) (fromAS
 	if err != nil {
 		t.Fatal(err)
 	}
-	return fromAST, treeServerSigns(file)
-}
-
-func treeServerSigns(file *meaning.File) ServerSigns {
-	var s ServerSigns
-	if file.Generated {
-		return s
-	}
-	for _, decl := range file.Decls {
-		meaning.Walk(decl, func(n meaning.Node) bool {
-			if f, ok := n.(*meaning.Field); ok && f.Embedded() {
-				if typ, ok := f.Type.(*meaning.Type); ok {
-					typ = typ.Deref()
-					if typ.From != "" && len(typ.Inner) == 0 && (strings.HasPrefix(typ.Name, "Unimplemented") ||
-						strings.HasPrefix(typ.Name, "Unsafe") && strings.HasSuffix(typ.Name, "Server")) {
-						s.Weak++
-					}
-				}
-			}
-			return true
-		})
-		if fn, ok := decl.(*meaning.Func); ok && fn.Body != nil {
-			treeFuncSigns(&s, fn)
-		}
-	}
-	return s
-}
-
-func treeFuncSigns(s *ServerSigns, fn *meaning.Func) {
-	s.FuncLines += fn.Lines()
-	handles, wraps := treeRequestParams(fn.Params)
-	if handles && !wraps {
-		s.Handlers++
-		s.HandlerLines += fn.Lines()
-	}
-	meaning.Walk(fn.Body, func(n meaning.Node) bool {
-		switch v := n.(type) {
-		case *meaning.Lambda:
-			if litHandles, litWraps := treeRequestParams(v.Params); litHandles && !litWraps && !wraps && !handles {
-				s.Handlers++
-				s.HandlerLines += v.Lines()
-			}
-		case *meaning.Call:
-			treeCallSigns(s, v)
-		}
-		return true
-	})
-}
-
-func treeRequestParams(params []*meaning.Param) (handles, wraps bool) {
-	var writer, request bool
-	for _, p := range params {
-		typ, ok := p.Type.(*meaning.Type)
-		if !ok || p.Rest {
-			continue
-		}
-		typ = typ.Deref()
-		switch {
-		case len(typ.Inner) > 0:
-		case typ.From == "net/http":
-			writer = writer || typ.Name == "ResponseWriter"
-			request = request || typ.Name == "Request"
-			wraps = wraps || typ.Name == "Handler" || typ.Name == goHandlerFuncType
-		case strings.Contains(typ.From, "gin-gonic/gin"), strings.Contains(typ.From, "labstack/echo"):
-			writer = writer || typ.Name == goContextType
-			request = request || typ.Name == goContextType
-			wraps = wraps || typ.Name == goHandlerFuncType
-		case strings.Contains(typ.From, "gofiber/fiber"):
-			writer = writer || typ.Name == goFiberCtxType
-			request = request || typ.Name == goFiberCtxType
-		}
-	}
-	return writer && request, wraps
-}
-
-func treeCallSigns(s *ServerSigns, call *meaning.Call) {
-	name, method := call.CalleeName()
-	if len(call.TypeArgs) > 0 {
-		return // today's rule does not name generic calls.
-	}
-	switch {
-	case strings.HasPrefix(name, "Register") && len(call.Args) > 1 &&
-		(strings.HasSuffix(name, "Server") || strings.HasSuffix(name, "HandlerFromEndpoint")),
-		strings.HasPrefix(name, "New") && strings.HasSuffix(name, "ServiceHandler"):
-		s.Services++
-	case name == "ListenAndServe", name == "ListenAndServeTLS", name == "Serve" && len(call.Args) > 0:
-		s.Listens++
-	}
-	if _, ok := goRouteCalls[name]; !ok || len(call.Args) < 2 {
-		return
-	}
-	for _, arg := range call.Args[:2] {
-		if lit, ok := arg.(*meaning.Literal); ok && lit.Kind == meaning.LiteralString &&
-			(strings.Contains(lit.Value, "/") || lit.Value == "") {
-			s.Routes++
-			return
-		}
-	}
-	if method && (strings.HasPrefix(name, "Handle") || name == strings.ToUpper(name)) {
-		s.Weak++
-	}
+	treeServer(&fromTree, file)
+	return fromAST, fromTree
 }

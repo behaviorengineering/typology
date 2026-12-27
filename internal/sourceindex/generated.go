@@ -36,26 +36,34 @@ func generatorName(f *ast.File) string {
 	if !ast.IsGenerated(f) {
 		return ""
 	}
+	var header []string
 	for _, group := range f.Comments {
 		if group.Pos() > f.Package {
 			break
 		}
-		for _, c := range group.List {
-			m := generatedHeader.FindStringSubmatch(c.Text)
-			if m == nil {
-				continue
-			}
-			fields := strings.Fields(m[1])
-			if len(fields) < 2 || fields[0] != "by" {
-				return ""
-			}
-			name := strings.TrimRight(fields[1], ".,;:")
-			name = versionSuffix.ReplaceAllString(name, "")
-			if i := strings.LastIndex(name, "/"); i >= 0 {
-				name = name[i+1:]
-			}
-			return name
+		header = append(header, commentTexts(group)...)
+	}
+	return generatorIn(header)
+}
+
+// generatorIn returns the generator named in the comments above a generated
+// file's package clause.
+func generatorIn(comments []string) string {
+	for _, c := range comments {
+		m := generatedHeader.FindStringSubmatch(c)
+		if m == nil {
+			continue
 		}
+		fields := strings.Fields(m[1])
+		if len(fields) < 2 || fields[0] != "by" {
+			return ""
+		}
+		name := strings.TrimRight(fields[1], ".,;:")
+		name = versionSuffix.ReplaceAllString(name, "")
+		if i := strings.LastIndex(name, "/"); i >= 0 {
+			name = name[i+1:]
+		}
+		return name
 	}
 	return ""
 }
@@ -68,8 +76,8 @@ type contractTally struct {
 	generators map[string]struct{}
 }
 
-func (t *contractTally) add(f *ast.File) {
-	name := generatorName(f)
+// add counts one Go file by the generator its header names, or "".
+func (t *contractTally) add(name string) {
 	if _, ok := contractGenerators[name]; !ok {
 		name = ""
 	}
@@ -108,19 +116,13 @@ type constructorShapes struct {
 	results    map[string]struct{}
 }
 
-func (c *constructorShapes) noteType(s *ast.TypeSpec) {
-	if _, ok := s.Type.(*ast.InterfaceType); ok {
-		c.interfaces[s.Name.Name] = struct{}{}
-	}
-}
-
-func (c *constructorShapes) noteFunc(d *ast.FuncDecl) {
-	if d.Recv != nil || !strings.HasPrefix(d.Name.Name, "New") || d.Type.Results == nil {
+func (c *constructorShapes) noteFunc(name string, results []goTypeShape) {
+	if !strings.HasPrefix(name, constructorNew) {
 		return
 	}
-	for _, r := range d.Type.Results.List {
-		if id, ok := r.Type.(*ast.Ident); ok {
-			c.results[id.Name] = struct{}{}
+	for _, r := range results {
+		if r.pkg == "" && r.name != "" && !r.pointer {
+			c.results[r.name] = struct{}{}
 		}
 	}
 }

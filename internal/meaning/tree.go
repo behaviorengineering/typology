@@ -7,8 +7,9 @@
 package meaning
 
 // Node is one shape in the tree. The set of shapes is closed: Import, Func,
-// Lambda, TypeDef, ValueDef, Param, Field, Type, Call, Member, Name, Literal
-// and Group.
+// Lambda, TypeDef, ValueDef, Param, Field, Type, Call, Member, Name, Literal,
+// Assign, Return, Switch, Case, Background, Channel, Pointer, Assertion,
+// Collection, Pair and Group.
 type Node interface {
 	// Source is the text the node was read from.
 	Source() Span
@@ -40,9 +41,33 @@ type File struct {
 	// is valid code. The rest of the tree is still filled in, but shapes may be
 	// missing from it, so a rule must not decide from their absence.
 	Incomplete bool
-	Imports    []*Import
+	// Clause is where the file declares its package.
+	Clause  Span
+	Imports []*Import
 	// Decls are the top-level definitions, without the imports.
 	Decls []Node
+	// Comments are the comments between definitions and inside grouped
+	// definitions, in source order. Those inside a function are left out.
+	Comments []*Comment
+}
+
+// Comment is a run of comments with no blank line and no code between them.
+type Comment struct {
+	Span
+	// Texts are the single comments, with their markers.
+	Texts []string
+	// Trailing reports comments that follow code on their first line.
+	Trailing bool
+}
+
+// Doc returns the comment written directly above s, or nil.
+func (f *File) Doc(s Span) *Comment {
+	for _, c := range f.Comments {
+		if !c.Trailing && c.LastLine+1 == s.FirstLine {
+			return c
+		}
+	}
+	return nil
 }
 
 // Import makes another package available in the file.
@@ -87,6 +112,8 @@ type TypeDef struct {
 	Name       string
 	TypeParams []*Param
 	Type       Node
+	// Statement is the whole statement, which can define several types.
+	Statement Span
 }
 
 // ValueDef declares constants or variables.
@@ -97,6 +124,8 @@ type ValueDef struct {
 	// Type is nil when the source leaves it out.
 	Type   Node
 	Values []Node
+	// Statement is the whole statement, which can hold several definitions.
+	Statement Span
 }
 
 // Param is one parameter or result. Names sharing one written type share a Param.
@@ -136,6 +165,10 @@ const (
 	FormRecord
 	// FormInterface is a set of methods.
 	FormInterface
+	// FormList is a list of any length of the type in Inner.
+	FormList
+	// FormMap goes from the first type in Inner to the second.
+	FormMap
 )
 
 // Type is a mention of a type.
@@ -147,6 +180,9 @@ type Type struct {
 	// From is the import path of the package that holds Name, or "" when the
 	// type is local, built in, or its package name matches no import.
 	From string
+	// Package is the package name written before Name, or nil. It is no part
+	// of the type to a walk.
+	Package *Name
 	// Inner holds a named type's arguments, a pointer's target, a record's
 	// fields, an interface's methods, or the types another form is built from.
 	Inner []Node
@@ -197,8 +233,13 @@ type Name struct {
 	Text string
 	// From is the import path the name stands for. Only a name that a Member
 	// is reached through carries one. It goes by spelling: a local variable
-	// named like an import is linked to that import too.
+	// named like an import is linked to that import too: Decl tells them apart.
 	From string
+	// Decl is the node in the same file that declares the name: a Param, an
+	// Assign, a ValueDef, a TypeDef or a Func. It is nil for an import, a name
+	// from another file, and a name the language provides. A Pair's key goes by
+	// spelling, because only the type tells a field's name from a variable.
+	Decl Node
 }
 
 // LiteralKind says what a literal value is.
@@ -221,10 +262,90 @@ type Literal struct {
 	Value string
 }
 
+// Assign puts values into targets. A form that also computes, such as +=, is a Group.
+type Assign struct {
+	Span
+	Targets, Values []Node
+	// Declares reports targets that are new variables.
+	Declares bool
+	// Each reports a loop that assigns every element of its one value in turn.
+	Each bool
+}
+
+// Return leaves a function with values.
+type Return struct {
+	Span
+	Values []Node
+}
+
+// Switch branches on a value, or on its type.
+type Switch struct {
+	Span
+	// Init is a statement run first, or nil.
+	Init Node
+	// On is the value, or nil when each case is its own condition. A branch on
+	// a type has an Assertion without a type here, inside an Assign when the
+	// value gets a new name.
+	On    Node
+	Cases []*Case
+}
+
+// Case is one branch of a Switch, or of a Channel that waits for several.
+type Case struct {
+	Span
+	// Values are what the branch matches; the default branch has none.
+	Values []Node
+	Body   []Node
+}
+
+// Background starts a call that runs beside the rest of the program.
+type Background struct {
+	Span
+	Call Node
+}
+
+// Channel sends to, receives from, or waits on channels.
+type Channel struct {
+	Span
+	Inner []Node
+}
+
+// Pointer takes the address of a value, or reads the value behind a pointer.
+type Pointer struct {
+	Span
+	Of Node
+	// Address reports taking the address.
+	Address bool
+}
+
+// Assertion treats a value as a type it is checked to have.
+type Assertion struct {
+	Span
+	Value Node
+	// Type is nil when a Switch lists the types.
+	Type Node
+}
+
+// Collection is a value written as its parts: a record, a list or a map.
+type Collection struct {
+	Span
+	// Type is nil when the source leaves it out.
+	Type  Node
+	Items []Node
+}
+
+// Pair is a Collection's item with its key or field name.
+type Pair struct {
+	Span
+	Key, Value Node
+}
+
 // Group is syntax with no shape of its own, such as a block or an operator.
 type Group struct {
 	Span
 	Inner []Node
+	// Scope reports that names declared inside end with the group.
+	Scope bool
 }
 
 // Parts returns nothing: an import holds no other shape.
@@ -278,8 +399,49 @@ func (*Name) Parts() []Node { return nil }
 // Parts returns nothing: a literal holds no other shape.
 func (*Literal) Parts() []Node { return nil }
 
+// Parts returns the targets and the values.
+func (a *Assign) Parts() []Node { return joinNodes(a.Targets, a.Values) }
+
+// Parts returns the values.
+func (r *Return) Parts() []Node { return r.Values }
+
+// Parts returns the first statement, the value and the cases.
+func (s *Switch) Parts() []Node {
+	out := appendNode(appendNode(nil, s.Init), s.On)
+	for _, c := range s.Cases {
+		out = append(out, c)
+	}
+	return out
+}
+
+// Parts returns the values and the body.
+func (c *Case) Parts() []Node { return joinNodes(c.Values, c.Body) }
+
+// Parts returns the call.
+func (b *Background) Parts() []Node { return appendNode(nil, b.Call) }
+
+// Parts returns the channels, values and cases.
+func (c *Channel) Parts() []Node { return c.Inner }
+
+// Parts returns the value or the pointer.
+func (p *Pointer) Parts() []Node { return appendNode(nil, p.Of) }
+
+// Parts returns the value and the type.
+func (a *Assertion) Parts() []Node { return appendNode(appendNode(nil, a.Value), a.Type) }
+
+// Parts returns the type and the items.
+func (c *Collection) Parts() []Node { return append(appendNode(nil, c.Type), c.Items...) }
+
+// Parts returns the key and the value.
+func (p *Pair) Parts() []Node { return appendNode(appendNode(nil, p.Key), p.Value) }
+
 // Parts returns the shapes inside.
 func (g *Group) Parts() []Node { return g.Inner }
+
+// joinNodes returns a new list, so neither shape's own list can be changed.
+func joinNodes(a, b []Node) []Node {
+	return append(append(make([]Node, 0, len(a)+len(b)), a...), b...)
+}
 
 func (s Signature) appendTo(out []Node) []Node {
 	return appendParams(appendParams(out, s.Params), s.Results)
