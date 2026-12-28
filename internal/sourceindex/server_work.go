@@ -107,7 +107,7 @@ func (s *ServerSigns) addEmbedded(name string) {
 }
 
 // addNamedCall counts a call by its name. A routed call has a route path among
-// its first two arguments.
+// its first two arguments, or is made on a router.
 func (s *ServerSigns) addNamedCall(name string, method bool, args int, routed bool) {
 	switch {
 	case strings.HasPrefix(name, "Register") && args > 1 &&
@@ -131,12 +131,15 @@ func (s *ServerSigns) addNamedCall(name string, method bool, args int, routed bo
 
 // Names the readers of Go function bodies look for.
 const (
-	goHTTPImport      = "net/http"
-	goClientType      = "Client"
-	goContextType     = "Context"
-	goFiberCtxType    = "Ctx"
-	goHandlerType     = "Handler"
-	goHandlerFuncType = "HandlerFunc"
+	goHTTPImport       = "net/http"
+	goGorillaImport    = "github.com/gorilla/mux"
+	goHTTPRouterImport = "github.com/julienschmidt/httprouter"
+	goClientType       = "Client"
+	goContextType      = "Context"
+	goFiberCtxType     = "Ctx"
+	goHandlerType      = "Handler"
+	goHandlerFuncType  = "HandlerFunc"
+	goRouterType       = "Router"
 )
 
 // goRouteCalls are the router methods of net/http and the common frameworks.
@@ -146,6 +149,41 @@ var goRouteCalls = map[string]struct{}{
 	"Handle": {}, "HandleFunc": {}, "Method": {}, "Route": {}, "Mount": {}, "Group": {}, "PathPrefix": {}, "Any": {},
 	"GET": {}, "POST": {}, "PUT": {}, "DELETE": {}, "PATCH": {}, "HEAD": {}, "OPTIONS": {},
 	"Get": {}, "Post": {}, "Put": {}, "Delete": {}, "Patch": {},
+}
+
+// isRouterType reports a router of net/http or of a common framework.
+func isRouterType(from, name string) bool {
+	switch {
+	case from == goHTTPImport:
+		return name == "ServeMux"
+	case strings.Contains(from, "gin-gonic/gin"):
+		return name == "Engine" || name == "RouterGroup" || name == "IRouter" || name == "IRoutes"
+	case strings.Contains(from, "labstack/echo"):
+		return name == "Echo" || name == "Group"
+	case strings.Contains(from, "gofiber/fiber"):
+		return name == "App" || name == goRouterType
+	case strings.Contains(from, "go-chi/chi"):
+		return name == "Mux" || name == goRouterType
+	case from == goGorillaImport, from == goHTTPRouterImport:
+		return name == goRouterType
+	}
+	return false
+}
+
+// isRouterMaker reports a function that returns one of those routers.
+func isRouterMaker(from, name string) bool {
+	switch {
+	case from == goHTTPImport:
+		return name == "NewServeMux"
+	case strings.Contains(from, "gin-gonic/gin"):
+		return name == constructorNew || name == "Default"
+	case strings.Contains(from, "labstack/echo"), strings.Contains(from, "gofiber/fiber"),
+		from == goHTTPRouterImport:
+		return name == constructorNew
+	case strings.Contains(from, "go-chi/chi"), from == goGorillaImport:
+		return name == "NewRouter" || name == "NewMux"
+	}
+	return false
 }
 
 // requestShape gathers what a function's parameters say about serving.

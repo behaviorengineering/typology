@@ -34,7 +34,7 @@ type goScan struct {
 }
 
 func newGoScan(ev *PackageEvidence) *goScan {
-	ev.ServerSigns, ev.AdapterSigns, ev.CommandSigns = &ServerSigns{}, &AdapterSigns{}, &CommandSigns{}
+	ev.AdapterSigns, ev.CommandSigns = &AdapterSigns{}, &CommandSigns{}
 	return &goScan{
 		ev:                ev,
 		exportedDecls:     map[string]struct{}{},
