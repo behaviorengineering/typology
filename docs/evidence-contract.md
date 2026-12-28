@@ -54,6 +54,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `starts_goroutine` / `uses_channel` / `takes_context` / `calls:<package>.<name>` | Signs of real work in a Go package that otherwise looks like `dto` |
 | `handles_requests:<n>` / `weak_serving_calls:<n>` | Traces of serving in a Go package that otherwise only looks like a server |
 | `calls_out:<n>` / `mentions_http_client:<n>` / `uses_sdk:<n>` | Traces of reaching another system in a Go package that exports a client or a `New` function |
+| `builds_commands:<n>` | Commands that a Go package builds with a command-line library, plus its `Run(args []string) int` methods |
 | `method:<Type>.<name>` / `func:<name>` | Signs of real work in a Python package that otherwise looks like `dto` |
 
 ## Doubtful `dto` roles
@@ -90,6 +91,24 @@ or too small a share, is published as `role: unknown` and
 `candidate_role: adapter`, and `needsReview` marks it in the same way as a
 doubtful `dto`. A package with no trace gets the role its other evidence
 supports. Calls made through a library typology does not know leave no trace.
+
+## Go `cli` roles
+
+Helpers and templates also import a command-line library or call a method named
+`Execute`, so neither makes a Go package a `cli`. Its hand-written code must
+build a command, and the functions that build one or are handed one must hold
+at least 20% of its function lines. A package that other evidence gives a role
+keeps that role.
+
+A package that builds a command in a smaller part of its code is published as
+`role: unknown` and `candidate_role: cli`, and `needsReview` marks it in the
+same way as a doubtful `dto`. A package that uses the library and builds no
+command gets no `cli` label. A package without such a library is still a `cli`
+when it exports a function that takes arguments and a stream and dispatches on
+flags or subcommands.
+
+In the assembly graph `cli` sits in layer 1 beside `server`, in every language,
+so a command may start a server.
 
 ## Contracts / RLM markdown
 

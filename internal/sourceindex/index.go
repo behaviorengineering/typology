@@ -72,6 +72,9 @@ type PackageEvidence struct {
 	// AdapterSigns are what a Go package's bodies do to reach another system,
 	// or nil when they were not read.
 	AdapterSigns *AdapterSigns `json:"adapterSigns,omitempty"`
+	// CommandSigns are what a Go package's bodies do to define or run commands,
+	// nil when they were not read.
+	CommandSigns *CommandSigns `json:"commandSigns,omitempty"`
 	// DefaultExportsBehaviour marks a TypeScript package with a file whose
 	// default export is a function, a class or a component.
 	DefaultExportsBehaviour bool `json:"defaultExportsBehaviour,omitempty"`

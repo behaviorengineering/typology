@@ -2,6 +2,7 @@
   "adapter": {
     "AdapterSigns": "{\"sends\":2,\"opens\":2,\"queries\":3,\"clients\":1,\"httpClients\":1,\"sdk\":1,\"cli\":1,\"callLines\":10,\"funcLines\":10}",
     "ClientConstructor": "true",
+    "CommandSigns": "{\"funcLines\":10}",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"PageClient\",\"kind\":\"type\",\"source\":\"type PageClient struct {\\n\\tc http.Client\\n\\tcmd *cobra.Command\\n}\"},{\"name\":\"NewPage\",\"kind\":\"func\",\"source\":\"func NewPage() *PageClient { sql.Open(\\\"\\\", \\\"\\\"); redis.NewClient(nil); s3.NewUploadClient(); return nil }\"},{\"name\":\"PageClient.RoundTrip\",\"kind\":\"method\",\"source\":\"func (p *PageClient) RoundTrip(ctx context.Context, once x) {\\n\\tp.c.Do(nil)\\n\\tonce.Do(nil)\\n\\tp.mu.Do(func() {})\\n\\tu.Query()\\n\\tdb.Query(\\\"q\\\")\\n\\tdb.BeginTx(ctx, nil)\\n\\t(p.db).Exec(\\\"q\\\")\\n}\"}]",
     "ExportedDecls": "[\"PageClient\"]",
@@ -19,8 +20,26 @@
     "UnexportedMethods": "[]",
     "WorkSigns": "[\"takes_context\",\"calls:database/sql.Open\",\"calls:example.com/cloud-sdk/s3.NewUploadClient\",\"calls:github.com/redis/go-redis/v9.NewClient\"]"
   },
+  "commands": {
+    "AdapterSigns": "{\"cli\":8,\"funcLines\":10}",
+    "CommandSigns": "{\"builds\":4,\"runs\":1,\"commandLines\":14,\"funcLines\":17}",
+    "ErrorTypes": "[]",
+    "ExportedBodies": "[{\"name\":\"mill.Run\",\"kind\":\"method\",\"source\":\"func (mill) Run(args []string) int { return 0 }\"},{\"name\":\"mill.Stop\",\"kind\":\"method\",\"source\":\"func (mill) Stop(args []string) int { return 0 }\"},{\"name\":\"Run\",\"kind\":\"func\",\"source\":\"func Run(args []string) int { return 0 }\"},{\"name\":\"New\",\"kind\":\"func\",\"source\":\"func New() *cli.App {\\n\\treturn \\u0026cli.App{Commands: []*cli.Command{{Name: \\\"y\\\"}, \\u0026cli.Command{}}}\\n}\"}]",
+    "ExportedDecls": "[]",
+    "ExportedFuncs": "[\"New\",\"Run\"]",
+    "ExportedMethods": "[\"mill.Run\",\"mill.Stop\"]",
+    "ImportsCLIFramework": "true",
+    "Language": "\"go\"",
+    "Name": "\"p\"",
+    "PrivateOneHopBodies": "[{\"name\":\"mill\",\"kind\":\"type\",\"source\":\"type mill struct{}\"}]",
+    "ServerSigns": "{\"funcLines\":10}",
+    "UnexportedDecls": "[\"kin\",\"mill\",\"num\",\"plain\",\"root\"]",
+    "UnexportedFuncs": "[\"act\",\"rest\"]",
+    "UnexportedMethods": "[]"
+  },
   "container dropped": {
     "AdapterSigns": "{\"funcLines\":1}",
+    "CommandSigns": "{\"funcLines\":1}",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"Run\",\"kind\":\"func\",\"source\":\"func Run() { app := fx.New(); app.Run(); _ = fx.New(); for _, x := range fx.New() { _ = x } }\"}]",
     "ExportedDecls": "[]",
@@ -38,6 +57,7 @@
   },
   "container kept in a field": {
     "AdapterSigns": "{\"funcLines\":1}",
+    "CommandSigns": "{\"funcLines\":1}",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"App\",\"kind\":\"type\",\"source\":\"type App struct{ i any }\"},{\"name\":\"New\",\"kind\":\"func\",\"source\":\"func New() *App { i := do.New(); return \\u0026App{i: i} }\"}]",
     "ExportedDecls": "[\"App\"]",
@@ -55,6 +75,7 @@
   },
   "container kept in a variable": {
     "AdapterSigns": "{\"funcLines\":4}",
+    "CommandSigns": "{\"funcLines\":4}",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"Init\",\"kind\":\"func\",\"source\":\"func Init() { fresh := dig.New(); c = fresh }\"},{\"name\":\"Get\",\"kind\":\"func\",\"source\":\"func Get[T any]() (T, error) { var out T; err := c.Invoke(func(v T) { out = v }); return out, err }\"},{\"name\":\"Raw\",\"kind\":\"func\",\"source\":\"func Raw() (error, any) { return nil, \\u0026c.x.y }\"},{\"name\":\"Shadowed\",\"kind\":\"func\",\"source\":\"func Shadowed(c int) int { return c }\"}]",
     "ExportedDecls": "[]",
@@ -74,6 +95,7 @@
   },
   "declarations": {
     "AdapterSigns": "{\"funcLines\":5}",
+    "CommandSigns": "{\"funcLines\":5}",
     "ConstructorReturnsInterface": "true",
     "DeliveryHint": "\"dto\"",
     "ErrorTypes": "[\"ErrA\",\"ErrB\",\"fault\"]",
@@ -94,6 +116,7 @@
   },
   "dot and blank imports": {
     "AdapterSigns": "{}",
+    "CommandSigns": "{}",
     "ErrorTypes": "[]",
     "ExportedDecls": "[\"X\"]",
     "ExportedFuncs": "[]",
@@ -110,6 +133,7 @@
   },
   "embeds": {
     "AdapterSigns": "{}",
+    "CommandSigns": "{}",
     "DeliveryHint": "\"server-ui\"",
     "EmbedsStatic": "true",
     "ErrorTypes": "[]",
@@ -128,6 +152,7 @@
   },
   "generated contract": {
     "AdapterSigns": "{}",
+    "CommandSigns": "{}",
     "ContractGenerators": "[\"protoc-gen-go\"]",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"A\",\"kind\":\"type\",\"source\":\"type A struct{}\"}]",
@@ -145,6 +170,7 @@
   },
   "local names over package names": {
     "AdapterSigns": "{\"funcLines\":8}",
+    "CommandSigns": "{\"funcLines\":8}",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"Default\",\"kind\":\"func\",\"source\":\"func Default() *a.T { return std }\"},{\"name\":\"Loaded\",\"kind\":\"func\",\"source\":\"func Loaded() *a.T { return std.Load() }\"},{\"name\":\"Local\",\"kind\":\"func\",\"source\":\"func Local() *a.T { std := a.New(); return std }\"},{\"name\":\"InLoop\",\"kind\":\"func\",\"source\":\"func InLoop() *a.T { for _, std := range all { return std }; return nil }\"},{\"name\":\"InIf\",\"kind\":\"func\",\"source\":\"func InIf() *a.T { if std := a.New(); std != nil { return std } else { return std } }\"},{\"name\":\"AfterBlock\",\"kind\":\"func\",\"source\":\"func AfterBlock() *a.T { { std := 1; _ = std }; return std }\"},{\"name\":\"InLambda\",\"kind\":\"func\",\"source\":\"func InLambda() *a.T { f := func() any { return std }; f(); return nil }\"},{\"name\":\"ByCase\",\"kind\":\"func\",\"source\":\"func ByCase(v any) any { switch std := v.(type) { case int: return std }; return nil }\"}]",
     "ExportedDecls": "[]",
@@ -163,6 +189,7 @@
   },
   "main": {
     "AdapterSigns": "{\"funcLines\":1}",
+    "CommandSigns": "{\"funcLines\":1}",
     "DeliveryHint": "\"cli\"",
     "ErrorTypes": "[]",
     "ExportedDecls": "[]",
@@ -182,6 +209,7 @@
     "CLIDispatchExport": "true",
     "CLIFlagParse": "true",
     "CLISubcommand": "true",
+    "CommandSigns": "{\"funcLines\":19}",
     "ErrorTypes": "[]",
     "ExportSurface": "true",
     "ExportedBodies": "[{\"name\":\"JobRunner\",\"kind\":\"type\",\"source\":\"type JobRunner struct{}\"},{\"name\":\"JobRunner.Kind\",\"kind\":\"method\",\"source\":\"func (JobRunner) Kind() string { return \\\"\\\" }\"},{\"name\":\"JobRunner.Validate\",\"kind\":\"method\",\"source\":\"func (JobRunner) Validate() {}\"},{\"name\":\"JobRunner.Run\",\"kind\":\"method\",\"source\":\"func (JobRunner) Run() {}\"},{\"name\":\"Register\",\"kind\":\"func\",\"source\":\"func Register(r *ModuleRegistry) map[string]core.Module { Register(nil); s.UpsertChunks(); return nil }\"},{\"name\":\"Enqueue\",\"kind\":\"func\",\"source\":\"func Enqueue() {}\"},{\"name\":\"Sync\",\"kind\":\"func\",\"source\":\"func Sync(ctx context.Context) {}\"},{\"name\":\"Watch\",\"kind\":\"func\",\"source\":\"func Watch() {}\"},{\"name\":\"Build\",\"kind\":\"func\",\"source\":\"func Build() (*Page, error) { return nil, nil }\"},{\"name\":\"MarshalX\",\"kind\":\"func\",\"source\":\"func MarshalX() {}\"},{\"name\":\"Execute\",\"kind\":\"func\",\"source\":\"func Execute() { flag.Parse() }\"}]",
@@ -214,6 +242,7 @@
   },
   "server": {
     "AdapterSigns": "{\"funcLines\":9}",
+    "CommandSigns": "{\"funcLines\":9}",
     "DeliveryHint": "\"server-http\"",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"NewMux\",\"kind\":\"func\",\"source\":\"func NewMux(mux *http.ServeMux) http.Handler {\\n\\tr := chi.NewRouter()\\n\\tr.GET(\\\"/x\\\", nil)\\n\\thttp.FileServer(nil)\\n\\thttp.ListenAndServe(\\\"\\\", mux)\\n\\treturn nil\\n}\"},{\"name\":\"Hello\",\"kind\":\"func\",\"source\":\"func Hello(w http.ResponseWriter, r *http.Request) { http.Error(w, \\\"\\\", 1) }\"},{\"name\":\"RegisterMillServer\",\"kind\":\"func\",\"source\":\"func RegisterMillServer(s *grpc.Server) {}\"}]",
@@ -244,6 +273,7 @@
   },
   "service bag": {
     "AdapterSigns": "{\"funcLines\":2}",
+    "CommandSigns": "{\"funcLines\":2}",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"Runtime\",\"kind\":\"type\",\"source\":\"type Runtime struct {\\n\\ta.A\\n\\tB, B2 *bee.B\\n\\tM map[string][]c.C\\n\\tG a.Box[bee.X]\\n}\"},{\"name\":\"Runtime.Use\",\"kind\":\"method\",\"source\":\"func (r *Runtime) Use() { r.B.Start(); r.a.Stop(); var q bee.B; q.Go(); b := r.B; b.No() }\"},{\"name\":\"Take\",\"kind\":\"func\",\"source\":\"func Take(x any, p a.A, rest ...bee.B) { _ = x.(*c.C); p.Name(); _ = a.Default().Then; bee := p; bee.Hidden(); switch y := x.(type) { case a.Z: y.Q() } }\"},{\"name\":\"I\",\"kind\":\"type\",\"source\":\"type I interface {\\n\\ta.Face\\n\\tDo(bee.Arg) a.Res\\n}\"}]",
     "ExportedDecls": "[\"I\",\"Runtime\"]",
@@ -262,6 +292,7 @@
   },
   "subcommands on a type only": {
     "AdapterSigns": "{\"funcLines\":12}",
+    "CommandSigns": "{\"funcLines\":12}",
     "ErrorTypes": "[]",
     "ExportedDecls": "[]",
     "ExportedFuncs": "[]",
@@ -276,6 +307,7 @@
   },
   "telemetry and another handler": {
     "AdapterSigns": "{\"funcLines\":1}",
+    "CommandSigns": "{\"funcLines\":1}",
     "DeliveryHint": "\"server-http\"",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"Mount\",\"kind\":\"func\",\"source\":\"func Mount(mux *http.ServeMux, own http.Handler) { mux.HandleFunc(\\\"/b\\\", pprof.Index); mux.Handle(\\\"/o\\\", own) }\"}]",
@@ -295,6 +327,7 @@
   },
   "telemetry only": {
     "AdapterSigns": "{\"funcLines\":10}",
+    "CommandSigns": "{\"funcLines\":10}",
     "DeliveryHint": "\"server-http\"",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"Mount\",\"kind\":\"func\",\"source\":\"func Mount(mux *http.ServeMux) {\\n\\th := promhttp.Handler()\\n\\tmux.Handle(\\\"/a\\\", h)\\n\\tmux.HandleFunc(\\\"/b\\\", pprof.Index)\\n\\tmux.HandleFunc(\\\"/c\\\", promhttp.Handler().ServeHTTP)\\n\\tmux.Handle(\\\"/d\\\", http.HandlerFunc(pprof.Index))\\n\\tfor path, r := range routes {\\n\\t\\tmux.Handle(path, r)\\n\\t}\\n}\"}]",
@@ -317,6 +350,7 @@
   },
   "telemetry wrapper": {
     "AdapterSigns": "{\"funcLines\":2}",
+    "CommandSigns": "{\"funcLines\":2}",
     "DeliveryHint": "\"server-http\"",
     "ErrorTypes": "[]",
     "ExportedBodies": "[{\"name\":\"T\",\"kind\":\"type\",\"source\":\"type T struct{ next http.Handler }\"},{\"name\":\"T.ServeHTTP\",\"kind\":\"method\",\"source\":\"func (t *T) ServeHTTP(w http.ResponseWriter, r *http.Request) { t.next.ServeHTTP(w, r) }\"},{\"name\":\"Wrap\",\"kind\":\"func\",\"source\":\"func Wrap(h http.Handler) http.Handler { return otelhttp.NewHandler(h, \\\"x\\\") }\"}]",
@@ -341,6 +375,7 @@
   "work": {
     "AdapterSigns": "{\"funcLines\":10}",
     "CLIDispatchExport": "true",
+    "CommandSigns": "{\"funcLines\":10}",
     "ErrorTypes": "[]",
     "ExportFileWrite": "true",
     "ExportedBodies": "[{\"name\":\"Run\",\"kind\":\"func\",\"source\":\"func Run(ctx context.Context, args []string, out io.Writer, ch chan int) (err error) {\\n\\tgo func() { ch \\u003c- 1 }()\\n\\tselect {\\n\\tcase v, ok := \\u003c-ch:\\n\\t\\t_, _ = v, ok\\n\\tdefault:\\n\\t}\\n\\tos.WriteFile(\\\"\\\", nil, 0)\\n\\treturn\\n}\"}]",

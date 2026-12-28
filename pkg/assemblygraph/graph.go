@@ -376,9 +376,9 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 	return Graph{Nodes: nodes, Edges: edges, Unread: countUnread(idx)}
 }
 
-// markReviews sets NeedsReview on each suspected dto, server or adapter with a cable
-// that would be wrong-way if every suspicion were right. The rest can wait:
-// settling their role would report nothing new.
+// markReviews sets NeedsReview on each suspected dto, server, adapter or cli
+// with a cable that would be wrong-way if every suspicion were right. The rest
+// can wait: settling their role would report nothing new.
 func markReviews(nodes []Node, edges []Edge) {
 	suspect := map[string]int{}
 	role := map[string]string{}
@@ -411,7 +411,11 @@ func markReviews(nodes []Node, edges []Edge) {
 // isReviewable reports a role typology suspects rather than publishes when a
 // package's code does not settle it.
 func isReviewable(role string) bool {
-	return role == sourceindex.RoleDTO || role == sourceindex.RoleHTTPSurface || role == sourceindex.RoleAdapter
+	switch role {
+	case sourceindex.RoleDTO, sourceindex.RoleHTTPSurface, sourceindex.RoleAdapter, sourceindex.RoleCLI:
+		return true
+	}
+	return false
 }
 
 // roleLayer: lower = outer (may import inward); higher = inner (must not import outer).
@@ -420,7 +424,8 @@ func roleLayer(role string) int {
 	case sourceindex.RoleEntrypoint, sourceindex.RoleTestSupport:
 		// Test support imports production code and nothing imports it back.
 		return 0
-	case sourceindex.RoleHTTPSurface, sourceindex.RoleContainer:
+	case sourceindex.RoleHTTPSurface, sourceindex.RoleContainer, sourceindex.RoleCLI:
+		// A command may start a server, so the two sit side by side.
 		return 1
 	case sourceindex.RoleAggregator, sourceindex.RoleAdapter, sourceindex.RoleExecRunner, sourceindex.RoleUnknown:
 		return 2

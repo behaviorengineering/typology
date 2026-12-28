@@ -49,6 +49,9 @@ var goEvidenceSnippets = map[string][]string{
 	"adapter": {
 		"package p\n\nimport (\n\t\"context\"\n\t\"database/sql\"\n\t\"net/http\"\n\n\t\"example.com/cloud-sdk/s3\"\n\t\"github.com/redis/go-redis/v9\"\n\t\"github.com/spf13/cobra\"\n)\n\ntype PageClient struct {\n\tc http.Client\n\tcmd *cobra.Command\n}\n\nfunc NewPage() *PageClient { sql.Open(\"\", \"\"); redis.NewClient(nil); s3.NewUploadClient(); return nil }\n\nfunc (p *PageClient) RoundTrip(ctx context.Context, once x) {\n\tp.c.Do(nil)\n\tonce.Do(nil)\n\tp.mu.Do(func() {})\n\tu.Query()\n\tdb.Query(\"q\")\n\tdb.BeginTx(ctx, nil)\n\t(p.db).Exec(\"q\")\n}\n",
 	},
+	"commands": {
+		"package p\n\nimport (\n\tcli \"github.com/urfave/cli/v2\"\n\t\"github.com/spf13/cobra\"\n\t\"gopkg.in/alecthomas/kingpin.v2\"\n)\n\nvar (\n\troot = &cobra.Command{\n\t\tUse: \"x\",\n\t}\n\tkin = kingpin.New(\"a\", \"b\")\n\tnum = 1\n)\n\nvar plain = 1\n\ntype mill struct{}\n\nfunc (mill) Run(args []string) int { return 0 }\nfunc (mill) Stop(args []string) int { return 0 }\nfunc Run(args []string) int { return 0 }\n\nfunc act(c *cli.Context, n int) error {\n\treturn nil\n}\n\nfunc rest(c ...*cobra.Command) {}\n\nfunc New() *cli.App {\n\treturn &cli.App{Commands: []*cli.Command{{Name: \"y\"}, &cli.Command{}}}\n}\n",
+	},
 	"work": {
 		"package p\n\nimport (\n\t\"context\"\n\t\"io\"\n\t\"os\"\n\t\"os/exec\"\n)\n\nvar run = func(ctx context.Context) { exec.Command(\"x\") }\n\nfunc Run(ctx context.Context, args []string, out io.Writer, ch chan int) (err error) {\n\tgo func() { ch <- 1 }()\n\tselect {\n\tcase v, ok := <-ch:\n\t\t_, _ = v, ok\n\tdefault:\n\t}\n\tos.WriteFile(\"\", nil, 0)\n\treturn\n}\n",
 	},

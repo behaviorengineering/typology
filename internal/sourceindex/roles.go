@@ -130,6 +130,7 @@ func BuildRoleTopology(idx Index, importGraph map[string][]string) RoleTopology 
 	promoteHandlerAssemblers(paths, nodes, byPath, idx, importGraph)
 	markTestSupport(paths, nodes, byPath, idx, importGraph)
 	markAppRunners(paths, nodes, byPath, idx, importGraph)
+	settleCommands(paths, nodes, byPath, idx)
 
 	edges := labelEdges(importGraph, byPath)
 	nodes = revisitNodes(nodes, edges, byPath)
@@ -907,8 +908,13 @@ func looksLikeValidation(ev PackageEvidence) bool {
 	return true
 }
 
-// looksLikeCLI reports a dispatch package (args + writers) with flag or subcommand evidence.
+// looksLikeCLI reports a dispatch package (args + writers) with flag or
+// subcommand evidence. A Go package that uses a command-line library must also
+// build a command with it.
 func looksLikeCLI(ev PackageEvidence) bool {
+	if ev.ImportsCLIFramework && ev.CommandSigns != nil && ev.CommandSigns.judgeCommand() == commandNo {
+		return false
+	}
 	if ev.ImportsCLIFramework && (ev.CLIDispatchExport || ev.CLISubcommand || ev.CLIFlagParse) {
 		return true
 	}
@@ -1293,7 +1299,7 @@ func cliEvidence(ev PackageEvidence) []string {
 	if ev.ImportsCLIFramework {
 		out = append(out, "imports_cli_framework")
 	}
-	return out
+	return append(out, ev.CommandSigns.evidence()...)
 }
 
 func adapterEvidence(ev PackageEvidence) []string {
