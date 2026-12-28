@@ -44,6 +44,7 @@ func (r *treeGoReader) read(file string, src []byte, scan *goScan) error {
 	treeWork(scan.work, f)
 	treeServer(scan.ev.ServerSigns, f)
 	treeAdapter(scan.ev.AdapterSigns, f)
+	treeCommand(scan.ev.CommandSigns, f)
 	scan.packageDoc(treeDocText(f.Doc(f.Clause)))
 	names := newGoFileNames()
 	for _, imp := range f.Imports {
