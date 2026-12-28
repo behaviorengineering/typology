@@ -1,6 +1,7 @@
 package sourceindex
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/behaviorengineering/typology/internal/meaning"
@@ -164,4 +165,53 @@ func treeIsOnceDo(m *meaning.Member, arg meaning.Node) bool {
 		return isOnceName(of.Name)
 	}
 	return false
+}
+
+// treeCommand is CommandSigns.add over the shared tree.
+func treeCommand(s *CommandSigns, f *meaning.File) {
+	if f.Generated {
+		return
+	}
+	groups := map[meaning.Span]int{} // statement -> commands built in it
+	for _, decl := range f.Decls {
+		builds := treeCommandBuilds(decl)
+		switch d := decl.(type) {
+		case *meaning.ValueDef:
+			groups[d.Statement] += builds
+		case *meaning.Func:
+			if d.Body == nil {
+				continue
+			}
+			runs := d.Receiver != nil && runsCommand(d.Name, treeSignature(d.Signature))
+			if runs {
+				s.Runs++
+			}
+			s.addCode(d.Lines(), builds, runs || slices.ContainsFunc(d.Params, func(p *meaning.Param) bool {
+				return !p.Rest && isCommandParam(treePlainImported(treeDeref(p.Type)))
+			}))
+		}
+	}
+	for statement, builds := range groups {
+		if builds > 0 {
+			s.addCode(statement.Lines(), builds, true)
+		}
+	}
+}
+
+func treeCommandBuilds(root meaning.Node) int {
+	builds := 0
+	meaning.Walk(root, func(n meaning.Node) bool {
+		switch v := n.(type) {
+		case *meaning.Collection:
+			if isCommandValue(treePlainImported(v.Type)) {
+				builds++
+			}
+		case *meaning.Call:
+			if len(v.TypeArgs) == 0 && buildsProgram(treeImported(v.Callee)) {
+				builds++
+			}
+		}
+		return true
+	})
+	return builds
 }

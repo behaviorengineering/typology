@@ -41,6 +41,7 @@ func (r *astGoReader) read(file string, src []byte, scan *goScan) error {
 	scan.work.add(parsed)
 	scan.ev.ServerSigns.add(r.fset, parsed)
 	scan.ev.AdapterSigns.add(r.fset, parsed)
+	scan.ev.CommandSigns.add(r.fset, parsed)
 	scan.packageDoc(parsed.Doc.Text())
 	names := newGoFileNames()
 	for _, imp := range parsed.Imports {
