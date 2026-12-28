@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/behaviorengineering/typology/internal/meaning"
+	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
 func readGo(t *testing.T, src string) *meaning.File {
@@ -139,8 +140,8 @@ func TestGoReader_starBeforeConversion(t *testing.T) {
 	if got := src[call.Start:call.End]; got != "(**[2]T)(p)" {
 		t.Errorf("call = %q", got)
 	}
-	if typ, ok := call.Callee.(*meaning.Type); !ok || typ.Form != meaning.FormPointer {
-		t.Errorf("callee = %+v, want a pointer type", call.Callee)
+	if ptr, ok := call.Callee.(*meaning.Pointer); !ok || ptr.Address {
+		t.Errorf("callee = %+v, want what a pointer points at", call.Callee)
 	}
 }
 
@@ -214,13 +215,34 @@ func TestGoReader_generatedHeader(t *testing.T) {
 	}
 }
 
-func TestGoReader_incomplete(t *testing.T) {
+func TestGoReader_brokenSource(t *testing.T) {
 	t.Parallel()
-	if f := readGo(t, "package p\n\nfunc ok() {}\n\nfunc broken( {\n"); !f.Incomplete {
-		t.Error("broken source is not marked incomplete")
+	f, err := meaning.NewGoReader().Read([]byte("package p\n\nfunc ok() {}\n\nfunc broken( {\n"))
+	if code, _ := terrors.CodeOf(err); code != terrors.CodeInvalid {
+		t.Errorf("error = %v, want an invalid one", err)
+	}
+	if f == nil || !f.Incomplete {
+		t.Errorf("file = %+v, want one marked incomplete", f)
 	}
 	if f := readGo(t, "package p\n"); f.Incomplete {
 		t.Error("an empty file is marked incomplete")
+	}
+}
+
+// The grammar cannot read a method with type parameters of its own, so this
+// file goes through Go's parser.
+func TestGoReader_validSourceOutsideTheGrammar(t *testing.T) {
+	t.Parallel()
+	f := readGo(t, "package p\n\nimport \"net/http\"\n\nfunc (r Ref[T]) Map[U any](w http.ResponseWriter) U { return r.at.Load(w) }\n")
+	fn := one[*meaning.Func](t, f)
+	if f.Incomplete || fn.Name != "Map" || fn.Receiver == nil || len(fn.TypeParams) != 1 {
+		t.Errorf("incomplete = %t, func = %+v", f.Incomplete, fn)
+	}
+	if typ, ok := fn.Params[0].Type.(*meaning.Type); !ok || typ.From != "net/http" || typ.Name != "ResponseWriter" {
+		t.Errorf("parameter = %+v", fn.Params[0].Type)
+	}
+	if name, _ := one[*meaning.Call](t, f).CalleeName(); name != "Load" {
+		t.Errorf("call = %q, want Load", name)
 	}
 }
 

@@ -3,8 +3,6 @@ package sourceindex
 import (
 	"bytes"
 	"encoding/json"
-	"go/ast"
-	"go/token"
 	"io"
 	"os"
 	"os/exec"
@@ -219,7 +217,7 @@ type Index struct {
 	Packages map[string]PackageEvidence `json:"packages"`
 }
 
-// Build scans the repo and indexes local Go packages using go list plus AST.
+// Build scans the repo and indexes local Go packages using go list plus syntax.
 func Build(repoRoot string) (Index, error) {
 	repo := strings.TrimSpace(repoRoot)
 	if repo == "" {
@@ -239,11 +237,6 @@ func Build(repoRoot string) (Index, error) {
 
 // BuildInModules scans only the selected Go modules for source evidence.
 func BuildInModules(repoRoot string, modules []gorepo.Module) (Index, error) {
-	return buildInModules(repoRoot, modules, newASTGoReader)
-}
-
-// buildInModules reads each package's files with a reader of its own.
-func buildInModules(repoRoot string, modules []gorepo.Module, newReader func() goFileReader) (Index, error) {
 	repo := strings.TrimSpace(repoRoot)
 	if repo == "" {
 		return Index{}, terrors.New(terrors.CodeInvalid, "sourceindex.BuildInModules", "repo root empty")
@@ -280,18 +273,15 @@ func buildInModules(repoRoot string, modules []gorepo.Module, newReader func() g
 			repoPaths[pkg.ImportPath] = rel
 		}
 	}
+	evidence, err := scanPackages(absRepo, pkgs, names)
+	if err != nil {
+		return Index{}, err
+	}
 	index := Index{Packages: make(map[string]PackageEvidence, len(pkgs))}
-	useNames := withFrameworkNames(names)
-	for i, pkg := range pkgs {
-		ev, err := scanPackage(absRepo, pkg, newReader())
-		if err != nil {
-			return Index{}, err
-		}
+	for i, ev := range evidence {
 		ev.ServiceBagTypes = firstPartyServiceBags(ev.serviceBagImports, modulePaths)
-		uses := ev.importUses.result(useNames)
-		ev.ImportUses = resolveImportUses(uses, repoPaths)
-		ev.FrameworkUses = frameworkUses(uses, repoPaths)
-		ev.importUses = nil
+		ev.FrameworkUses = frameworkUses(ev.ImportUses, repoPaths)
+		ev.ImportUses = resolveImportUses(ev.ImportUses, repoPaths)
 		ev.Path = rels[i]
 		index.Packages[rels[i]] = ev
 	}
@@ -452,25 +442,6 @@ func truncateBody(s string) string {
 	return s[:maxSymbolBodyBytes] + "\n// ... truncated"
 }
 
-func nodeSource(fset *token.FileSet, src []byte, node ast.Node) string {
-	if node == nil {
-		return ""
-	}
-	start := fset.Position(node.Pos()).Offset
-	end := fset.Position(node.End()).Offset
-	if start < 0 || end > len(src) || start >= end {
-		return ""
-	}
-	return string(src[start:end])
-}
-
-func typeSpecSource(fset *token.FileSet, src []byte, decl *ast.GenDecl, spec *ast.TypeSpec) string {
-	if decl != nil && len(decl.Specs) == 1 {
-		return nodeSource(fset, src, decl)
-	}
-	return nodeSource(fset, src, spec)
-}
-
 func oneHopPrivateBodies(exported []SymbolBody, private map[string]SymbolBody) []SymbolBody {
 	needed := map[string]struct{}{}
 	for _, b := range exported {
@@ -559,17 +530,6 @@ func isGRPCServerIdent(name string) bool {
 	}
 }
 
-func importAlias(imp *ast.ImportSpec) string {
-	if imp.Name != nil && imp.Name.Name != "" && imp.Name.Name != "_" && imp.Name.Name != "." {
-		return imp.Name.Name
-	}
-	path := strings.Trim(imp.Path.Value, `"`)
-	if i := strings.LastIndex(path, "/"); i >= 0 {
-		return path[i+1:]
-	}
-	return path
-}
-
 func isHTTPFrameworkImport(path string) bool {
 	switch path {
 	case "github.com/gin-gonic/gin",
@@ -586,19 +546,6 @@ func isHTTPFrameworkImport(path string) bool {
 		return true
 	default:
 		return false
-	}
-}
-
-func unwrapExpr(expr ast.Expr) ast.Expr {
-	for {
-		switch e := expr.(type) {
-		case *ast.StarExpr:
-			expr = e.X
-		case *ast.ParenExpr:
-			expr = e.X
-		default:
-			return expr
-		}
 	}
 }
 
@@ -676,61 +623,6 @@ func noteHandlerMethod(byRecv map[string]map[string]bool, recv, method string) {
 func hasJobHandlerTrio(byRecv map[string]map[string]bool) bool {
 	for _, methods := range byRecv {
 		if methods["Kind"] && methods["Validate"] && methods["Run"] {
-			return true
-		}
-	}
-	return false
-}
-
-func countStringSwitchCases(body *ast.BlockStmt) int {
-	count := 0
-	ast.Inspect(body, func(n ast.Node) bool {
-		sw, ok := n.(*ast.SwitchStmt)
-		if !ok {
-			return true
-		}
-		for _, stmt := range sw.Body.List {
-			cc, ok := stmt.(*ast.CaseClause)
-			if !ok {
-				continue
-			}
-			for _, expr := range cc.List {
-				if _, ok := expr.(*ast.BasicLit); ok {
-					count++
-				}
-			}
-		}
-		return true
-	})
-	return count
-}
-
-func receiverTypeName(fields *ast.FieldList) string {
-	if fields == nil || len(fields.List) == 0 {
-		return ""
-	}
-	expr := fields.List[0].Type
-	if star, ok := expr.(*ast.StarExpr); ok {
-		expr = star.X
-	}
-	ident, ok := expr.(*ast.Ident)
-	if !ok {
-		return ""
-	}
-	return ident.Name
-}
-
-func structHasJSONTag(expr ast.Expr) bool {
-	st, ok := expr.(*ast.StructType)
-	if !ok || st.Fields == nil {
-		return false
-	}
-	for _, field := range st.Fields.List {
-		if field.Tag == nil {
-			continue
-		}
-		tag := field.Tag.Value
-		if strings.Contains(tag, `json:"`) {
 			return true
 		}
 	}

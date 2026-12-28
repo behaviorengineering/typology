@@ -1,7 +1,6 @@
 package sourceindex
 
 import (
-	"go/ast"
 	"regexp"
 	"sort"
 	"strings"
@@ -26,24 +25,6 @@ var contractGenerators = map[string]struct{}{
 	"go-swagger":            {},
 	"oapi-codegen":          {},
 	"gqlgen":                {},
-}
-
-// generatorName returns the generator named in a file's generated header, or
-// "" when the file is hand-written. "by protoc-gen-go." gives protoc-gen-go;
-// "by github.com/oapi-codegen/oapi-codegen/v2 version v2.4.1" gives
-// oapi-codegen.
-func generatorName(f *ast.File) string {
-	if !ast.IsGenerated(f) {
-		return ""
-	}
-	var header []string
-	for _, group := range f.Comments {
-		if group.Pos() > f.Package {
-			break
-		}
-		header = append(header, commentTexts(group)...)
-	}
-	return generatorIn(header)
 }
 
 // generatorIn returns the generator named in the comments above a generated

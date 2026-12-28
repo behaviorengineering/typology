@@ -1,9 +1,9 @@
 package sourceindex
 
 import (
-	"go/ast"
-	"go/token"
 	"sort"
+
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 // errorTypeName is Go's built-in error type.
@@ -16,33 +16,27 @@ const errorTypeName = "error"
 // package-level container.
 type accessorShapes struct {
 	pkgVars    map[string]struct{}
-	topLevel   map[any]struct{}
-	candidates []*ast.FuncDecl
+	topLevel   map[meaning.Node]struct{}
+	candidates []*meaning.Func
 }
 
 func newAccessorShapes() *accessorShapes {
-	return &accessorShapes{pkgVars: map[string]struct{}{}, topLevel: map[any]struct{}{}}
+	return &accessorShapes{pkgVars: map[string]struct{}{}, topLevel: map[meaning.Node]struct{}{}}
 }
 
-func (a *accessorShapes) add(f *ast.File) {
+func (a *accessorShapes) add(f *meaning.File) {
 	for _, decl := range f.Decls {
 		switch d := decl.(type) {
-		case *ast.GenDecl:
-			if d.Tok != token.VAR {
+		case *meaning.ValueDef:
+			if d.Constant {
 				continue
 			}
-			for _, spec := range d.Specs {
-				vs, ok := spec.(*ast.ValueSpec)
-				if !ok {
-					continue
-				}
-				a.topLevel[vs] = struct{}{}
-				for _, name := range vs.Names {
-					a.pkgVars[name.Name] = struct{}{}
-				}
+			a.topLevel[d] = struct{}{}
+			for _, name := range d.Names {
+				a.pkgVars[name] = struct{}{}
 			}
-		case *ast.FuncDecl:
-			if d.Recv == nil && d.Body != nil && ast.IsExported(d.Name.Name) && d.Type.Results != nil {
+		case *meaning.Func:
+			if d.Receiver == nil && d.Body != nil && isExportedGoName(d.Name) && len(d.Results) > 0 {
 				a.candidates = append(a.candidates, d)
 			}
 		}
@@ -54,9 +48,9 @@ func (a *accessorShapes) add(f *ast.File) {
 // may be declared in another file.
 func (a *accessorShapes) result() []string {
 	var names []string
-	for _, fd := range a.candidates {
-		if a.returnsPackageVar(fd) || a.isGenericGetter(fd) {
-			names = append(names, fd.Name.Name)
+	for _, fn := range a.candidates {
+		if a.returnsPackageVar(fn) || a.isGenericGetter(fn) {
+			names = append(names, fn.Name)
 		}
 	}
 	sort.Strings(names)
@@ -67,18 +61,18 @@ func (a *accessorShapes) result() []string {
 // error is, in some return statement, a package-level variable or a field
 // or a method call with no arguments on one. Returns inside function
 // literals don't count.
-func (a *accessorShapes) returnsPackageVar(fd *ast.FuncDecl) bool {
-	at, total := firstValueResult(fd.Type.Results)
+func (a *accessorShapes) returnsPackageVar(fn *meaning.Func) bool {
+	at, total := firstValueResult(fn.Results)
 	if at < 0 {
 		return false
 	}
 	found := false
-	ast.Inspect(fd.Body, func(n ast.Node) bool {
-		switch x := n.(type) {
-		case *ast.FuncLit:
+	meaning.Walk(fn.Body, func(n meaning.Node) bool {
+		switch v := n.(type) {
+		case *meaning.Lambda:
 			return false
-		case *ast.ReturnStmt:
-			if len(x.Results) == total && a.isPackageVar(rootIdent(x.Results[at])) {
+		case *meaning.Return:
+			if len(v.Values) == total && a.isPackageVar(rootName(v.Values[at])) {
 				found = true
 			}
 		}
@@ -90,98 +84,84 @@ func (a *accessorShapes) returnsPackageVar(fd *ast.FuncDecl) bool {
 // isGenericGetter reports a generic function with a result that isn't an
 // error and a body that reads a package-level variable, such as a Get[T]
 // that asks a package-level container for a T.
-func (a *accessorShapes) isGenericGetter(fd *ast.FuncDecl) bool {
-	if fd.Type.TypeParams == nil || len(fd.Type.TypeParams.List) == 0 {
-		return false
-	}
-	if at, _ := firstValueResult(fd.Type.Results); at < 0 {
+func (a *accessorShapes) isGenericGetter(fn *meaning.Func) bool {
+	if at, _ := firstValueResult(fn.Results); at < 0 || len(fn.TypeParams) == 0 {
 		return false
 	}
 	found := false
-	ast.Inspect(fd.Body, func(n ast.Node) bool {
-		switch x := n.(type) {
-		case *ast.SelectorExpr:
-			// x.Sel names a field or method, never a package-level variable.
-			ast.Inspect(x.X, func(m ast.Node) bool {
-				if id, ok := m.(*ast.Ident); ok && a.isPackageVar(id) {
-					found = true
-				}
+	meaning.Walk(fn.Body, func(n meaning.Node) bool {
+		switch v := n.(type) {
+		case *meaning.Member:
+			// v.Name names a field or method, never a package-level variable.
+			meaning.Walk(v.Of, func(m meaning.Node) bool {
+				found = found || a.mentionsPackageVar(m)
 				return !found
 			})
 			return false
-		case *ast.Ident:
-			if a.isPackageVar(x) {
-				found = true
-			}
+		case *meaning.Name:
+			found = found || a.isPackageVar(v)
 		}
 		return !found
 	})
 	return found
 }
 
-// isPackageVar reports an identifier that names a package-level variable and
+// mentionsPackageVar also takes a member's own name for a variable's.
+func (a *accessorShapes) mentionsPackageVar(n meaning.Node) bool {
+	switch v := n.(type) {
+	case *meaning.Name:
+		return a.isPackageVar(v)
+	case *meaning.Member:
+		_, ok := a.pkgVars[v.Name]
+		return ok
+	}
+	return false
+}
+
+// isPackageVar reports a name that names a package-level variable and
 // that no local declaration shadows.
-func (a *accessorShapes) isPackageVar(id *ast.Ident) bool {
-	if id == nil {
+func (a *accessorShapes) isPackageVar(name *meaning.Name) bool {
+	if name == nil {
 		return false
 	}
-	if _, ok := a.pkgVars[id.Name]; !ok {
+	if _, ok := a.pkgVars[name.Text]; !ok {
 		return false
 	}
-	if id.Obj == nil {
-		return true
-	}
-	_, ok := a.topLevel[id.Obj.Decl]
-	return ok
+	_, ok := a.topLevel[name.Decl]
+	return ok || name.Decl == nil
 }
 
 // firstValueResult returns the position of the first result that isn't an
 // error, and the number of results.
-func firstValueResult(results *ast.FieldList) (at, total int) {
+func firstValueResult(results []*meaning.Param) (at, total int) {
 	at = -1
-	for _, field := range results.List {
-		n := len(field.Names)
-		if n == 0 {
-			n = 1
-		}
-		if at < 0 && !isErrorType(field.Type) {
+	for _, r := range results {
+		if at < 0 && !treeIsErrorType(r.Type) {
 			at = total
 		}
-		total += n
+		total += max(len(r.Names), 1)
 	}
 	return at, total
 }
 
-func isErrorType(expr ast.Expr) bool {
-	id, ok := expr.(*ast.Ident)
-	return ok && id.Name == errorTypeName
-}
-
-// rootIdent returns the variable an expression reads, through &v, *v, v.f
+// rootName returns the variable an expression reads, through &v, *v, v.f
 // and a method call with no arguments such as v.Load() or v.Get(), or nil
 // for any other expression.
-func rootIdent(expr ast.Expr) *ast.Ident {
+func rootName(n meaning.Node) *meaning.Name {
 	for {
-		switch x := expr.(type) {
-		case *ast.Ident:
-			return x
-		case *ast.ParenExpr:
-			expr = x.X
-		case *ast.StarExpr:
-			expr = x.X
-		case *ast.UnaryExpr:
-			if x.Op != token.AND {
+		switch v := n.(type) {
+		case *meaning.Name:
+			return v
+		case *meaning.Pointer:
+			n = v.Of
+		case *meaning.Member:
+			n = v.Of
+		case *meaning.Call:
+			m, ok := v.Callee.(*meaning.Member)
+			if !ok || len(v.Args) != 0 || len(v.TypeArgs) != 0 {
 				return nil
 			}
-			expr = x.X
-		case *ast.SelectorExpr:
-			expr = x.X
-		case *ast.CallExpr:
-			sel, ok := x.Fun.(*ast.SelectorExpr)
-			if !ok || len(x.Args) != 0 {
-				return nil
-			}
-			expr = sel.X
+			n = m.Of
 		default:
 			return nil
 		}

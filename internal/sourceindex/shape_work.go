@@ -1,12 +1,9 @@
 package sourceindex
 
 import (
-	"go/ast"
-	"go/token"
 	"path"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 )
 
@@ -110,71 +107,6 @@ func newGoWorkShapes() *goWorkShapes {
 	return &goWorkShapes{calls: map[string]struct{}{}}
 }
 
-// add reads every function body of a file, and the function literals held in
-// package variables, where a command keeps its work.
-func (w *goWorkShapes) add(file *ast.File) {
-	imports := fileImports(file)
-	for _, decl := range file.Decls {
-		switch d := decl.(type) {
-		case *ast.FuncDecl:
-			w.body(d.Type, d.Body, imports)
-		case *ast.GenDecl:
-			ast.Inspect(d, func(n ast.Node) bool {
-				lit, ok := n.(*ast.FuncLit)
-				if ok {
-					w.body(lit.Type, lit.Body, imports)
-				}
-				return !ok
-			})
-		}
-	}
-}
-
-// fileImports maps the name a file uses for each import to its path.
-func fileImports(file *ast.File) map[string]string {
-	imports := map[string]string{}
-	for _, imp := range file.Imports {
-		p, err := strconv.Unquote(imp.Path.Value)
-		if err != nil {
-			continue
-		}
-		name := goImportName(p)
-		if imp.Name != nil {
-			name = imp.Name.Name
-		}
-		imports[name] = p
-	}
-	return imports
-}
-
-func (w *goWorkShapes) body(typ *ast.FuncType, body *ast.BlockStmt, imports map[string]string) {
-	if body == nil {
-		return
-	}
-	if typ.Params != nil {
-		for _, p := range typ.Params.List {
-			if from, name := importedName(p.Type, imports); from == "context" && name == goContextType {
-				w.context = true
-			}
-		}
-	}
-	ast.Inspect(body, func(n ast.Node) bool {
-		switch v := n.(type) {
-		case *ast.GoStmt:
-			w.goroutine = true
-		case *ast.SendStmt, *ast.SelectStmt:
-			w.channel = true
-		case *ast.UnaryExpr:
-			if v.Op == token.ARROW {
-				w.channel = true
-			}
-		case *ast.CallExpr:
-			w.addCall(importedName(v.Fun, imports))
-		}
-		return true
-	})
-}
-
 func (w *goWorkShapes) addCall(from, name string) {
 	if _, pure := goPurePackages[from]; from != "" && !pure {
 		w.calls[from+"."+name] = struct{}{}
@@ -197,20 +129,6 @@ func (w *goWorkShapes) result() []string {
 		signs = append(signs, "calls:"+c)
 	}
 	return slices.Clip(signs[:min(len(signs), maxWorkSigns)])
-}
-
-// importedName splits pkg.Name into its import path and name, or returns
-// empty strings when expr is not a name from an imported package.
-func importedName(expr ast.Expr, imports map[string]string) (from, name string) {
-	sel, ok := expr.(*ast.SelectorExpr)
-	if !ok {
-		return "", ""
-	}
-	id, ok := sel.X.(*ast.Ident)
-	if !ok || imports[id.Name] == "" {
-		return "", ""
-	}
-	return imports[id.Name], sel.Sel.Name
 }
 
 var goMajorVersion = regexp.MustCompile(`^v\d+$`)

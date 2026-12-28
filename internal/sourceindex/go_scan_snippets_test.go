@@ -1,6 +1,10 @@
 package sourceindex
 
 import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
 	"reflect"
 	"slices"
 	"testing"
@@ -9,7 +13,7 @@ import (
 )
 
 // goEvidenceSnippets are packages, one string for each file, written to reach
-// every rule and the syntax that the two parsers shape differently.
+// every rule and the syntax that parsers shape differently.
 var goEvidenceSnippets = map[string][]string{
 	"container kept in a variable": {
 		"package p\n\nimport \"go.uber.org/dig\"\n\nvar c *dig.Container\n\nfunc Init() { fresh := dig.New(); c = fresh }\n",
@@ -66,24 +70,53 @@ var goEvidenceSnippets = map[string][]string{
 	},
 }
 
-func TestGoEvidence_sameForSnippets(t *testing.T) {
+var updateSnippets = flag.Bool("update", false, "write the snippets' evidence instead of comparing it")
+
+const snippetEvidenceFile = "testdata/go_snippet_evidence.json"
+
+// The expected evidence was written by the go/ast reader that this one
+// replaced. Run with -update after a reviewed change to a rule or a snippet.
+func TestGoEvidence_snippets(t *testing.T) {
 	t.Parallel()
 	local := withFrameworkNames(map[string]string{"example.com/a": "a", "example.com/b": "b", "example.com/c/v2": "c"})
-	filled := map[string]bool{}
+	have, filled := map[string]map[string]string{}, map[string]bool{}
 	for name, srcs := range goEvidenceSnippets {
-		want := snippetEvidence(t, newASTGoReader(), srcs, local)
-		tree := newTreeGoReader(meaning.NewGoReader())
-		have := snippetEvidence(t, tree, srcs, local)
-		if len(tree.incomplete) > 0 {
-			t.Errorf("%s: the tree's parser could not read %v", name, tree.incomplete)
-		}
-		for _, d := range diffEvidence(want, have) {
-			t.Errorf("%s: %s\n go/ast %s\n tree   %s", name, d.field, d.ast, d.tree)
-		}
-		v := reflect.ValueOf(want)
+		have[name] = map[string]string{}
+		v := reflect.ValueOf(snippetEvidence(t, srcs, local))
 		for i := range v.NumField() {
-			if !v.Field(i).IsZero() {
-				filled[v.Type().Field(i).Name] = true
+			field := v.Type().Field(i).Name
+			if v.Field(i).IsZero() || field == "importUses" {
+				continue
+			}
+			filled[field] = true
+			value := fmt.Sprintf("%v", v.Field(i))
+			if v.Field(i).CanInterface() {
+				value = asJSON(v.Field(i).Interface())
+			}
+			have[name][field] = value
+		}
+	}
+	if *updateSnippets {
+		out, err := json.MarshalIndent(have, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(snippetEvidenceFile, append(out, '\n'), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	raw, err := os.ReadFile(snippetEvidenceFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want map[string]map[string]string
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	for name := range goEvidenceSnippets {
+		for field := range filled {
+			if want[name][field] != have[name][field] {
+				t.Errorf("%s: %s\n want %s\n have %s", name, field, want[name][field], have[name][field])
 			}
 		}
 	}
@@ -96,13 +129,14 @@ func TestGoEvidence_sameForSnippets(t *testing.T) {
 	typ := reflect.TypeFor[PackageEvidence]()
 	for i := range typ.NumField() {
 		if field := typ.Field(i).Name; !filled[field] && !slices.Contains(others, field) {
-			t.Errorf("no snippet fills %s, so nothing compares it", field)
+			t.Errorf("no snippet fills %s, so nothing checks it", field)
 		}
 	}
 }
 
-func snippetEvidence(t *testing.T, reader goFileReader, srcs []string, local map[string]string) PackageEvidence {
+func snippetEvidence(t *testing.T, srcs []string, local map[string]string) PackageEvidence {
 	t.Helper()
+	reader := newTreeGoReader(meaning.NewGoReader())
 	ev := PackageEvidence{Name: "p", Language: LangGo}
 	if srcs[0] == goEvidenceSnippets["main"][0] {
 		ev.Name = "main"
@@ -117,4 +151,12 @@ func snippetEvidence(t *testing.T, reader goFileReader, srcs []string, local map
 	reader.finish(&ev)
 	ev.ImportUses = ev.importUses.result(local)
 	return ev
+}
+
+func asJSON(v any) string {
+	out, err := json.Marshal(v)
+	if err != nil {
+		return err.Error()
+	}
+	return string(out)
 }

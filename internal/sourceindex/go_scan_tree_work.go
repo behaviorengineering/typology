@@ -6,7 +6,8 @@ import (
 	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
-// treeWork is goWorkShapes.add over the shared tree.
+// treeWork reads every function body of a file, and the function literals held
+// in package variables, where a command keeps its work.
 func treeWork(w *goWorkShapes, f *meaning.File) {
 	for _, decl := range f.Decls {
 		if fn, ok := decl.(*meaning.Func); ok {
@@ -47,7 +48,8 @@ func treeWorkBody(w *goWorkShapes, sig meaning.Signature, body *meaning.Group) {
 	})
 }
 
-// treeServer is ServerSigns.add over the shared tree.
+// treeServer reads one file's functions. Generated files are skipped: a stub
+// offers to register a service, and only its caller does so.
 func treeServer(s *ServerSigns, f *meaning.File) {
 	if f.Generated {
 		return
@@ -90,6 +92,9 @@ func treeServerFunc(s *ServerSigns, fn *meaning.Func) {
 	})
 }
 
+// treeRequestParams reports whether a function takes a request with its response
+// writer, or a framework's context for both, and whether it takes a handler to
+// wrap.
 func treeRequestParams(params []*meaning.Param) (handles, wraps bool) {
 	var shape requestShape
 	for _, p := range params {
@@ -111,7 +116,8 @@ func treeHasRoute(args []meaning.Node) bool {
 	return false
 }
 
-// treeAdapter is AdapterSigns.add over the shared tree.
+// treeAdapter reads one file. Generated files are skipped: a stub offers a
+// client, and only its caller uses it.
 func treeAdapter(s *AdapterSigns, f *meaning.File) {
 	if f.Generated {
 		return

@@ -37,9 +37,9 @@ type File struct {
 	Package string
 	// Generated reports a header saying that a tool wrote the file.
 	Generated bool
-	// Incomplete reports source the parser could not read, which now and then
-	// is valid code. The rest of the tree is still filled in, but shapes may be
-	// missing from it, so a rule must not decide from their absence.
+	// Incomplete reports source the parser could not read. The rest of the tree
+	// is still filled in, but shapes may be missing from it, so a rule must not
+	// decide from their absence.
 	Incomplete bool
 	// Clause is where the file declares its package.
 	Clause  Span

@@ -26,34 +26,64 @@ func NewGoReader() *GoReader {
 	return &GoReader{lang: lang, parser: gts.NewParser(lang)}
 }
 
-// Read lowers one Go file. Source with syntax errors gives a File marked
-// Incomplete; an error means there is no usable tree at all.
+// maxGrammarSource is the largest file, in bytes, that goes through the grammar.
+// Its parser needs gigabytes for the largest generated files.
+const maxGrammarSource = 512 << 10
+
+// Read lowers one Go file. Very large files, and the few valid files that the
+// grammar cannot read, go through Go's own parser instead. Source that Go's parser rejects too gives its
+// error, beside what the grammar made of the file, if anything, marked Incomplete.
 func (r *GoReader) Read(src []byte) (*File, error) {
+	var f *File
+	if len(src) <= maxGrammarSource {
+		if f = r.readTree(src); f != nil && !f.Incomplete {
+			return f, nil
+		}
+	}
+	whole, err := readWithGoParser(src)
+	if err != nil {
+		return f, terrors.Wrap(err, terrors.CodeInvalid, "meaning.GoReader.Read", "parse go source")
+	}
+	return whole, nil
+}
+
+// readTree lowers a file through the grammar, or returns nil when the parser
+// gave up on it.
+func (r *GoReader) readTree(src []byte) *File {
 	tree, err := r.parser.ParseStrict(src)
 	if tree != nil {
 		defer tree.Release()
 	}
-	if err != nil {
-		return nil, terrors.Wrap(err, terrors.CodeInternal, "meaning.GoReader.Read", "parse go source")
-	}
-	root := tree.RootNode()
-	if root == nil {
-		return nil, terrors.New(terrors.CodeInternal, "meaning.GoReader.Read", "go source has no syntax tree")
+	if err != nil || tree.RootNode() == nil {
+		return nil
 	}
 	l := goLowering{lang: r.lang, src: src, imports: map[string]string{}}
-	f := l.file(root)
+	f := l.file(tree.RootNode())
 	linkGoNames(f)
-	return f, nil
+	return f
 }
 
 // Grammar nodes that several lowerings ask for.
 const (
 	goRestParam = "variadic_parameter_declaration" // a parameter written with "...".
 	goComment   = "comment"
+
+	goIdentifier = "identifier"
+	goIndex      = "index_expression"
+	goGeneric    = "generic_type"
+	goPointer    = "pointer_type"
+	goChannel    = "channel_type"
+)
+
+// Go's predeclared values, which are also node types in the grammar.
+const (
+	goNil   = "nil"
+	goTrue  = "true"
+	goFalse = "false"
 )
 
 // goLowering turns the Go grammar's nodes into shapes. Every name of a Go
-// grammar node stays in this file.
+// grammar node stays in this file and golang_brackets.go.
 type goLowering struct {
 	lang    *gts.Language
 	src     []byte
@@ -92,42 +122,50 @@ func (l *goLowering) file(root *gts.Node) *File {
 			f.Decls = append(f.Decls, l.node(n))
 		}
 	}
-	f.Comments = l.comments(root, nil)
+	runs := goCommentRuns{src: l.src}
+	l.comments(root, &runs)
+	f.Comments = runs.runs
 	return f
 }
 
-// comments collects the runs of comments among n's children, and among those of
-// the definitions n groups. Go calls comments a run when each starts no later
-// than the line after the one before it ends; comments that follow code on
-// their line only run on within that line.
-func (l *goLowering) comments(n *gts.Node, runs []*Comment) []*Comment {
+// comments collects the comments among n's children, and among those of the
+// definitions n groups.
+func (l *goLowering) comments(n *gts.Node, runs *goCommentRuns) {
 	for i := range n.ChildCount() {
 		c := n.Child(i)
 		switch c.Type(l.lang) {
 		case "const_declaration", "var_declaration", "type_declaration", "var_spec_list":
-			runs = l.comments(c, runs)
-			continue
+			l.comments(c, runs)
 		case goComment:
-		default:
-			continue
+			runs.add(l.span(c), l.text(c))
 		}
-		s, text := l.span(c), strings.TrimRight(l.text(c), "\r")
-		if len(runs) > 0 {
-			last, gap := runs[len(runs)-1], 1
-			if last.Trailing {
-				gap = 0
-			}
-			if s.FirstLine <= last.LastLine+gap && strings.TrimSpace(string(l.src[last.End:s.Start])) == "" {
-				last.Texts = append(last.Texts, text)
-				last.End, last.LastLine = s.End, s.LastLine
-				continue
-			}
-		}
-		before := string(l.src[:s.Start])
-		before = before[strings.LastIndexByte(before, '\n')+1:]
-		runs = append(runs, &Comment{Span: s, Texts: []string{text}, Trailing: strings.TrimSpace(before) != ""})
 	}
-	return runs
+}
+
+// goCommentRuns joins comments into runs. Go calls comments a run when each
+// starts no later than the line after the one before it ends; comments that
+// follow code on their line only run on within that line.
+type goCommentRuns struct {
+	src  []byte
+	runs []*Comment
+}
+
+func (r *goCommentRuns) add(s Span, text string) {
+	text = strings.TrimRight(text, "\r")
+	if len(r.runs) > 0 {
+		last, gap := r.runs[len(r.runs)-1], 1
+		if last.Trailing {
+			gap = 0
+		}
+		if s.FirstLine <= last.LastLine+gap && strings.TrimSpace(string(r.src[last.End:s.Start])) == "" {
+			last.Texts = append(last.Texts, text)
+			last.End, last.LastLine = s.End, s.LastLine
+			return
+		}
+	}
+	before := string(r.src[:s.Start])
+	before = before[strings.LastIndexByte(before, '\n')+1:]
+	r.runs = append(r.runs, &Comment{Span: s, Texts: []string{text}, Trailing: strings.TrimSpace(before) != ""})
 }
 
 // isGoGeneratedHeader follows https://go.dev/s/generatedcode, which looks at
@@ -148,18 +186,23 @@ func (l *goLowering) addImports(f *File, n *gts.Node) {
 		}
 		return
 	}
-	importPath := goUnquote(l.text(l.field(n, "path")))
+	addGoImport(f, l.imports, l.span(n), l.text(l.field(n, "path")), l.text(l.field(n, "name")))
+}
+
+// addGoImport adds an import; name is "" when the file gives it no alias.
+func addGoImport(f *File, imports map[string]string, span Span, quoted, name string) {
+	importPath := goUnquote(quoted)
 	if importPath == "" {
 		return
 	}
-	imp := &Import{Span: l.span(n), Path: importPath, Name: goImportName(importPath)}
-	if name := l.field(n, "name"); name != nil {
-		imp.Name, imp.Alias = l.text(name), true
+	imp := &Import{Span: span, Path: importPath, Name: goImportName(importPath)}
+	if name != "" {
+		imp.Name, imp.Alias = name, true
 	}
 	f.Imports = append(f.Imports, imp)
 	// A blank import has no name to use, and a dot import's names look local.
 	if imp.Name != "_" && imp.Name != "." {
-		l.imports[imp.Name] = imp.Path
+		imports[imp.Name] = imp.Path
 	}
 }
 
@@ -206,7 +249,7 @@ func (l *goLowering) node(n *gts.Node) Node {
 		}
 	case "parameter_declaration", goRestParam, "type_parameter_declaration":
 		return l.param(n)
-	case "identifier", "field_identifier", "package_identifier", "blank_identifier", "iota":
+	case goIdentifier, "field_identifier", "package_identifier", "blank_identifier", "iota":
 		return &Name{Span: l.span(n), Text: l.text(n)}
 	case "interpreted_string_literal", "raw_string_literal":
 		return l.literal(n, LiteralString)
@@ -214,9 +257,9 @@ func (l *goLowering) node(n *gts.Node) Node {
 		return l.literal(n, LiteralChar)
 	case "int_literal", "float_literal", "imaginary_literal":
 		return l.literal(n, LiteralNumber)
-	case "true", "false":
+	case goTrue, goFalse:
 		return l.literal(n, LiteralBool)
-	case "nil":
+	case goNil:
 		return l.literal(n, LiteralNull)
 	}
 	if s := l.statement(n); s != nil {
@@ -255,6 +298,10 @@ func (l *goLowering) statement(n *gts.Node) Node {
 			c.Items = l.nodes(body)
 		}
 		return c
+	case goIndex:
+		return &Group{Span: l.span(n), Inner: []Node{l.value(l.field(n, "operand")), l.value(l.field(n, "index"))}}
+	case "type_instantiation_expression":
+		return l.instance(n, l.named(n))
 	case "literal_value":
 		return &Collection{Span: l.span(n), Items: l.nodes(n)}
 	case "keyed_element":
@@ -270,6 +317,9 @@ func (l *goLowering) statement(n *gts.Node) Node {
 func (l *goLowering) assign(n *gts.Node) Node {
 	left, right := l.field(n, "left"), l.field(n, "right")
 	declares := l.hasToken(n, ":=")
+	if left == nil && right != nil && n.Type(l.lang) == "receive_statement" {
+		return l.node(right)
+	}
 	if left == nil || right == nil || !declares && !l.hasToken(n, "=") {
 		return l.group(n)
 	}
@@ -321,6 +371,9 @@ func (l *goLowering) branchCase(n *gts.Node) *Case {
 	c := &Case{Span: l.span(n)}
 	for i := range n.ChildCount() {
 		part := n.Child(i)
+		if part.Type(l.lang) == ":" {
+			c.endWith(l.span(part))
+		}
 		if !part.IsNamed() || part.Type(l.lang) == goComment {
 			continue
 		}
@@ -329,10 +382,18 @@ func (l *goLowering) branchCase(n *gts.Node) *Case {
 			c.Values = append(c.Values, l.list(part)...)
 		default:
 			c.Body = append(c.Body, l.list(part)...)
+			if list := l.named(part); part.Type(l.lang) == "statement_list" && len(list) > 0 {
+				part = list[len(list)-1]
+			}
+			c.endWith(l.span(part))
 		}
 	}
 	return c
 }
+
+// endWith ends the case with one of its parts: the grammar runs a case on to
+// the start of the next line.
+func (c *Case) endWith(s Span) { c.End, c.LastLine = s.End, s.LastLine }
 
 func (l *goLowering) unary(n *gts.Node) Node {
 	operand := l.optional(l.field(n, "operand"))
@@ -415,7 +476,7 @@ func (l *goLowering) values(n *gts.Node) *ValueDef {
 func (l *goLowering) call(n *gts.Node) Node {
 	span, callee := l.span(n), l.callee(n)
 	stars := []Span{}
-	for callee != nil && callee.Type(l.lang) == "pointer_type" {
+	for callee != nil && callee.Type(l.lang) == goPointer {
 		inner := l.named(callee)
 		if len(inner) != 1 {
 			break
@@ -450,21 +511,11 @@ func (l *goLowering) callOf(n, callee *gts.Node, span Span) *Call {
 	}
 	if types := l.field(n, "type_arguments"); types != nil {
 		c.TypeArgs = l.nodes(types)
+	} else if callee != nil {
+		callee, c.TypeArgs = l.typeArgs(callee)
 	}
-	if callee != nil && callee.Type(l.lang) == "generic_type" {
-		if types := l.field(callee, "type_arguments"); types != nil {
-			c.TypeArgs = l.nodes(types)
-		}
-		callee = l.field(callee, "type")
-	}
-	switch {
-	case callee == nil:
-	case callee.Type(l.lang) == "qualified_type":
-		c.Callee = l.member(callee, l.field(callee, "package"), l.field(callee, "name"))
-	case callee.Type(l.lang) == "type_identifier":
-		c.Callee = &Name{Span: l.span(callee), Text: l.text(callee)}
-	default:
-		c.Callee = l.node(callee)
+	if callee != nil {
+		c.Callee = l.value(callee)
 	}
 	return c
 }
@@ -482,20 +533,23 @@ func (l *goLowering) typ(n *gts.Node) Node {
 	t := &Type{Span: l.span(n)}
 	switch n.Type(l.lang) {
 	case "type_identifier":
+		if l.text(n) == goNil { // a case of a type switch.
+			return l.literal(n, LiteralNull)
+		}
 		t.Form, t.Name = FormNamed, l.text(n)
 	case "qualified_type":
 		t.Form, t.Name = FormNamed, l.text(l.field(n, "name"))
 		pkg := l.field(n, "package")
 		t.Package = &Name{Span: l.span(n), Text: l.text(pkg), From: l.imports[l.text(pkg)]}
 		t.From = t.Package.From
-	case "generic_type":
+	case goGeneric:
 		if base, ok := l.optional(l.field(n, "type")).(*Type); ok {
 			t.Form, t.Name, t.From, t.Package = base.Form, base.Name, base.From, base.Package
 		}
 		if args := l.field(n, "type_arguments"); args != nil {
 			t.Inner = l.nodes(args)
 		}
-	case "pointer_type":
+	case goPointer:
 		t.Form, t.Inner = FormPointer, l.nodes(n)
 	case "struct_type":
 		t.Form = FormRecord
@@ -517,12 +571,27 @@ func (l *goLowering) typ(n *gts.Node) Node {
 		t.Form, t.Inner = FormList, l.nodes(n)
 	case "map_type":
 		t.Form, t.Inner = FormMap, l.nodes(n)
-	case "array_type", "implicit_length_array_type", "channel_type", "negated_type":
+	case goChannel:
+		t.Inner = l.nodes(n)
+		l.settleArrow(t, l.field(n, "value"))
+	case "array_type", "implicit_length_array_type", "negated_type":
 		t.Inner = l.nodes(n)
 	default:
 		return nil
 	}
 	return t
+}
+
+// settleArrow gives the arrow in chan<- chan T to the first chan: the grammar
+// can read the type as chan (<-chan T).
+func (l *goLowering) settleArrow(outer *Type, value *gts.Node) {
+	if value == nil || value.Type(l.lang) != goChannel || len(outer.Inner) != 1 {
+		return
+	}
+	inner, ok := outer.Inner[0].(*Type)
+	if ok && strings.TrimSpace(string(l.src[outer.Start:inner.Start])) == "chan" {
+		inner.Start += max(strings.Index(l.text(value), "chan"), 0)
+	}
 }
 
 func (l *goLowering) fields(list *gts.Node) []Node {
@@ -546,11 +615,14 @@ func (l *goLowering) fields(list *gts.Node) []Node {
 }
 
 func (l *goLowering) literal(n *gts.Node, kind LiteralKind) *Literal {
-	lit := &Literal{Span: l.span(n), Kind: kind, Value: l.text(n)}
+	return newGoLiteral(l.span(n), kind, l.text(n))
+}
+
+func newGoLiteral(span Span, kind LiteralKind, text string) *Literal {
 	if kind == LiteralString || kind == LiteralChar {
-		lit.Value = goUnquote(lit.Value)
+		text = goUnquote(text)
 	}
-	return lit
+	return &Literal{Span: span, Kind: kind, Value: text}
 }
 
 // goUnquote returns quoted text as it stands when it is not valid Go.
@@ -580,7 +652,7 @@ func (l *goLowering) list(n *gts.Node) []Node {
 	switch n.Type(l.lang) {
 	case "const_declaration", "var_declaration", "type_declaration":
 		return l.specs(n)
-	case "statement_list", "expression_list":
+	case "statement_list", "expression_list", "for_clause":
 		return l.nodes(n)
 	}
 	return []Node{l.node(n)}

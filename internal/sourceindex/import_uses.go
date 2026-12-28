@@ -1,11 +1,6 @@
 package sourceindex
 
-import (
-	"go/ast"
-	"strings"
-
-	"github.com/behaviorengineering/typology/internal/meaning"
-)
+import "github.com/behaviorengineering/typology/internal/meaning"
 
 // ImportUse is what one Go, Python or TypeScript package uses from a first-party
 // package it imports. The edge into that package reads it to tell a call to
@@ -48,7 +43,7 @@ type importedType struct {
 // names the package uses from it. The scan adds each parsed file, and the
 // index build calls result once it knows every first-party package's name.
 type importUseShapes struct {
-	parsed []*ast.File
+	trees []*meaning.File
 	// local maps each first-party import path to its package name.
 	local  map[string]string
 	paths  map[string]struct{}
@@ -60,16 +55,12 @@ type importUseShapes struct {
 	// that name hold, across every file of the package.
 	structFields map[string]map[importedType]struct{}
 	files        []aliasedFile
-	// trees are the files of a package read through the shared tree, which has
-	// no parsed ones.
-	trees     []*meaning.File
-	treeFiles []treeAliases
 }
 
-// aliasedFile is a parsed file with the local names of its first-party
-// imports, kept for the pass over struct field selectors.
+// aliasedFile is a file with the local names of its first-party imports, kept
+// for the pass over struct field selectors.
 type aliasedFile struct {
-	file    *ast.File
+	file    *meaning.File
 	aliases map[string]string
 }
 
@@ -84,72 +75,140 @@ func newImportUseShapes() *importUseShapes {
 	}
 }
 
-func (s *importUseShapes) add(f *ast.File) {
-	s.parsed = append(s.parsed, f)
-}
-
-func (s *importUseShapes) addFile(f *ast.File) {
-	aliases := s.fileAliases(f)
+func (s *importUseShapes) addFile(f *meaning.File) {
+	aliases := map[string]string{}
+	for _, imp := range f.Imports {
+		alias := ""
+		if imp.Alias {
+			alias = imp.Name
+		}
+		s.addAlias(imp.Path, alias, aliases)
+	}
 	// Every file joins the struct field pass: a method in a file with no
 	// first-party import can still read a field of an imported type.
 	s.files = append(s.files, aliasedFile{file: f, aliases: aliases})
 	if len(aliases) == 0 {
 		return
 	}
-	typed := map[any]importedType{} // parameter or variable declaration -> its imported type
-	ast.Inspect(f, func(n ast.Node) bool {
-		switch x := n.(type) {
-		case *ast.SelectorExpr:
-			if path, ok := qualified(x, aliases); ok {
-				addName(s.names, path, x.Sel.Name)
-			}
-		case *ast.Field:
-			s.noteTypes(x.Type, aliases)
-			if t, ok := typeOf(x.Type, aliases); ok {
-				typed[x] = t
-			}
-		case *ast.ValueSpec:
-			s.noteTypes(x.Type, aliases)
-			if t, ok := typeOf(x.Type, aliases); ok {
-				typed[x] = t
-			}
-		case *ast.TypeSpec:
-			s.noteTypes(x.Type, aliases)
-		case *ast.TypeAssertExpr:
-			s.noteTypes(x.Type, aliases)
-		case *ast.StructType:
-			s.noteStructFields(x, aliases)
+	typed := map[meaning.Node]importedType{} // parameter or variable declaration -> its imported type
+	note := func(decl, typ meaning.Node) {
+		s.noteTypes(typ, aliases)
+		if t, ok := typeOf(typ, aliases); ok {
+			typed[decl] = t
 		}
-		return true
+	}
+	walkTree(f, func(n meaning.Node) {
+		if path, name, ok := qualified(n, aliases); ok {
+			addName(s.names, path, name)
+		}
+		switch v := n.(type) {
+		case *meaning.Param:
+			if v.Rest {
+				s.noteTypes(v.Type, aliases)
+			} else {
+				note(v, v.Type)
+			}
+		case *meaning.Field:
+			note(v, v.Type)
+			if t, ok := typed[v]; ok {
+				s.noteStructField(v.Names, t)
+			}
+		case *meaning.ValueDef:
+			note(v, v.Type)
+		case *meaning.TypeDef:
+			s.noteTypes(v.Type, aliases)
+		case *meaning.Assertion:
+			s.noteTypes(v.Type, aliases)
+		case *meaning.Type:
+			if v.Form == meaning.FormInterface {
+				for _, member := range v.Inner {
+					s.noteTypes(member, aliases)
+				}
+			}
+		}
 	})
-	ast.Inspect(f, func(n ast.Node) bool {
-		sel, ok := n.(*ast.SelectorExpr)
+	walkTree(f, func(n meaning.Node) {
+		base, name, ok := treeSelector(n)
 		if !ok {
-			return true
+			return
 		}
-		id, ok := sel.X.(*ast.Ident)
-		if !ok || id.Obj == nil {
-			return true
+		if id, ok := base.(*meaning.Name); ok && id.Decl != nil {
+			if t, ok := typed[id.Decl]; ok {
+				s.addField(t, name)
+			}
 		}
-		if t, ok := typed[id.Obj.Decl]; ok {
-			s.addField(t, sel.Sel.Name)
+	})
+}
+
+func walkTree(f *meaning.File, visit func(meaning.Node)) {
+	for _, decl := range f.Decls {
+		meaning.Walk(decl, func(n meaning.Node) bool {
+			visit(n)
+			return true
+		})
+	}
+}
+
+func (s *importUseShapes) noteTypes(typ meaning.Node, aliases map[string]string) {
+	meaning.Walk(typ, func(n meaning.Node) bool {
+		if path, name, ok := qualified(n, aliases); ok {
+			addName(s.types, path, name)
 		}
 		return true
 	})
 }
 
-// fileAliases returns the local name of each first-party import in f, and
-// records every first-party import, blank and dot imports included.
-func (s *importUseShapes) fileAliases(f *ast.File) map[string]string {
-	aliases := map[string]string{}
-	for _, imp := range f.Imports {
-		alias := ""
-		if imp.Name != nil {
-			alias = imp.Name.Name
-		}
-		s.addAlias(strings.Trim(imp.Path.Value, `"`), alias, aliases)
+// noteFieldSelectors records selectors read through a struct field of an
+// imported type, such as Store in s.rt.Store. Fields are matched by name,
+// so a field of another type with the same name also counts.
+func (s *importUseShapes) noteFieldSelectors() {
+	if len(s.structFields) == 0 {
+		return
 	}
-	return aliases
+	for _, tf := range s.files {
+		walkTree(tf.file, func(n meaning.Node) {
+			outer, ok := n.(*meaning.Member)
+			if !ok {
+				return
+			}
+			inner, ok := outer.Of.(*meaning.Member)
+			if !ok {
+				return
+			}
+			if _, _, pkgRef := qualified(inner, tf.aliases); pkgRef {
+				return
+			}
+			for t := range s.structFields[inner.Name] {
+				s.addField(t, outer.Name)
+			}
+		})
+	}
+}
+
+// qualified reports the import path of a selector such as rt.Default, where
+// rt names a first-party import and no local declaration shadows it.
+func qualified(n meaning.Node, aliases map[string]string) (path, name string, ok bool) {
+	base, name, ok := treeSelector(n)
+	if !ok {
+		return "", "", false
+	}
+	id, ok := base.(*meaning.Name)
+	if !ok || id.Decl != nil {
+		return "", "", false
+	}
+	path, ok = aliases[id.Text]
+	return path, name, ok
+}
+
+// typeOf reports the imported type of a declaration typed rt.Runtime or
+// *rt.Runtime.
+func typeOf(n meaning.Node, aliases map[string]string) (importedType, bool) {
+	t, ok := treeDeref(n).(*meaning.Type)
+	if !ok || !treePlainType(t) {
+		return importedType{}, false
+	}
+	path, name, ok := qualified(t, aliases)
+	return importedType{path: path, typeName: name}, ok
 }
 
 // addAlias records one import when it is first-party, under the alias the file
@@ -171,33 +230,6 @@ func (s *importUseShapes) addAlias(path, alias string, aliases map[string]string
 	}
 }
 
-func (s *importUseShapes) noteTypes(expr ast.Expr, aliases map[string]string) {
-	if expr == nil {
-		return
-	}
-	ast.Inspect(expr, func(n ast.Node) bool {
-		if sel, ok := n.(*ast.SelectorExpr); ok {
-			if path, ok := qualified(sel, aliases); ok {
-				addName(s.types, path, sel.Sel.Name)
-			}
-		}
-		return true
-	})
-}
-
-func (s *importUseShapes) noteStructFields(st *ast.StructType, aliases map[string]string) {
-	if st.Fields == nil {
-		return
-	}
-	for _, field := range st.Fields.List {
-		t, ok := typeOf(field.Type, aliases)
-		if !ok {
-			continue
-		}
-		s.noteStructField(identNames(field.Names), t)
-	}
-}
-
 func (s *importUseShapes) noteStructField(names []string, t importedType) {
 	for _, name := range names {
 		held := s.structFields[name]
@@ -209,14 +241,6 @@ func (s *importUseShapes) noteStructField(names []string, t importedType) {
 	}
 }
 
-func identNames(ids []*ast.Ident) []string {
-	out := make([]string, 0, len(ids))
-	for _, id := range ids {
-		out = append(out, id.Name)
-	}
-	return out
-}
-
 func (s *importUseShapes) addField(t importedType, selector string) {
 	seen := s.fields[t]
 	if seen == nil {
@@ -224,34 +248,6 @@ func (s *importUseShapes) addField(t importedType, selector string) {
 		s.fields[t] = seen
 	}
 	seen[selector] = struct{}{}
-}
-
-// noteFieldSelectors records selectors read through a struct field of an
-// imported type, such as Store in s.rt.Store. Fields are matched by name,
-// so a field of another type with the same name also counts.
-func (s *importUseShapes) noteFieldSelectors() {
-	if len(s.structFields) == 0 {
-		return
-	}
-	for _, af := range s.files {
-		ast.Inspect(af.file, func(n ast.Node) bool {
-			sel, ok := n.(*ast.SelectorExpr)
-			if !ok {
-				return true
-			}
-			inner, ok := sel.X.(*ast.SelectorExpr)
-			if !ok {
-				return true
-			}
-			if _, pkgRef := qualified(inner, af.aliases); pkgRef {
-				return true
-			}
-			for t := range s.structFields[inner.Sel.Name] {
-				s.addField(t, sel.Sel.Name)
-			}
-			return true
-		})
-	}
 }
 
 // result returns the uses keyed by import path, given the package name of
@@ -262,14 +258,10 @@ func (s *importUseShapes) result(local map[string]string) map[string]ImportUse {
 		return nil
 	}
 	s.local = local
-	for _, f := range s.parsed {
+	for _, f := range s.trees {
 		s.addFile(f)
 	}
-	for _, f := range s.trees {
-		s.addTree(f)
-	}
 	s.noteFieldSelectors()
-	s.noteTreeFieldSelectors()
 	if len(s.paths) == 0 {
 		return nil
 	}
@@ -291,34 +283,6 @@ func (s *importUseShapes) result(local map[string]string) map[string]ImportUse {
 		uses[t.path] = use
 	}
 	return uses
-}
-
-// qualified reports the import path of a selector such as rt.Default, where
-// rt names a first-party import and no local declaration shadows it.
-func qualified(sel *ast.SelectorExpr, aliases map[string]string) (string, bool) {
-	id, ok := sel.X.(*ast.Ident)
-	if !ok || id.Obj != nil {
-		return "", false
-	}
-	path, ok := aliases[id.Name]
-	return path, ok
-}
-
-// typeOf reports the imported type of a declaration typed rt.Runtime or
-// *rt.Runtime.
-func typeOf(expr ast.Expr, aliases map[string]string) (importedType, bool) {
-	if star, ok := expr.(*ast.StarExpr); ok {
-		expr = star.X
-	}
-	sel, ok := expr.(*ast.SelectorExpr)
-	if !ok {
-		return importedType{}, false
-	}
-	path, ok := qualified(sel, aliases)
-	if !ok {
-		return importedType{}, false
-	}
-	return importedType{path: path, typeName: sel.Sel.Name}, true
 }
 
 // sortedOrNil returns the sorted keys of set, or nil when it is empty, so an

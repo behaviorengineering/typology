@@ -1,8 +1,6 @@
 package sourceindex
 
 import (
-	"go/ast"
-	"go/token"
 	"strconv"
 	"strings"
 )
@@ -85,42 +83,6 @@ func (s *AdapterSigns) evidence() []string {
 	return out
 }
 
-// add reads one file. Generated files are skipped: a stub offers a client, and
-// only its caller uses it.
-func (s *AdapterSigns) add(fset *token.FileSet, file *ast.File) {
-	if ast.IsGenerated(file) {
-		return
-	}
-	imports := fileImports(file)
-	ast.Inspect(file, func(n ast.Node) bool {
-		if sel, ok := n.(*ast.SelectorExpr); ok {
-			s.addUse(importedName(sel, imports))
-		}
-		return true
-	})
-	for _, decl := range file.Decls {
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Body == nil {
-			continue
-		}
-		lines := fset.Position(fn.End()).Line - fset.Position(fn.Pos()).Line + 1
-		s.FuncLines += lines
-		if fn.Recv != nil && fn.Name.Name == "RoundTrip" {
-			s.Sends++
-		}
-		before := s.calls()
-		ast.Inspect(fn.Body, func(n ast.Node) bool {
-			if call, ok := n.(*ast.CallExpr); ok {
-				s.addCall(call, imports)
-			}
-			return true
-		})
-		if s.calls() > before {
-			s.CallLines += lines
-		}
-	}
-}
-
 func (s *AdapterSigns) addUse(from, name string) {
 	lower := strings.ToLower(from)
 	switch {
@@ -134,17 +96,6 @@ func (s *AdapterSigns) addUse(from, name string) {
 		// Their SDKs extend the program or report on it.
 	case strings.Contains(lower, "-sdk"), strings.Contains(lower, "sdk-"):
 		s.SDK++
-	}
-}
-
-func (s *AdapterSigns) addCall(call *ast.CallExpr, imports map[string]string) {
-	from, name := importedName(call.Fun, imports)
-	if from != "" {
-		s.addPackageCall(from, name)
-		return
-	}
-	if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-		s.addMethodCall(sel.Sel.Name, len(call.Args), func() bool { return isOnceDo(sel, call.Args[0]) })
 	}
 }
 
@@ -196,21 +147,6 @@ func opensConnection(from, name string) bool {
 		return strings.HasPrefix(name, "New") || strings.HasPrefix(name, "Connect") || strings.HasPrefix(name, "Open")
 	}
 	return false
-}
-
-// isOnceDo tells sync.Once's Do from an HTTP client's.
-func isOnceDo(sel *ast.SelectorExpr, arg ast.Expr) bool {
-	if _, ok := arg.(*ast.FuncLit); ok {
-		return true
-	}
-	name := ""
-	switch x := sel.X.(type) {
-	case *ast.Ident:
-		name = x.Name
-	case *ast.SelectorExpr:
-		name = x.Sel.Name
-	}
-	return isOnceName(name)
 }
 
 func isOnceName(name string) bool { return strings.Contains(strings.ToLower(name), "once") }

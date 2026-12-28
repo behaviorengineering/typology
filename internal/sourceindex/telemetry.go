@@ -1,10 +1,9 @@
 package sourceindex
 
 import (
-	"go/ast"
-	"go/token"
-	"strconv"
 	"strings"
+
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 // otelHTTPImport is OpenTelemetry's net/http instrumentation, whose handler
@@ -53,7 +52,7 @@ type telemetryShapes struct {
 // fileExpr is an expression with the import names of the file it is in, so
 // a value followed into another file is read against that file's imports.
 type fileExpr struct {
-	expr    ast.Expr
+	expr    meaning.Node
 	imports map[string]string
 }
 
@@ -61,95 +60,81 @@ func newTelemetryShapes() *telemetryShapes {
 	return &telemetryShapes{pkgValues: map[string]fileExpr{}, passThrough: true}
 }
 
-// add records one parsed production file.
-func (s *telemetryShapes) add(f *ast.File) {
+func (s *telemetryShapes) add(f *meaning.File) {
 	imports := map[string]string{}
 	for _, imp := range f.Imports {
-		path, err := strconv.Unquote(imp.Path.Value)
-		if err != nil {
-			continue
-		}
-		if name := importName(imp); name != "_" && name != "." {
-			imports[name] = path
+		if name := treeImportName(imp); name != "_" && name != "." {
+			imports[name] = imp.Path
 		}
 	}
 	for _, decl := range f.Decls {
 		switch d := decl.(type) {
-		case *ast.GenDecl:
-			s.notePackageValues(d, imports)
-		case *ast.FuncDecl:
+		case *meaning.ValueDef:
+			if d.Constant || len(d.Values) != len(d.Names) {
+				break
+			}
+			for i, name := range d.Names {
+				s.pkgValues[name] = fileExpr{d.Values[i], imports}
+			}
+		case *meaning.Func:
 			s.noteServeHTTP(d)
 		}
+		meaning.Walk(decl, func(n meaning.Node) bool {
+			if call, ok := n.(*meaning.Call); ok && len(call.TypeArgs) == 0 {
+				s.noteCall(call, imports)
+			}
+			return true
+		})
 	}
-	ast.Inspect(f, func(n ast.Node) bool {
-		call, ok := n.(*ast.CallExpr)
-		if !ok {
-			return true
-		}
-		sel, ok := call.Fun.(*ast.SelectorExpr)
-		if !ok {
-			return true
-		}
-		if _, ok := routeMethods[sel.Sel.Name]; ok && len(call.Args) >= 2 {
-			s.handlers = append(s.handlers, fileExpr{expr: call.Args[1], imports: imports})
-		}
-		if _, ok := otelWrapConstructors[sel.Sel.Name]; ok && importedPackage(sel.X, imports) == otelHTTPImport {
-			s.wrapsOTel = true
-		}
-		return true
-	})
 }
 
-// notePackageValues records package-level variables with their initial
-// values, so a handler taken from one can be followed across files.
-func (s *telemetryShapes) notePackageValues(d *ast.GenDecl, imports map[string]string) {
-	if d.Tok != token.VAR {
+func (s *telemetryShapes) noteCall(call *meaning.Call, imports map[string]string) {
+	m, ok := call.Callee.(*meaning.Member)
+	if !ok {
 		return
 	}
-	for _, spec := range d.Specs {
-		vs, ok := spec.(*ast.ValueSpec)
-		if !ok || len(vs.Values) != len(vs.Names) {
-			continue
-		}
-		for i, name := range vs.Names {
-			s.pkgValues[name.Name] = fileExpr{expr: vs.Values[i], imports: imports}
-		}
+	if _, ok := routeMethods[m.Name]; ok && len(call.Args) >= 2 {
+		s.handlers = append(s.handlers, fileExpr{call.Args[1], imports})
+	}
+	if _, ok := otelWrapConstructors[m.Name]; ok && importedPackage(m.Of, imports) == otelHTTPImport {
+		s.wrapsOTel = true
 	}
 }
 
 // noteServeHTTP clears passThrough when a ServeHTTP method does not hand the
 // request to a handler held in one of the receiver's fields.
-func (s *telemetryShapes) noteServeHTTP(fn *ast.FuncDecl) {
-	if fn.Recv == nil || fn.Name.Name != methodServeHTTP || fn.Body == nil {
+func (s *telemetryShapes) noteServeHTTP(fn *meaning.Func) {
+	if fn.Receiver == nil || fn.Name != methodServeHTTP || fn.Body == nil {
 		return
 	}
-	if len(fn.Recv.List) == 0 || len(fn.Recv.List[0].Names) == 0 {
-		s.passThrough = false
-		return
-	}
-	recv := fn.Recv.List[0].Names[0].Name
 	delegates := false
-	ast.Inspect(fn.Body, func(n ast.Node) bool {
-		call, ok := n.(*ast.CallExpr)
-		if !ok || delegates {
+	if names := fn.Receiver.Names; len(names) > 0 {
+		meaning.Walk(fn.Body, func(n meaning.Node) bool {
+			delegates = delegates || servesField(n, names[0])
 			return !delegates
-		}
-		sel, ok := call.Fun.(*ast.SelectorExpr)
-		if !ok || sel.Sel.Name != methodServeHTTP {
-			return true
-		}
-		field, ok := sel.X.(*ast.SelectorExpr)
-		if !ok {
-			return true
-		}
-		if id, ok := field.X.(*ast.Ident); ok && id.Name == recv {
-			delegates = true
-		}
-		return true
-	})
+		})
+	}
 	if !delegates {
 		s.passThrough = false
 	}
+}
+
+// servesField reports a call such as recv.next.ServeHTTP(w, r).
+func servesField(n meaning.Node, recv string) bool {
+	call, ok := n.(*meaning.Call)
+	if !ok || len(call.TypeArgs) > 0 {
+		return false
+	}
+	m, ok := call.Callee.(*meaning.Member)
+	if !ok || m.Name != methodServeHTTP {
+		return false
+	}
+	field, ok := m.Of.(*meaning.Member)
+	if !ok {
+		return false
+	}
+	base, ok := field.Of.(*meaning.Name)
+	return ok && base.Text == recv
 }
 
 // result reports whether the package serves only telemetry handlers, and
@@ -157,14 +142,9 @@ func (s *telemetryShapes) noteServeHTTP(fn *ast.FuncDecl) {
 func (s *telemetryShapes) result() (servesOnly, wrapsOnly bool) {
 	allTelemetry := true
 	for _, h := range s.handlers {
-		if !s.isTelemetryHandler(h, 0) {
-			allTelemetry = false
-			break
-		}
+		allTelemetry = allTelemetry && s.isTelemetryHandler(h, 0)
 	}
-	servesOnly = allTelemetry && len(s.handlers) > 0
-	wrapsOnly = allTelemetry && s.wrapsOTel && s.passThrough
-	return servesOnly, wrapsOnly
+	return allTelemetry && len(s.handlers) > 0, allTelemetry && s.wrapsOTel && s.passThrough
 }
 
 // isTelemetryHandler reports whether a handler expression comes from a
@@ -173,132 +153,95 @@ func (s *telemetryShapes) isTelemetryHandler(h fileExpr, hops int) bool {
 	if hops > maxHandlerHops {
 		return false
 	}
-	imports := h.imports
 	switch e := h.expr.(type) {
-	case *ast.ParenExpr:
-		return s.isTelemetryHandler(fileExpr{e.X, imports}, hops)
-	case *ast.SelectorExpr:
-		if isTelemetryImport(importedPackage(e.X, imports)) {
-			return true
-		}
-		if e.Sel.Name == methodServeHTTP {
-			return s.isTelemetryHandler(fileExpr{e.X, imports}, hops)
-		}
-		return false
-	case *ast.CallExpr:
-		sel, ok := e.Fun.(*ast.SelectorExpr)
-		if !ok {
+	case *meaning.Member:
+		return isTelemetryImport(importedPackage(e.Of, h.imports)) ||
+			e.Name == methodServeHTTP && s.isTelemetryHandler(fileExpr{e.Of, h.imports}, hops)
+	case *meaning.Call:
+		m, ok := e.Callee.(*meaning.Member)
+		if !ok || len(e.TypeArgs) > 0 {
 			return false
 		}
-		if isTelemetryImport(importedPackage(sel.X, imports)) {
+		if isTelemetryImport(importedPackage(m.Of, h.imports)) {
 			return true
 		}
-		if _, ok := handlerWrappers[sel.Sel.Name]; ok && len(e.Args) == 1 {
-			return s.isTelemetryHandler(fileExpr{e.Args[0], imports}, hops)
-		}
-		return false
-	case *ast.Ident:
-		values, ok := s.identValues(fileExpr{e, imports}, hops)
-		if !ok || len(values) == 0 {
-			return false
-		}
+		_, wraps := handlerWrappers[m.Name]
+		return wraps && len(e.Args) == 1 && s.isTelemetryHandler(fileExpr{e.Args[0], h.imports}, hops)
+	case *meaning.Name:
+		values := s.nameValues(e, h.imports, hops)
 		for _, v := range values {
 			if !s.isTelemetryHandler(v, hops+1) {
 				return false
 			}
 		}
-		return true
+		return len(values) > 0
 	}
 	return false
 }
 
-// identValues returns the expressions a variable can hold: its assigned or
+// nameValues returns the expressions a variable can hold: its assigned or
 // declared value, or each element of the collection a range loop takes it
-// from.
-func (s *telemetryShapes) identValues(ref fileExpr, hops int) ([]fileExpr, bool) {
-	id, ok := ref.expr.(*ast.Ident)
-	if !ok {
-		return nil, false
-	}
-	if id.Obj == nil {
-		v, ok := s.pkgValues[id.Name]
-		return []fileExpr{v}, ok
-	}
-	switch d := id.Obj.Decl.(type) {
-	case *ast.AssignStmt:
-		i := identIndex(d.Lhs, id)
-		if i < 0 {
-			return nil, false
+// from, or nil when they are not known.
+func (s *telemetryShapes) nameValues(name *meaning.Name, imports map[string]string, hops int) []fileExpr {
+	switch d := name.Decl.(type) {
+	case nil:
+		if v, ok := s.pkgValues[name.Text]; ok {
+			return []fileExpr{v}
 		}
-		if len(d.Rhs) == 1 {
-			if r, ok := d.Rhs[0].(*ast.UnaryExpr); ok && r.Op == token.RANGE {
-				if i == 0 {
-					return nil, false
-				}
-				return s.collectionValues(fileExpr{r.X, ref.imports}, hops)
+	case *meaning.Assign:
+		for i, target := range d.Targets {
+			if t, ok := target.(*meaning.Name); !ok || t.Text != name.Text || t.Decl != name.Decl {
+				continue
 			}
+			switch {
+			case d.Each && i > 0:
+				return s.collectionValues(fileExpr{d.Values[0], imports}, hops)
+			case !d.Each && len(d.Values) == len(d.Targets):
+				return []fileExpr{{d.Values[i], imports}}
+			}
+			return nil
 		}
-		if len(d.Rhs) != len(d.Lhs) {
-			return nil, false
-		}
-		return []fileExpr{{d.Rhs[i], ref.imports}}, true
-	case *ast.ValueSpec:
-		for i, name := range d.Names {
-			if name.Obj == id.Obj && i < len(d.Values) {
-				return []fileExpr{{d.Values[i], ref.imports}}, true
+	case *meaning.ValueDef:
+		for i, declared := range d.Names {
+			if declared == name.Text && i < len(d.Values) {
+				return []fileExpr{{d.Values[i], imports}}
 			}
 		}
 	}
-	return nil, false
+	return nil
 }
 
 // collectionValues returns the element values of a map or slice literal,
 // following a variable that holds one.
-func (s *telemetryShapes) collectionValues(ref fileExpr, hops int) ([]fileExpr, bool) {
+func (s *telemetryShapes) collectionValues(ref fileExpr, hops int) []fileExpr {
 	if hops > maxHandlerHops {
-		return nil, false
+		return nil
 	}
-	if _, ok := ref.expr.(*ast.Ident); ok {
-		values, ok := s.identValues(ref, hops+1)
-		if !ok || len(values) != 1 {
-			return nil, false
+	switch v := ref.expr.(type) {
+	case *meaning.Name:
+		if values := s.nameValues(v, ref.imports, hops+1); len(values) == 1 {
+			return s.collectionValues(values[0], hops+1)
 		}
-		return s.collectionValues(values[0], hops+1)
-	}
-	lit, ok := ref.expr.(*ast.CompositeLit)
-	if !ok {
-		return nil, false
-	}
-	out := make([]fileExpr, 0, len(lit.Elts))
-	for _, elt := range lit.Elts {
-		if kv, ok := elt.(*ast.KeyValueExpr); ok {
-			out = append(out, fileExpr{kv.Value, ref.imports})
-			continue
+	case *meaning.Collection:
+		out := make([]fileExpr, 0, len(v.Items))
+		for _, item := range v.Items {
+			if pair, ok := item.(*meaning.Pair); ok {
+				item = pair.Value
+			}
+			out = append(out, fileExpr{item, ref.imports})
 		}
-		out = append(out, fileExpr{elt, ref.imports})
+		return out
 	}
-	return out, true
+	return nil
 }
 
-// identIndex returns the position in exprs of the identifier declaring the
-// same variable as target, or -1.
-func identIndex(exprs []ast.Expr, target *ast.Ident) int {
-	for i, e := range exprs {
-		if id, ok := e.(*ast.Ident); ok && id.Obj == target.Obj {
-			return i
-		}
+// importedPackage returns the import path a name stands for, or "" when a
+// local or package variable shadows it.
+func importedPackage(n meaning.Node, imports map[string]string) string {
+	if name, ok := n.(*meaning.Name); ok && name.Decl == nil {
+		return imports[name.Text]
 	}
-	return -1
-}
-
-// importedPackage returns the import path an identifier names, or "" when it
-// is not an import (a local or package variable shadows it).
-func importedPackage(expr ast.Expr, imports map[string]string) string {
-	id, ok := expr.(*ast.Ident)
-	if !ok || id.Obj != nil {
-		return ""
-	}
-	return imports[id.Name]
+	return ""
 }
 
 // nameSet builds a set from space-separated names.
