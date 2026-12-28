@@ -169,13 +169,16 @@ func (w *goWorkShapes) body(typ *ast.FuncType, body *ast.BlockStmt, imports map[
 				w.channel = true
 			}
 		case *ast.CallExpr:
-			from, name := importedName(v.Fun, imports)
-			if _, pure := goPurePackages[from]; from != "" && !pure {
-				w.calls[from+"."+name] = struct{}{}
-			}
+			w.addCall(importedName(v.Fun, imports))
 		}
 		return true
 	})
+}
+
+func (w *goWorkShapes) addCall(from, name string) {
+	if _, pure := goPurePackages[from]; from != "" && !pure {
+		w.calls[from+"."+name] = struct{}{}
+	}
 }
 
 // result returns the signs in a stable order, at most maxWorkSigns.

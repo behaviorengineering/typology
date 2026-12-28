@@ -41,11 +41,16 @@ func (r *GoReader) Read(src []byte) (*File, error) {
 		return nil, terrors.New(terrors.CodeInternal, "meaning.GoReader.Read", "go source has no syntax tree")
 	}
 	l := goLowering{lang: r.lang, src: src, imports: map[string]string{}}
-	return l.file(root), nil
+	f := l.file(root)
+	linkGoNames(f)
+	return f, nil
 }
 
-// goRestParam is the grammar's node for a parameter written with "...".
-const goRestParam = "variadic_parameter_declaration"
+// Grammar nodes that several lowerings ask for.
+const (
+	goRestParam = "variadic_parameter_declaration" // a parameter written with "...".
+	goComment   = "comment"
+)
 
 // goLowering turns the Go grammar's nodes into shapes. Every name of a Go
 // grammar node stays in this file.
@@ -62,12 +67,13 @@ func (l *goLowering) file(root *gts.Node) *File {
 	for i := range root.ChildCount() {
 		n := root.Child(i)
 		if n.Type(l.lang) == "package_clause" {
+			f.Clause = l.span(n)
 			if names := l.named(n); len(names) > 0 {
 				f.Package = l.text(names[0])
 			}
 			break
 		}
-		if n.Type(l.lang) == "comment" && isGoGeneratedHeader(l.text(n)) {
+		if n.Type(l.lang) == goComment && isGoGeneratedHeader(l.text(n)) {
 			f.Generated = true
 		}
 	}
@@ -86,7 +92,42 @@ func (l *goLowering) file(root *gts.Node) *File {
 			f.Decls = append(f.Decls, l.node(n))
 		}
 	}
+	f.Comments = l.comments(root, nil)
 	return f
+}
+
+// comments collects the runs of comments among n's children, and among those of
+// the definitions n groups. Go calls comments a run when each starts no later
+// than the line after the one before it ends; comments that follow code on
+// their line only run on within that line.
+func (l *goLowering) comments(n *gts.Node, runs []*Comment) []*Comment {
+	for i := range n.ChildCount() {
+		c := n.Child(i)
+		switch c.Type(l.lang) {
+		case "const_declaration", "var_declaration", "type_declaration", "var_spec_list":
+			runs = l.comments(c, runs)
+			continue
+		case goComment:
+		default:
+			continue
+		}
+		s, text := l.span(c), strings.TrimRight(l.text(c), "\r")
+		if len(runs) > 0 {
+			last, gap := runs[len(runs)-1], 1
+			if last.Trailing {
+				gap = 0
+			}
+			if s.FirstLine <= last.LastLine+gap && strings.TrimSpace(string(l.src[last.End:s.Start])) == "" {
+				last.Texts = append(last.Texts, text)
+				last.End, last.LastLine = s.End, s.LastLine
+				continue
+			}
+		}
+		before := string(l.src[:s.Start])
+		before = before[strings.LastIndexByte(before, '\n')+1:]
+		runs = append(runs, &Comment{Span: s, Texts: []string{text}, Trailing: strings.TrimSpace(before) != ""})
+	}
+	return runs
 }
 
 // isGoGeneratedHeader follows https://go.dev/s/generatedcode, which looks at
@@ -165,7 +206,7 @@ func (l *goLowering) node(n *gts.Node) Node {
 		}
 	case "parameter_declaration", goRestParam, "type_parameter_declaration":
 		return l.param(n)
-	case "identifier", "field_identifier", "package_identifier", "blank_identifier", "label_name", "iota":
+	case "identifier", "field_identifier", "package_identifier", "blank_identifier", "iota":
 		return &Name{Span: l.span(n), Text: l.text(n)}
 	case "interpreted_string_literal", "raw_string_literal":
 		return l.literal(n, LiteralString)
@@ -177,6 +218,131 @@ func (l *goLowering) node(n *gts.Node) Node {
 		return l.literal(n, LiteralBool)
 	case "nil":
 		return l.literal(n, LiteralNull)
+	}
+	if s := l.statement(n); s != nil {
+		return s
+	}
+	return l.group(n)
+}
+
+// statement lowers the shapes that say what code does, and returns nil for any
+// other node.
+func (l *goLowering) statement(n *gts.Node) Node {
+	switch n.Type(l.lang) {
+	case "short_var_declaration", "assignment_statement", "range_clause", "receive_statement":
+		return l.assign(n)
+	case "return_statement":
+		return &Return{Span: l.span(n), Values: l.nodes(n)}
+	case "expression_switch_statement", "type_switch_statement":
+		return l.branch(n)
+	case "expression_case", "type_case", "default_case", "communication_case":
+		return l.branchCase(n)
+	case "go_statement":
+		b := &Background{Span: l.span(n)}
+		if inner := l.nodes(n); len(inner) == 1 {
+			b.Call = inner[0]
+		}
+		return b
+	case "send_statement", "select_statement":
+		return &Channel{Span: l.span(n), Inner: l.nodes(n)}
+	case "unary_expression":
+		return l.unary(n)
+	case "type_assertion_expression":
+		return &Assertion{Span: l.span(n), Value: l.optional(l.field(n, "operand")), Type: l.optional(l.field(n, "type"))}
+	case "composite_literal":
+		c := &Collection{Span: l.span(n), Type: l.optional(l.field(n, "type"))}
+		if body := l.field(n, "body"); body != nil {
+			c.Items = l.nodes(body)
+		}
+		return c
+	case "literal_value":
+		return &Collection{Span: l.span(n), Items: l.nodes(n)}
+	case "keyed_element":
+		return &Pair{Span: l.span(n), Key: l.optional(l.field(n, "key")), Value: l.optional(l.field(n, "value"))}
+	case "block", "if_statement", "for_statement":
+		g := l.group(n)
+		g.Scope = true
+		return g
+	}
+	return nil
+}
+
+func (l *goLowering) assign(n *gts.Node) Node {
+	left, right := l.field(n, "left"), l.field(n, "right")
+	declares := l.hasToken(n, ":=")
+	if left == nil || right == nil || !declares && !l.hasToken(n, "=") {
+		return l.group(n)
+	}
+	return &Assign{
+		Span: l.span(n), Targets: l.list(left), Values: l.list(right),
+		Declares: declares, Each: n.Type(l.lang) == "range_clause",
+	}
+}
+
+func (l *goLowering) branch(n *gts.Node) *Switch {
+	s := &Switch{Span: l.span(n), Init: l.optional(l.field(n, "initializer")), On: l.optional(l.field(n, "value"))}
+	if n.Type(l.lang) == "type_switch_statement" {
+		span := l.guard(n)
+		s.On = &Assertion{Span: span, Value: s.On}
+		if alias := l.field(n, "alias"); alias != nil {
+			start := l.span(alias)
+			s.On = &Assign{
+				Span:    Span{Start: start.Start, End: span.End, FirstLine: start.FirstLine, LastLine: span.LastLine},
+				Targets: l.list(alias), Values: []Node{s.On}, Declares: true,
+			}
+		}
+	}
+	for _, c := range l.named(n) {
+		if one, ok := l.statement(c).(*Case); ok {
+			s.Cases = append(s.Cases, one)
+		}
+	}
+	return s
+}
+
+// guard is the span of the value.(type) in a type switch, which the grammar
+// gives no node of its own.
+func (l *goLowering) guard(n *gts.Node) Span {
+	span := l.span(n)
+	if value := l.field(n, "value"); value != nil {
+		start := l.span(value)
+		span.Start, span.FirstLine = start.Start, start.FirstLine
+	}
+	for i := range n.ChildCount() {
+		if c := n.Child(i); c.Type(l.lang) == ")" {
+			end := l.span(c)
+			span.End, span.LastLine = end.End, end.LastLine
+		}
+	}
+	return span
+}
+
+func (l *goLowering) branchCase(n *gts.Node) *Case {
+	c := &Case{Span: l.span(n)}
+	for i := range n.ChildCount() {
+		part := n.Child(i)
+		if !part.IsNamed() || part.Type(l.lang) == goComment {
+			continue
+		}
+		switch n.FieldNameForChild(i, l.lang) {
+		case "value", "type":
+			c.Values = append(c.Values, l.list(part)...)
+		default:
+			c.Body = append(c.Body, l.list(part)...)
+		}
+	}
+	return c
+}
+
+func (l *goLowering) unary(n *gts.Node) Node {
+	operand := l.optional(l.field(n, "operand"))
+	switch {
+	case l.hasToken(n, "&"):
+		return &Pointer{Span: l.span(n), Of: operand, Address: true}
+	case l.hasToken(n, "*"):
+		return &Pointer{Span: l.span(n), Of: operand}
+	case l.hasToken(n, "<-"):
+		return &Channel{Span: l.span(n), Inner: appendNode(nil, operand)}
 	}
 	return l.group(n)
 }
@@ -261,7 +427,7 @@ func (l *goLowering) call(n *gts.Node) Node {
 	}
 	var out Node = l.callOf(n, callee, span)
 	for _, star := range slices.Backward(stars) {
-		out = &Group{Span: star, Inner: []Node{out}}
+		out = &Pointer{Span: star, Of: out}
 	}
 	return out
 }
@@ -319,10 +485,12 @@ func (l *goLowering) typ(n *gts.Node) Node {
 		t.Form, t.Name = FormNamed, l.text(n)
 	case "qualified_type":
 		t.Form, t.Name = FormNamed, l.text(l.field(n, "name"))
-		t.From = l.imports[l.text(l.field(n, "package"))]
+		pkg := l.field(n, "package")
+		t.Package = &Name{Span: l.span(n), Text: l.text(pkg), From: l.imports[l.text(pkg)]}
+		t.From = t.Package.From
 	case "generic_type":
 		if base, ok := l.optional(l.field(n, "type")).(*Type); ok {
-			t.Form, t.Name, t.From = base.Form, base.Name, base.From
+			t.Form, t.Name, t.From, t.Package = base.Form, base.Name, base.From, base.Package
 		}
 		if args := l.field(n, "type_arguments"); args != nil {
 			t.Inner = l.nodes(args)
@@ -345,7 +513,11 @@ func (l *goLowering) typ(n *gts.Node) Node {
 			return l.node(inner[0])
 		}
 		t.Inner = l.nodes(n)
-	case "array_type", "implicit_length_array_type", "slice_type", "map_type", "channel_type", "negated_type":
+	case "slice_type":
+		t.Form, t.Inner = FormList, l.nodes(n)
+	case "map_type":
+		t.Form, t.Inner = FormMap, l.nodes(n)
+	case "array_type", "implicit_length_array_type", "channel_type", "negated_type":
 		t.Inner = l.nodes(n)
 	default:
 		return nil
@@ -393,19 +565,25 @@ func (l *goLowering) group(n *gts.Node) *Group {
 	return &Group{Span: l.span(n), Inner: l.nodes(n)}
 }
 
-// nodes lowers everything inside n. A grouped declaration such as
-// const ( ... ) gives one node for each definition.
+// nodes lowers everything inside n.
 func (l *goLowering) nodes(n *gts.Node) []Node {
 	var out []Node
 	for _, c := range l.named(n) {
-		switch c.Type(l.lang) {
-		case "const_declaration", "var_declaration", "type_declaration":
-			out = append(out, l.specs(c)...)
-		default:
-			out = append(out, l.node(c))
-		}
+		out = append(out, l.list(c)...)
 	}
 	return out
+}
+
+// list lowers one node, or each part of a node that only lists others. A
+// grouped declaration such as const ( ... ) gives one node for each definition.
+func (l *goLowering) list(n *gts.Node) []Node {
+	switch n.Type(l.lang) {
+	case "const_declaration", "var_declaration", "type_declaration":
+		return l.specs(n)
+	case "statement_list", "expression_list":
+		return l.nodes(n)
+	}
+	return []Node{l.node(n)}
 }
 
 func (l *goLowering) specs(n *gts.Node) []Node {
@@ -416,6 +594,14 @@ func (l *goLowering) specs(n *gts.Node) []Node {
 			continue
 		}
 		out = append(out, l.node(c))
+	}
+	for _, def := range out {
+		switch d := def.(type) {
+		case *TypeDef:
+			d.Statement = l.span(n)
+		case *ValueDef:
+			d.Statement = l.span(n)
+		}
 	}
 	return out
 }
@@ -431,7 +617,7 @@ func (l *goLowering) optional(n *gts.Node) Node {
 func (l *goLowering) named(n *gts.Node) []*gts.Node {
 	var out []*gts.Node
 	for i := range n.ChildCount() {
-		if c := n.Child(i); c.IsNamed() && c.Type(l.lang) != "comment" {
+		if c := n.Child(i); c.IsNamed() && c.Type(l.lang) != goComment {
 			out = append(out, c)
 		}
 	}

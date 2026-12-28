@@ -139,12 +139,17 @@ func (s *AdapterSigns) addUse(from, name string) {
 
 func (s *AdapterSigns) addCall(call *ast.CallExpr, imports map[string]string) {
 	from, name := importedName(call.Fun, imports)
-	if from == "" {
-		if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
-			s.addMethodCall(sel, call)
-		}
+	if from != "" {
+		s.addPackageCall(from, name)
 		return
 	}
+	if sel, ok := call.Fun.(*ast.SelectorExpr); ok {
+		s.addMethodCall(sel.Sel.Name, len(call.Args), func() bool { return isOnceDo(sel, call.Args[0]) })
+	}
+}
+
+// addPackageCall counts a call to a function of an imported package.
+func (s *AdapterSigns) addPackageCall(from, name string) {
 	switch {
 	case from == goHTTPImport && isHTTPSend(name):
 		s.Sends++
@@ -155,17 +160,19 @@ func (s *AdapterSigns) addCall(call *ast.CallExpr, imports map[string]string) {
 	}
 }
 
-func (s *AdapterSigns) addMethodCall(sel *ast.SelectorExpr, call *ast.CallExpr) {
-	switch sel.Sel.Name {
+// addMethodCall counts a call through a value. The onceDo check tells whether
+// a Do with one argument is sync.Once's.
+func (s *AdapterSigns) addMethodCall(name string, args int, onceDo func() bool) {
+	switch name {
 	case "Do":
-		if len(call.Args) == 1 && !isOnceDo(sel, call.Args[0]) {
+		if args == 1 && !onceDo() {
 			s.Sends++
 		}
 	case "QueryContext", "ExecContext", "QueryRowContext", "QueryRow", "BeginTx":
 		s.Queries++
 	case "Query", "Exec":
 		// url.URL has a Query method without arguments.
-		if len(call.Args) > 0 {
+		if args > 0 {
 			s.Queries++
 		}
 	}
@@ -203,5 +210,7 @@ func isOnceDo(sel *ast.SelectorExpr, arg ast.Expr) bool {
 	case *ast.SelectorExpr:
 		name = x.Sel.Name
 	}
-	return strings.Contains(strings.ToLower(name), "once")
+	return isOnceName(name)
 }
+
+func isOnceName(name string) bool { return strings.Contains(strings.ToLower(name), "once") }

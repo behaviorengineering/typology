@@ -3,6 +3,8 @@ package sourceindex
 import (
 	"go/ast"
 	"strings"
+
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 // ImportUse is what one Go, Python or TypeScript package uses from a first-party
@@ -58,6 +60,10 @@ type importUseShapes struct {
 	// that name hold, across every file of the package.
 	structFields map[string]map[importedType]struct{}
 	files        []aliasedFile
+	// trees are the files of a package read through the shared tree, which has
+	// no parsed ones.
+	trees     []*meaning.File
+	treeFiles []treeAliases
 }
 
 // aliasedFile is a parsed file with the local names of its first-party
@@ -137,25 +143,32 @@ func (s *importUseShapes) addFile(f *ast.File) {
 func (s *importUseShapes) fileAliases(f *ast.File) map[string]string {
 	aliases := map[string]string{}
 	for _, imp := range f.Imports {
-		path := strings.Trim(imp.Path.Value, `"`)
-		name, ok := s.local[path]
-		if !ok {
-			continue
-		}
-		s.paths[path] = struct{}{}
+		alias := ""
 		if imp.Name != nil {
-			switch imp.Name.Name {
-			case "_":
-				continue
-			case ".":
-				s.dots[path] = struct{}{}
-				continue
-			}
-			name = imp.Name.Name
+			alias = imp.Name.Name
 		}
-		aliases[name] = path
+		s.addAlias(strings.Trim(imp.Path.Value, `"`), alias, aliases)
 	}
 	return aliases
+}
+
+// addAlias records one import when it is first-party, under the alias the file
+// gives it, or "".
+func (s *importUseShapes) addAlias(path, alias string, aliases map[string]string) {
+	name, ok := s.local[path]
+	if !ok {
+		return
+	}
+	s.paths[path] = struct{}{}
+	switch alias {
+	case "":
+		aliases[name] = path
+	case "_":
+	case ".":
+		s.dots[path] = struct{}{}
+	default:
+		aliases[alias] = path
+	}
 }
 
 func (s *importUseShapes) noteTypes(expr ast.Expr, aliases map[string]string) {
@@ -181,15 +194,27 @@ func (s *importUseShapes) noteStructFields(st *ast.StructType, aliases map[strin
 		if !ok {
 			continue
 		}
-		for _, name := range field.Names {
-			held := s.structFields[name.Name]
-			if held == nil {
-				held = map[importedType]struct{}{}
-				s.structFields[name.Name] = held
-			}
-			held[t] = struct{}{}
-		}
+		s.noteStructField(identNames(field.Names), t)
 	}
+}
+
+func (s *importUseShapes) noteStructField(names []string, t importedType) {
+	for _, name := range names {
+		held := s.structFields[name]
+		if held == nil {
+			held = map[importedType]struct{}{}
+			s.structFields[name] = held
+		}
+		held[t] = struct{}{}
+	}
+}
+
+func identNames(ids []*ast.Ident) []string {
+	out := make([]string, 0, len(ids))
+	for _, id := range ids {
+		out = append(out, id.Name)
+	}
+	return out
 }
 
 func (s *importUseShapes) addField(t importedType, selector string) {
@@ -240,7 +265,11 @@ func (s *importUseShapes) result(local map[string]string) map[string]ImportUse {
 	for _, f := range s.parsed {
 		s.addFile(f)
 	}
+	for _, f := range s.trees {
+		s.addTree(f)
+	}
 	s.noteFieldSelectors()
+	s.noteTreeFieldSelectors()
 	if len(s.paths) == 0 {
 		return nil
 	}

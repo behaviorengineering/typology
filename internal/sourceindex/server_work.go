@@ -127,9 +127,14 @@ func (s *ServerSigns) addEmbeddedServices(st *ast.StructType, imports map[string
 			continue
 		}
 		_, name := importedName(unstar(f.Type), imports)
-		if strings.HasPrefix(name, "Unimplemented") || strings.HasPrefix(name, "Unsafe") && strings.HasSuffix(name, "Server") {
-			s.Weak++
-		}
+		s.addEmbedded(name)
+	}
+}
+
+// addEmbedded counts an embedded type of an imported package.
+func (s *ServerSigns) addEmbedded(name string) {
+	if strings.HasPrefix(name, "Unimplemented") || strings.HasPrefix(name, "Unsafe") && strings.HasSuffix(name, "Server") {
+		s.Weak++
 	}
 }
 
@@ -165,23 +170,33 @@ func (s *ServerSigns) addCall(call *ast.CallExpr) {
 	case *ast.Ident:
 		name = fn.Name
 	}
+	routed := false
+	for _, arg := range call.Args[:min(len(call.Args), 2)] {
+		if lit, ok := arg.(*ast.BasicLit); ok && lit.Kind == token.STRING &&
+			(strings.Contains(lit.Value, "/") || lit.Value == `""`) {
+			routed = true
+		}
+	}
+	s.addNamedCall(name, method, len(call.Args), routed)
+}
+
+// addNamedCall counts a call by its name. A routed call has a route path among
+// its first two arguments.
+func (s *ServerSigns) addNamedCall(name string, method bool, args int, routed bool) {
 	switch {
-	case strings.HasPrefix(name, "Register") && len(call.Args) > 1 &&
+	case strings.HasPrefix(name, "Register") && args > 1 &&
 		(strings.HasSuffix(name, "Server") || strings.HasSuffix(name, "HandlerFromEndpoint")),
 		strings.HasPrefix(name, "New") && strings.HasSuffix(name, "ServiceHandler"):
 		s.Services++
-	case name == "ListenAndServe", name == "ListenAndServeTLS", name == "Serve" && len(call.Args) > 0:
+	case name == "ListenAndServe", name == "ListenAndServeTLS", name == "Serve" && args > 0:
 		s.Listens++
 	}
-	if _, ok := goRouteCalls[name]; !ok || len(call.Args) < 2 {
+	if _, ok := goRouteCalls[name]; !ok || args < 2 {
 		return
 	}
-	for _, arg := range call.Args[:2] {
-		if lit, ok := arg.(*ast.BasicLit); ok && lit.Kind == token.STRING &&
-			(strings.Contains(lit.Value, "/") || lit.Value == `""`) {
-			s.Routes++
-			return
-		}
+	if routed {
+		s.Routes++
+		return
 	}
 	if method && (strings.HasPrefix(name, "Handle") || name == strings.ToUpper(name)) {
 		s.Weak++
@@ -194,6 +209,7 @@ const (
 	goClientType      = "Client"
 	goContextType     = "Context"
 	goFiberCtxType    = "Ctx"
+	goHandlerType     = "Handler"
 	goHandlerFuncType = "HandlerFunc"
 )
 
@@ -213,24 +229,30 @@ func requestParams(typ *ast.FuncType, imports map[string]string) (handles, wraps
 	if typ.Params == nil {
 		return false, false
 	}
-	var writer, request bool
+	var shape requestShape
 	for _, p := range typ.Params.List {
-		from, name := importedName(unstar(p.Type), imports)
-		switch {
-		case from == goHTTPImport:
-			writer = writer || name == "ResponseWriter"
-			request = request || name == "Request"
-			wraps = wraps || name == "Handler" || name == goHandlerFuncType
-		case strings.Contains(from, "gin-gonic/gin"), strings.Contains(from, "labstack/echo"):
-			writer = writer || name == goContextType
-			request = request || name == goContextType
-			wraps = wraps || name == goHandlerFuncType
-		case strings.Contains(from, "gofiber/fiber"):
-			writer = writer || name == goFiberCtxType
-			request = request || name == goFiberCtxType
-		}
+		shape.add(importedName(unstar(p.Type), imports))
 	}
-	return writer && request, wraps
+	return shape.writer && shape.request, shape.wraps
+}
+
+// requestShape gathers what a function's parameters say about serving.
+type requestShape struct{ writer, request, wraps bool }
+
+func (r *requestShape) add(from, name string) {
+	switch {
+	case from == goHTTPImport:
+		r.writer = r.writer || name == "ResponseWriter"
+		r.request = r.request || name == "Request"
+		r.wraps = r.wraps || name == goHandlerType || name == goHandlerFuncType
+	case strings.Contains(from, "gin-gonic/gin"), strings.Contains(from, "labstack/echo"):
+		r.writer = r.writer || name == goContextType
+		r.request = r.request || name == goContextType
+		r.wraps = r.wraps || name == goHandlerFuncType
+	case strings.Contains(from, "gofiber/fiber"):
+		r.writer = r.writer || name == goFiberCtxType
+		r.request = r.request || name == goFiberCtxType
+	}
 }
 
 func unstar(expr ast.Expr) ast.Expr {

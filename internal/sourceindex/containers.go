@@ -3,6 +3,7 @@ package sourceindex
 import (
 	"go/ast"
 	"go/token"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -244,12 +245,11 @@ func isFrameworkContainerCall(expr ast.Expr, aliases map[string]string) bool {
 	if !ok {
 		return false
 	}
-	for _, name := range diFrameworkConstructors[aliases[id.Name]] {
-		if sel.Sel.Name == name {
-			return true
-		}
-	}
-	return false
+	return isContainerConstructor(aliases[id.Name], sel.Sel.Name)
+}
+
+func isContainerConstructor(from, name string) bool {
+	return slices.Contains(diFrameworkConstructors[from], name)
 }
 
 // isContainerTypeName reports the type names a dependency container goes by.
@@ -268,7 +268,13 @@ func importName(imp *ast.ImportSpec) string {
 	if imp.Name != nil {
 		return importAlias(imp)
 	}
-	parts := strings.Split(strings.Trim(imp.Path.Value, `"`), "/")
+	return lastImportElement(strings.Trim(imp.Path.Value, `"`))
+}
+
+// lastImportElement is the last element of an import path that is not a major
+// version.
+func lastImportElement(path string) string {
+	parts := strings.Split(path, "/")
 	last := parts[len(parts)-1]
 	if len(parts) > 1 && isMajorVersion(last) {
 		return parts[len(parts)-2]
