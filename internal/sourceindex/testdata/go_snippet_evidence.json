@@ -341,7 +341,7 @@
     "Language": "\"go\"",
     "Name": "\"p\"",
     "PrivateOneHopBodies": "[]",
-    "ServerSigns": "{\"routes\":4,\"weak\":1,\"funcLines\":10}",
+    "ServerSigns": "{\"routes\":5,\"funcLines\":10}",
     "TelemetryServesOnly": "true",
     "UnexportedDecls": "[\"routes\"]",
     "UnexportedFuncs": "[]",

@@ -16,12 +16,13 @@ type treeGoReader struct {
 	telemetry  *telemetryShapes
 	uses       *importUseShapes
 	accessors  *accessorShapes
+	server     *serverShapes
 }
 
 func newTreeGoReader(reader *meaning.GoReader) *treeGoReader {
 	return &treeGoReader{
 		reader: reader, containers: newContainerShapes(), telemetry: newTelemetryShapes(),
-		uses: newImportUseShapes(), accessors: newAccessorShapes(),
+		uses: newImportUseShapes(), accessors: newAccessorShapes(), server: newServerShapes(),
 	}
 }
 
@@ -38,7 +39,7 @@ func (r *treeGoReader) read(file string, src []byte, scan *goScan) error {
 	r.accessors.add(f)
 	scan.contract.add(treeGeneratorName(f))
 	treeWork(scan.work, f)
-	treeServer(scan.ev.ServerSigns, f)
+	r.server.add(f)
 	treeAdapter(scan.ev.AdapterSigns, f)
 	treeCommand(scan.ev.CommandSigns, f)
 	scan.packageDoc(treeDocText(f.Doc(f.Clause)))
@@ -93,6 +94,7 @@ func (r *treeGoReader) finish(ev *PackageEvidence) {
 	ev.TelemetryServesOnly, ev.TelemetryWrapsOnly = r.telemetry.result()
 	ev.importUses = r.uses
 	ev.GlobalAccessors = r.accessors.result()
+	ev.ServerSigns = r.server.result()
 }
 
 // treeCalls hands over the calls of a function body, and its literal switch cases.

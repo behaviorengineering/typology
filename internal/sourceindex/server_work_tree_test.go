@@ -8,14 +8,23 @@ import (
 
 func TestTreeServer_countsSigns(t *testing.T) {
 	t.Parallel()
-	const head = "package p\n\nimport (\n\tweb \"net/http\"\n\n\tpb \"example.com/api/v2\"\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/gofiber/fiber/v2\"\n)\n\n"
+	const head = "package p\n\nimport (\n\tweb \"net/http\"\n\t\"net/http/httptest\"\n\n\tpb \"example.com/api/v2\"\n\t\"github.com/gin-gonic/gin\"\n\t\"github.com/gofiber/fiber/v2\"\n)\n\n"
 	for name, tc := range map[string]struct {
 		src  string
 		want ServerSigns
 	}{
 		"route with path":     {"func f(m *web.ServeMux) { m.HandleFunc(\"GET /a\", nil); m.Handle(`/b`, nil) }", ServerSigns{Routes: 2, FuncLines: 1}},
 		"empty path":          {"func f(r *gin.Engine) { r.GET(\"\", nil) }", ServerSigns{Routes: 1, FuncLines: 1}},
-		"route without path":  {"func f(m *web.ServeMux, p string) { m.Handle(p, nil); Handle(p, nil) }", ServerSigns{Weak: 1, FuncLines: 1}},
+		"route without path":  {"func f(m *Mill, p string) { m.Handle(p, nil); Handle(p, nil) }", ServerSigns{Weak: 1, FuncLines: 1}},
+		"router parameter":    {"func f(m *web.ServeMux, p string) { m.Handle(p, nil) }", ServerSigns{Routes: 1, FuncLines: 1}},
+		"router variable":     {"func f(p string) { m := web.NewServeMux(); m.Handle(p, nil); var g *gin.Engine; g.GET(p, nil) }", ServerSigns{Routes: 2, FuncLines: 1}},
+		"joined path":         {"func f(m *Mill, p string) { m.GET(\"/a/\"+p+\"/b\", nil); m.GET(p+\"/a\", nil) }", ServerSigns{Routes: 1, Weak: 1, FuncLines: 1}},
+		"joined file path":    {"func f(p string) { pb.Mount(\"/a/\"+p, p); web.Handle(\"/b/\"+p, nil) }", ServerSigns{Routes: 1, FuncLines: 1}},
+		"offered service":     {"func RegisterMillServer(s, x any) { pb.RegisterMillServer(s, x) }", ServerSigns{FuncLines: 1}},
+		"middleware by name":  {"type M struct{ next web.Handler }\n\nfunc New(next web.Handler) *M { return &M{next: next} }\n\nfunc (m *M) ServeHTTP(w web.ResponseWriter, r *web.Request) { m.next.ServeHTTP(w, r) }", ServerSigns{FuncLines: 2}},
+		"middleware by place": {"type M struct{ n int; next web.HandlerFunc }\n\nfunc New(next web.HandlerFunc) *M { return &M{1, next} }\n\nfunc (m *M) ServeHTTP(w web.ResponseWriter, r *web.Request) { m.next(w, r) }", ServerSigns{FuncLines: 2}},
+		"own handler":         {"type S struct{ mux web.Handler }\n\nfunc New() *S { return &S{mux: build()} }\n\nfunc (s *S) ServeHTTP(w web.ResponseWriter, r *web.Request) { s.mux.ServeHTTP(w, r) }", ServerSigns{Handlers: 1, HandlerLines: 1, FuncLines: 2}},
+		"test server":         {"func f() { httptest.NewServer(web.HandlerFunc(func(w web.ResponseWriter, r *web.Request) {})) }", ServerSigns{FuncLines: 1}},
 		"services":            {"func f() { pb.RegisterMillServer(s, x); pb.NewMillServiceHandler(x); RegisterMillServer(s) }", ServerSigns{Services: 2, FuncLines: 1}},
 		"listens":             {"func f() { web.ListenAndServe(\":80\", nil); s.Serve(l); s.Serve() }", ServerSigns{Listens: 2, FuncLines: 1}},
 		"handler":             {"func f(\n\tw web.ResponseWriter,\n\tr *web.Request,\n) {\n}", ServerSigns{Handlers: 1, HandlerLines: 5, FuncLines: 5}},
@@ -49,7 +58,7 @@ func serverSignsOf(t *testing.T, src string) ServerSigns {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var signs ServerSigns
-	treeServer(&signs, file)
-	return signs
+	shapes := newServerShapes()
+	shapes.add(file)
+	return *shapes.result()
 }

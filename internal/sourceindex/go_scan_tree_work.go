@@ -49,50 +49,6 @@ func treeWorkBody(w *goWorkShapes, sig meaning.Signature, body *meaning.Group) {
 	})
 }
 
-// treeServer reads one file's functions. Generated files are skipped: a stub
-// offers to register a service, and only its caller does so.
-func treeServer(s *ServerSigns, f *meaning.File) {
-	if f.Generated {
-		return
-	}
-	for _, decl := range f.Decls {
-		meaning.Walk(decl, func(n meaning.Node) bool {
-			if field, ok := n.(*meaning.Field); ok && field.Embedded() {
-				_, name := treePlainImported(treeDeref(field.Type))
-				s.addEmbedded(name)
-			}
-			return true
-		})
-		if fn, ok := decl.(*meaning.Func); ok && fn.Body != nil {
-			treeServerFunc(s, fn)
-		}
-	}
-}
-
-func treeServerFunc(s *ServerSigns, fn *meaning.Func) {
-	s.FuncLines += fn.Lines()
-	handles, wraps := treeRequestParams(fn.Params)
-	if handles && !wraps {
-		s.Handlers++
-		s.HandlerLines += fn.Lines()
-	}
-	meaning.Walk(fn.Body, func(n meaning.Node) bool {
-		switch v := n.(type) {
-		case *meaning.Lambda:
-			// A literal inside a wrapper is the wrapper's own body, and one
-			// inside a handler is counted with it.
-			if litHandles, litWraps := treeRequestParams(v.Params); litHandles && !litWraps && !wraps && !handles {
-				s.Handlers++
-				s.HandlerLines += v.Lines()
-			}
-		case *meaning.Call:
-			name, method := treeCalleeName(v)
-			s.addNamedCall(name, method, len(v.Args), treeHasRoute(v.Args))
-		}
-		return true
-	})
-}
-
 // treeRequestParams reports whether a function takes a request with its response
 // writer, or a framework's context for both, and whether it takes a handler to
 // wrap.
@@ -106,11 +62,24 @@ func treeRequestParams(params []*meaning.Param) (handles, wraps bool) {
 	return shape.writer && shape.request, shape.wraps
 }
 
-// treeHasRoute reports a route path among a call's first two arguments.
-func treeHasRoute(args []meaning.Node) bool {
-	for _, arg := range args[:min(len(args), 2)] {
-		if lit, ok := arg.(*meaning.Literal); ok && lit.Kind == meaning.LiteralString &&
-			(strings.Contains(lit.Value, "/") || lit.Value == "") {
+// treeHasRoute reports a route path among a call's first two arguments. A path
+// joined from parts counts when its first part is written there, but not in a
+// call to a package other than net/http: unix.Mount joins file paths.
+func treeHasRoute(call *meaning.Call) bool {
+	from, _ := treeImported(call.Callee)
+	for _, arg := range call.Args[:min(len(call.Args), 2)] {
+		joined := false
+		for group, ok := arg.(*meaning.Group); ok && len(group.Inner) == 2 && !group.Scope; group, ok = arg.(*meaning.Group) {
+			arg, joined = group.Inner[0], true
+		}
+		if joined && from != "" && from != goHTTPImport {
+			continue
+		}
+		lit, ok := arg.(*meaning.Literal)
+		if !ok || lit.Kind != meaning.LiteralString {
+			continue
+		}
+		if strings.HasPrefix(lit.Value, "/") || !joined && (strings.Contains(lit.Value, "/") || lit.Value == "") {
 			return true
 		}
 	}
