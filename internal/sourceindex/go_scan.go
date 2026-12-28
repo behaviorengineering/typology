@@ -3,21 +3,17 @@ package sourceindex
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
+	"unicode"
+	"unicode/utf8"
 
+	"github.com/behaviorengineering/typology/internal/meaning"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
-
-// goFileReader reads the syntax of one Go package's files. It hands plain
-// facts to a goScan, which holds the rules, so the rules do not depend on the
-// parser behind the reader.
-type goFileReader interface {
-	// read adds one production file.
-	read(file string, src []byte, scan *goScan) error
-	// finish adds the evidence that needs every file of the package.
-	finish(ev *PackageEvidence)
-}
 
 // goScan collects one Go package's evidence from the facts its reader finds.
 type goScan struct {
@@ -57,7 +53,52 @@ func newGoScan(ev *PackageEvidence) *goScan {
 	}
 }
 
-func scanPackage(repoRoot string, pkg listPackage, reader goFileReader) (PackageEvidence, error) {
+// maxGoScanners bounds how many packages are read at once: each parser holds on
+// to memory, a few hundred megabytes in a large project.
+const maxGoScanners = 4
+
+// scanPackages reads every package, in the order of pkgs. The evidence's
+// ImportUses are still keyed by import path, and names maps the import path of
+// each first-party package to its name.
+func scanPackages(repoRoot string, pkgs []listPackage, names map[string]string) ([]PackageEvidence, error) {
+	var (
+		useNames = withFrameworkNames(names)
+		out      = make([]PackageEvidence, len(pkgs))
+		errs     = make([]error, len(pkgs))
+		next     atomic.Int64
+		failed   atomic.Bool
+		scanners sync.WaitGroup
+	)
+	for range min(maxGoScanners, min(runtime.GOMAXPROCS(0), len(pkgs))) {
+		scanners.Go(func() {
+			shared := meaning.NewGoReader()
+			for !failed.Load() {
+				i := int(next.Add(1)) - 1
+				if i >= len(pkgs) {
+					return
+				}
+				ev, err := scanPackage(repoRoot, pkgs[i], newTreeGoReader(shared))
+				if err != nil {
+					errs[i] = err
+					failed.Store(true)
+					return
+				}
+				// The trees behind the uses are large, so they go here.
+				ev.ImportUses, ev.importUses = ev.importUses.result(useNames), nil
+				out[i] = ev
+			}
+		})
+	}
+	scanners.Wait()
+	for _, err := range errs {
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+func scanPackage(repoRoot string, pkg listPackage, reader *treeGoReader) (PackageEvidence, error) {
 	absDir, err := filepath.Abs(pkg.Dir)
 	if err != nil {
 		return PackageEvidence{}, terrors.Wrap(err, terrors.CodeInternal, "sourceindex.scanPackage", "abs package dir").
@@ -482,4 +523,16 @@ func (s *goScan) addServingCall(call goCallShape, names goFileNames) {
 	if len(names.frameworks) > 0 && isHTTPFrameworkRouteName(call.name) {
 		ev.HTTPFrameworkRoute = true
 	}
+}
+
+// goStringType is Go's built-in string type.
+const goStringType = "string"
+
+// minSubcommandCases is how many literal switch cases in one function read as
+// a dispatch on subcommands.
+const minSubcommandCases = 3
+
+func isExportedGoName(name string) bool {
+	first, _ := utf8.DecodeRuneInString(name)
+	return unicode.IsUpper(first)
 }

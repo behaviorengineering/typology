@@ -1,18 +1,18 @@
 package sourceindex
 
 import (
-	"go/parser"
-	"go/token"
 	"reflect"
 	"testing"
+
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 func containerShapesOf(t *testing.T, srcs ...string) (bool, []string) {
 	t.Helper()
 	c := newContainerShapes()
-	fset := token.NewFileSet()
-	for i, src := range srcs {
-		f, err := parser.ParseFile(fset, "file"+string(rune('a'+i))+".go", src, parser.ParseComments)
+	reader := meaning.NewGoReader()
+	for _, src := range srcs {
+		f, err := reader.Read([]byte(src))
 		if err != nil {
 			t.Fatal(err)
 		}

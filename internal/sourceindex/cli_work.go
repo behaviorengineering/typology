@@ -1,8 +1,6 @@
 package sourceindex
 
 import (
-	"go/ast"
-	"go/token"
 	"slices"
 	"strconv"
 	"strings"
@@ -140,52 +138,6 @@ func (s *CommandSigns) addCode(lines, builds int, command bool) {
 	if command || builds > 0 {
 		s.CommandLines += lines
 	}
-}
-
-// add reads one file. Generated files are skipped.
-func (s *CommandSigns) add(fset *token.FileSet, file *ast.File) {
-	if ast.IsGenerated(file) {
-		return
-	}
-	imports := fileImports(file)
-	for _, decl := range file.Decls {
-		lines, builds := fset.Position(decl.End()).Line-fset.Position(decl.Pos()).Line+1, commandBuilds(decl, imports)
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok {
-			if builds > 0 {
-				s.addCode(lines, builds, true)
-			}
-			continue
-		}
-		if fn.Body == nil {
-			continue
-		}
-		runs := fn.Recv != nil && runsCommand(fn.Name.Name, astSignature(fn.Type))
-		if runs {
-			s.Runs++
-		}
-		s.addCode(lines, builds, runs || slices.ContainsFunc(fn.Type.Params.List, func(p *ast.Field) bool {
-			return isCommandParam(importedName(unstar(p.Type), imports))
-		}))
-	}
-}
-
-func commandBuilds(root ast.Node, imports map[string]string) int {
-	builds := 0
-	ast.Inspect(root, func(n ast.Node) bool {
-		switch v := n.(type) {
-		case *ast.CompositeLit:
-			if isCommandValue(importedName(v.Type, imports)) {
-				builds++
-			}
-		case *ast.CallExpr:
-			if buildsProgram(importedName(v.Fun, imports)) {
-				builds++
-			}
-		}
-		return true
-	})
-	return builds
 }
 
 // runsCommand reports a Run(args []string) int method.

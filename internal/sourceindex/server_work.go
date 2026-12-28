@@ -1,8 +1,6 @@
 package sourceindex
 
 import (
-	"go/ast"
-	"go/token"
 	"strconv"
 	"strings"
 )
@@ -101,83 +99,11 @@ func withoutServerEvidence(ev PackageEvidence) PackageEvidence {
 	return ev
 }
 
-// add reads one file's functions. Generated files are skipped: a stub offers
-// to register a service, and only its caller does so.
-func (s *ServerSigns) add(fset *token.FileSet, file *ast.File) {
-	if ast.IsGenerated(file) {
-		return
-	}
-	imports := fileImports(file)
-	ast.Inspect(file, func(n ast.Node) bool {
-		if st, ok := n.(*ast.StructType); ok {
-			s.addEmbeddedServices(st, imports)
-		}
-		return true
-	})
-	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Body != nil {
-			s.addFunc(fset, fn, imports)
-		}
-	}
-}
-
-func (s *ServerSigns) addEmbeddedServices(st *ast.StructType, imports map[string]string) {
-	for _, f := range st.Fields.List {
-		if len(f.Names) > 0 {
-			continue
-		}
-		_, name := importedName(unstar(f.Type), imports)
-		s.addEmbedded(name)
-	}
-}
-
 // addEmbedded counts an embedded type of an imported package.
 func (s *ServerSigns) addEmbedded(name string) {
 	if strings.HasPrefix(name, "Unimplemented") || strings.HasPrefix(name, "Unsafe") && strings.HasSuffix(name, "Server") {
 		s.Weak++
 	}
-}
-
-func (s *ServerSigns) addFunc(fset *token.FileSet, fn *ast.FuncDecl, imports map[string]string) {
-	lines := func(n ast.Node) int { return fset.Position(n.End()).Line - fset.Position(n.Pos()).Line + 1 }
-	s.FuncLines += lines(fn)
-	handles, wraps := requestParams(fn.Type, imports)
-	if handles && !wraps {
-		s.Handlers++
-		s.HandlerLines += lines(fn)
-	}
-	ast.Inspect(fn.Body, func(n ast.Node) bool {
-		switch v := n.(type) {
-		case *ast.FuncLit:
-			// A literal inside a wrapper is the wrapper's own body, and one
-			// inside a handler is counted with it.
-			if litHandles, litWraps := requestParams(v.Type, imports); litHandles && !litWraps && !wraps && !handles {
-				s.Handlers++
-				s.HandlerLines += lines(v)
-			}
-		case *ast.CallExpr:
-			s.addCall(v)
-		}
-		return true
-	})
-}
-
-func (s *ServerSigns) addCall(call *ast.CallExpr) {
-	name, method := "", false
-	switch fn := call.Fun.(type) {
-	case *ast.SelectorExpr:
-		name, method = fn.Sel.Name, true
-	case *ast.Ident:
-		name = fn.Name
-	}
-	routed := false
-	for _, arg := range call.Args[:min(len(call.Args), 2)] {
-		if lit, ok := arg.(*ast.BasicLit); ok && lit.Kind == token.STRING &&
-			(strings.Contains(lit.Value, "/") || lit.Value == `""`) {
-			routed = true
-		}
-	}
-	s.addNamedCall(name, method, len(call.Args), routed)
 }
 
 // addNamedCall counts a call by its name. A routed call has a route path among
@@ -222,20 +148,6 @@ var goRouteCalls = map[string]struct{}{
 	"Get": {}, "Post": {}, "Put": {}, "Delete": {}, "Patch": {},
 }
 
-// requestParams reports whether a function takes a request with its response
-// writer, or a framework's context for both, and whether it takes a handler to
-// wrap.
-func requestParams(typ *ast.FuncType, imports map[string]string) (handles, wraps bool) {
-	if typ.Params == nil {
-		return false, false
-	}
-	var shape requestShape
-	for _, p := range typ.Params.List {
-		shape.add(importedName(unstar(p.Type), imports))
-	}
-	return shape.writer && shape.request, shape.wraps
-}
-
 // requestShape gathers what a function's parameters say about serving.
 type requestShape struct{ writer, request, wraps bool }
 
@@ -253,11 +165,4 @@ func (r *requestShape) add(from, name string) {
 		r.writer = r.writer || name == goFiberCtxType
 		r.request = r.request || name == goFiberCtxType
 	}
-}
-
-func unstar(expr ast.Expr) ast.Expr {
-	if star, ok := expr.(*ast.StarExpr); ok {
-		return star.X
-	}
-	return expr
 }

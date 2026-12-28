@@ -1,11 +1,11 @@
 package sourceindex
 
 import (
-	"go/ast"
-	"go/token"
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 // constructorNew is the call that creates a DI container, and the prefix of a
@@ -49,36 +49,30 @@ func newContainerShapes() containerShapes {
 	}
 }
 
-func (c *containerShapes) add(f *ast.File) {
+func (c *containerShapes) add(f *meaning.File) {
 	aliases := map[string]string{} // local name -> import path
 	for _, imp := range f.Imports {
-		aliases[importName(imp)] = strings.Trim(imp.Path.Value, `"`)
+		aliases[treeImportName(imp)] = imp.Path
 	}
-	topLevel := map[any]struct{}{}
+	topLevel := map[meaning.Node]struct{}{}
 	for _, decl := range f.Decls {
-		gd, ok := decl.(*ast.GenDecl)
-		if !ok {
-			continue
-		}
-		for _, spec := range gd.Specs {
-			switch s := spec.(type) {
-			case *ast.ValueSpec:
-				topLevel[s] = struct{}{}
-				for _, name := range s.Names {
-					c.pkgVars[name.Name] = struct{}{}
-				}
-				for _, v := range s.Values {
-					if isFrameworkContainerCall(v, aliases) {
-						c.holdsFramework = true
-					}
-				}
-			case *ast.TypeSpec:
-				c.noteServiceBag(s, aliases)
+		switch d := decl.(type) {
+		case *meaning.ValueDef:
+			topLevel[d] = struct{}{}
+			for _, name := range d.Names {
+				c.pkgVars[name] = struct{}{}
 			}
+			for _, v := range d.Values {
+				if isFrameworkContainerCall(v, aliases) {
+					c.holdsFramework = true
+				}
+			}
+		case *meaning.TypeDef:
+			c.noteServiceBag(d, aliases)
 		}
 	}
 	for _, decl := range f.Decls {
-		if fd, ok := decl.(*ast.FuncDecl); ok && fd.Body == nil {
+		if fn, ok := decl.(*meaning.Func); ok && fn.Body == nil {
 			continue
 		}
 		c.noteStores(decl, aliases, topLevel)
@@ -88,30 +82,30 @@ func (c *containerShapes) add(f *ast.File) {
 // noteStores walks one declaration for a framework container kept beyond a
 // local variable: in a struct field or in a package-level variable. A local
 // variable that holds a new container is followed into either.
-func (c *containerShapes) noteStores(decl ast.Decl, aliases map[string]string, topLevel map[any]struct{}) {
+func (c *containerShapes) noteStores(decl meaning.Node, aliases map[string]string, topLevel map[meaning.Node]struct{}) {
 	locals := map[string]struct{}{}
-	fresh := func(e ast.Expr) bool {
-		if id, ok := e.(*ast.Ident); ok {
-			_, held := locals[id.Name]
+	fresh := func(n meaning.Node) bool {
+		if name, ok := n.(*meaning.Name); ok {
+			_, held := locals[name.Text]
 			return held
 		}
-		return isFrameworkContainerCall(e, aliases)
+		return isFrameworkContainerCall(n, aliases)
 	}
-	ast.Inspect(decl, func(n ast.Node) bool {
-		switch x := n.(type) {
-		case *ast.AssignStmt:
-			c.noteAssign(x, fresh, locals, topLevel)
-		case *ast.ValueSpec:
-			if _, ok := topLevel[x]; ok {
+	meaning.Walk(decl, func(n meaning.Node) bool {
+		switch v := n.(type) {
+		case *meaning.Assign:
+			c.noteAssign(v, fresh, locals, topLevel)
+		case *meaning.ValueDef:
+			if _, ok := topLevel[v]; ok {
 				return true
 			}
-			for i, v := range x.Values {
-				if i < len(x.Names) && fresh(v) {
-					locals[x.Names[i].Name] = struct{}{}
+			for i, value := range v.Values {
+				if i < len(v.Names) && fresh(value) {
+					locals[v.Names[i]] = struct{}{}
 				}
 			}
-		case *ast.KeyValueExpr:
-			if fresh(x.Value) {
+		case *meaning.Pair:
+			if fresh(v.Value) {
 				c.holdsFramework = true
 			}
 		}
@@ -122,67 +116,71 @@ func (c *containerShapes) noteStores(decl ast.Decl, aliases map[string]string, t
 // noteAssign records where a new framework container goes: a struct field
 // keeps it, a local variable is followed, and a package-level variable keeps
 // it once result confirms the name is declared at package level.
-func (c *containerShapes) noteAssign(a *ast.AssignStmt, fresh func(ast.Expr) bool, locals map[string]struct{}, topLevel map[any]struct{}) {
-	if (a.Tok != token.ASSIGN && a.Tok != token.DEFINE) || len(a.Lhs) != len(a.Rhs) {
+func (c *containerShapes) noteAssign(a *meaning.Assign, fresh func(meaning.Node) bool, locals map[string]struct{}, topLevel map[meaning.Node]struct{}) {
+	if a.Each || len(a.Targets) != len(a.Values) {
 		return
 	}
-	for i, rhs := range a.Rhs {
-		if !fresh(rhs) {
+	for i, value := range a.Values {
+		if !fresh(value) {
 			continue
 		}
-		switch lhs := a.Lhs[i].(type) {
-		case *ast.SelectorExpr:
+		switch target := a.Targets[i].(type) {
+		case *meaning.Member:
 			c.holdsFramework = true
-		case *ast.Ident:
-			if lhs.Name == "_" {
+		case *meaning.Name:
+			if target.Text == "_" {
 				continue
 			}
-			if a.Tok == token.DEFINE || declaredInFunc(lhs, topLevel) {
-				locals[lhs.Name] = struct{}{}
+			_, pkgLevel := topLevel[target.Decl]
+			if a.Declares || target.Decl != nil && !pkgLevel {
+				locals[target.Text] = struct{}{}
 				continue
 			}
-			c.assignedVars[lhs.Name] = struct{}{}
+			c.assignedVars[target.Text] = struct{}{}
 		}
 	}
 }
 
-// declaredInFunc reports an identifier the parser resolved to a declaration
-// other than a package-level variable in the same file.
-func declaredInFunc(id *ast.Ident, topLevel map[any]struct{}) bool {
-	if id.Obj == nil {
-		return false
-	}
-	_, pkgLevel := topLevel[id.Obj.Decl]
-	return !pkgLevel
-}
-
-func (c *containerShapes) noteServiceBag(s *ast.TypeSpec, aliases map[string]string) {
-	if !ast.IsExported(s.Name.Name) || !isContainerTypeName(s.Name.Name) {
+func (c *containerShapes) noteServiceBag(d *meaning.TypeDef, aliases map[string]string) {
+	st, ok := d.Type.(*meaning.Type)
+	if !ok || st.Form != meaning.FormRecord || !isExportedGoName(d.Name) || !isContainerTypeName(d.Name) {
 		return
 	}
-	st, ok := s.Type.(*ast.StructType)
-	if !ok || st.Fields == nil {
-		return
-	}
-	pkgs := c.bagPackages[s.Name.Name]
+	pkgs := c.bagPackages[d.Name]
 	if pkgs == nil {
 		pkgs = map[string]struct{}{}
-		c.bagPackages[s.Name.Name] = pkgs
+		c.bagPackages[d.Name] = pkgs
 	}
-	for _, field := range st.Fields.List {
-		ast.Inspect(field.Type, func(n ast.Node) bool {
-			sel, ok := n.(*ast.SelectorExpr)
-			if !ok {
-				return true
-			}
-			if id, ok := sel.X.(*ast.Ident); ok {
-				if path, ok := aliases[id.Name]; ok {
-					pkgs[path] = struct{}{}
+	for _, part := range st.Inner {
+		field, ok := part.(*meaning.Field)
+		if !ok {
+			continue
+		}
+		meaning.Walk(field.Type, func(n meaning.Node) bool {
+			if base, _, ok := treeSelector(n); ok {
+				if name, ok := base.(*meaning.Name); ok {
+					if path, ok := aliases[name.Text]; ok {
+						pkgs[path] = struct{}{}
+					}
 				}
 			}
-			return false
+			return true
 		})
 	}
+}
+
+// isFrameworkContainerCall reports a call such as dig.New() or do.New().
+func isFrameworkContainerCall(n meaning.Node, aliases map[string]string) bool {
+	call, ok := n.(*meaning.Call)
+	if !ok || len(call.TypeArgs) > 0 {
+		return false
+	}
+	m, ok := call.Callee.(*meaning.Member)
+	if !ok {
+		return false
+	}
+	base, ok := m.Of.(*meaning.Name)
+	return ok && isContainerConstructor(aliases[base.Text], m.Name)
 }
 
 // result reports whether the package keeps a framework container it creates,
@@ -231,23 +229,6 @@ func underModule(importPath string, modulePaths []string) bool {
 	return false
 }
 
-// isFrameworkContainerCall reports a call such as dig.New() or do.New().
-func isFrameworkContainerCall(expr ast.Expr, aliases map[string]string) bool {
-	call, ok := expr.(*ast.CallExpr)
-	if !ok {
-		return false
-	}
-	sel, ok := call.Fun.(*ast.SelectorExpr)
-	if !ok {
-		return false
-	}
-	id, ok := sel.X.(*ast.Ident)
-	if !ok {
-		return false
-	}
-	return isContainerConstructor(aliases[id.Name], sel.Sel.Name)
-}
-
 func isContainerConstructor(from, name string) bool {
 	return slices.Contains(diFrameworkConstructors[from], name)
 }
@@ -260,15 +241,6 @@ func isContainerTypeName(name string) bool {
 		return true
 	}
 	return strings.HasSuffix(name, "Runtime") || strings.HasSuffix(name, "Container")
-}
-
-// importName is the name a file uses for an import: its alias, or else the
-// last path element, skipping a major version suffix such as /v2.
-func importName(imp *ast.ImportSpec) string {
-	if imp.Name != nil {
-		return importAlias(imp)
-	}
-	return lastImportElement(strings.Trim(imp.Path.Value, `"`))
 }
 
 // lastImportElement is the last element of an import path that is not a major

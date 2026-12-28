@@ -8,33 +8,29 @@ import (
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
-// treeGoReader reads Go files through the shared tree. It gathers the same
-// facts as astGoReader; the index build still uses astGoReader.
+// treeGoReader reads the syntax of one Go package's files through the shared
+// tree. It hands plain facts to a goScan, which holds the rules.
 type treeGoReader struct {
 	reader     *meaning.GoReader
-	containers treeContainers
-	telemetry  *treeTelemetry
+	containers containerShapes
+	telemetry  *telemetryShapes
 	uses       *importUseShapes
-	accessors  *treeAccessors
-	// incomplete are the files the tree's parser could not read in full.
-	incomplete []string
+	accessors  *accessorShapes
 }
 
 func newTreeGoReader(reader *meaning.GoReader) *treeGoReader {
 	return &treeGoReader{
-		reader: reader, containers: treeContainers{newContainerShapes()}, telemetry: newTreeTelemetry(),
-		uses: newImportUseShapes(), accessors: newTreeAccessors(),
+		reader: reader, containers: newContainerShapes(), telemetry: newTelemetryShapes(),
+		uses: newImportUseShapes(), accessors: newAccessorShapes(),
 	}
 }
 
+// read adds one production file.
 func (r *treeGoReader) read(file string, src []byte, scan *goScan) error {
 	f, err := r.reader.Read(src)
 	if err != nil {
-		return terrors.Wrap(err, terrors.CodeInvalid, "sourceindex.scanPackage", "read file into the shared tree").
+		return terrors.Wrap(err, terrors.CodeInvalid, "sourceindex.scanPackage", "parse file").
 			With("file", file)
-	}
-	if f.Incomplete {
-		r.incomplete = append(r.incomplete, file)
 	}
 	r.containers.add(f)
 	r.telemetry.add(f)
@@ -91,6 +87,7 @@ func (r *treeGoReader) read(file string, src []byte, scan *goScan) error {
 	return nil
 }
 
+// finish adds the evidence that needs every file of the package.
 func (r *treeGoReader) finish(ev *PackageEvidence) {
 	ev.HoldsDIContainer, ev.serviceBagImports = r.containers.result()
 	ev.TelemetryServesOnly, ev.TelemetryWrapsOnly = r.telemetry.result()
@@ -230,6 +227,8 @@ func treeDocText(c *meaning.Comment) string {
 	return group.Text()
 }
 
+// treeGeneratorName returns the generator named in a file's generated header, or
+// "" when the file is hand-written.
 func treeGeneratorName(f *meaning.File) string {
 	if !f.Generated {
 		return ""
@@ -244,7 +243,7 @@ func treeGeneratorName(f *meaning.File) string {
 	return generatorIn(header)
 }
 
-// treeImportAlias is importAlias over the shared tree.
+// treeImportAlias is the import's alias, or else the last path element.
 func treeImportAlias(imp *meaning.Import) string {
 	if imp.Alias && imp.Name != "_" && imp.Name != "." {
 		return imp.Name
@@ -252,7 +251,8 @@ func treeImportAlias(imp *meaning.Import) string {
 	return imp.Path[strings.LastIndex(imp.Path, "/")+1:]
 }
 
-// treeImportName is importName over the shared tree.
+// treeImportName is the name a file uses for an import: its alias, or else the
+// last path element, skipping a major version suffix such as /v2.
 func treeImportName(imp *meaning.Import) string {
 	if imp.Alias {
 		return treeImportAlias(imp)

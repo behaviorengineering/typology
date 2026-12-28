@@ -1,10 +1,10 @@
 package sourceindex
 
 import (
-	"go/parser"
-	"go/token"
 	"reflect"
 	"testing"
+
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 const testRuntimePath = "example.com/app/internal/runtime"
@@ -12,13 +12,13 @@ const testRuntimePath = "example.com/app/internal/runtime"
 func importUsesOf(t *testing.T, local map[string]string, srcs ...string) map[string]ImportUse {
 	t.Helper()
 	s := newImportUseShapes()
-	fset := token.NewFileSet()
-	for i, src := range srcs {
-		f, err := parser.ParseFile(fset, "file"+string(rune('a'+i))+".go", src, parser.ParseComments)
+	reader := meaning.NewGoReader()
+	for _, src := range srcs {
+		f, err := reader.Read([]byte(src))
 		if err != nil {
 			t.Fatal(err)
 		}
-		s.add(f)
+		s.trees = append(s.trees, f)
 	}
 	return s.result(local)
 }

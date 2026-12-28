@@ -120,9 +120,9 @@ Majordomo gates do not parse fences.
 
 | Language | Root markers | Parser |
 |---|---|---|
-| Go | `go.mod` / `go.work` | `go/parser` + `go list` |
+| Go | `go.mod` / `go.work` | Pure-Go gotreesitter v0.58.0, Go grammar, + `go list`; `go/parser` for files over 512 KiB and the few the grammar cannot read |
 | Python | `pyproject.toml`, `setup.cfg`, `setup.py` | Pure-Go [gopapy](https://github.com/tamnd/gopapy) (no CPython) |
-| TypeScript | `package.json`, `tsconfig.json` | Pure-Go [gotreesitter](https://github.com/odvcencio/gotreesitter) v0.58.0, TypeScript and TSX grammars only |
+| TypeScript | `package.json`, `tsconfig.json` | Pure-Go [gotreesitter](https://github.com/odvcencio/gotreesitter) v0.58.0, TypeScript and TSX grammars |
 
 Harvests feed the same role classifier and writers. Mixed repos merge packages
 into one topology. A `package.json` without `.ts` / `.tsx` sources is ignored
