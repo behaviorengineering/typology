@@ -75,6 +75,9 @@ type PackageEvidence struct {
 	// CommandSigns are what a Go package's bodies do to define or run commands,
 	// nil when they were not read.
 	CommandSigns *CommandSigns `json:"commandSigns,omitempty"`
+	// ConfigSigns are what a Go package's bodies do with settings, or nil when
+	// they were not read.
+	ConfigSigns *ConfigSigns `json:"configSigns,omitempty"`
 	// DefaultExportsBehaviour marks a TypeScript package with a file whose
 	// default export is a function, a class or a component.
 	DefaultExportsBehaviour bool `json:"defaultExportsBehaviour,omitempty"`

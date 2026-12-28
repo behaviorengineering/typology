@@ -412,7 +412,7 @@ func markReviews(nodes []Node, edges []Edge) {
 // package's code does not settle it.
 func isReviewable(role string) bool {
 	switch role {
-	case sourceindex.RoleDTO, sourceindex.RoleHTTPSurface, sourceindex.RoleAdapter, sourceindex.RoleCLI:
+	case sourceindex.RoleDTO, sourceindex.RoleHTTPSurface, sourceindex.RoleAdapter, sourceindex.RoleCLI, sourceindex.RoleConfig:
 		return true
 	}
 	return false
