@@ -26,8 +26,8 @@ func TestFindCableBoardSrcExplicit(t *testing.T) {
 	}
 }
 
+// Not parallel: t.Chdir moves the working folder of the whole test process.
 func TestFindCableBoardSrcFromProvidersLayout(t *testing.T) {
-	t.Parallel()
 	root := t.TempDir()
 	src := filepath.Join(root, "providers", "typology", "pkg", "viewer", "cable-board")
 	if err := os.MkdirAll(src, 0o755); err != nil {
@@ -36,14 +36,7 @@ func TestFindCableBoardSrcFromProvidersLayout(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(src, "package.json"), []byte(`{"name":"x"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cwd, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.Chdir(cwd) })
-	if err := os.Chdir(root); err != nil {
-		t.Fatal(err)
-	}
+	t.Chdir(root)
 	got, err := findCableBoardSrc("")
 	if err != nil {
 		t.Fatalf("find: %v", err)
