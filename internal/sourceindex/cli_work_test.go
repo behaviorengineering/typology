@@ -1,12 +1,8 @@
 package sourceindex_test
 
 import (
-	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/behaviorengineering/typology/internal/discover"
-	"github.com/behaviorengineering/typology/internal/sourceindex"
 )
 
 // A Go package is a cli when building commands is part of its work, not when
@@ -31,27 +27,10 @@ func TestShape_goCommandSigns(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			root := t.TempDir()
-			mustWriteTS(t, filepath.Join(root, "go.mod"), "module example.com/mill\n\ngo 1.22\n")
-			mustWriteTS(t, filepath.Join(root, "pkg", "pkg.go"), "package pkg\n\n"+tc.src)
-			idx, err := sourceindex.Build(root)
-			if err != nil {
-				t.Fatal(err)
+			n := goPackageNode(t, tc.src)
+			if n.Role != tc.role || n.CandidateRole != tc.candidate {
+				t.Errorf("role = %q, candidate = %q, want %q and %q; evidence %v", n.Role, n.CandidateRole, tc.role, tc.candidate, n.Evidence)
 			}
-			graph, err := discover.ImportGraph(root)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, n := range sourceindex.BuildRoleTopology(idx, graph).Packages {
-				if n.Path != "pkg" {
-					continue
-				}
-				if n.Role != tc.role || n.CandidateRole != tc.candidate {
-					t.Errorf("role = %q, candidate = %q, want %q and %q; evidence %v", n.Role, n.CandidateRole, tc.role, tc.candidate, n.Evidence)
-				}
-				return
-			}
-			t.Error("package missing")
 		})
 	}
 }

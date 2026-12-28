@@ -174,21 +174,11 @@ func treeCommand(s *CommandSigns, f *meaning.File) {
 	}
 	groups := map[meaning.Span]int{} // statement -> commands built in it
 	for _, decl := range f.Decls {
-		builds := treeCommandBuilds(decl)
 		switch d := decl.(type) {
 		case *meaning.ValueDef:
-			groups[d.Statement] += builds
+			groups[d.Statement] += treeCommandBuilds(d)
 		case *meaning.Func:
-			if d.Body == nil {
-				continue
-			}
-			runs := d.Receiver != nil && runsCommand(d.Name, treeSignature(d.Signature))
-			if runs {
-				s.Runs++
-			}
-			s.addCode(d.Lines(), builds, runs || slices.ContainsFunc(d.Params, func(p *meaning.Param) bool {
-				return !p.Rest && isCommandParam(treePlainImported(treeDeref(p.Type)))
-			}))
+			treeCommandFunc(s, d)
 		}
 	}
 	for statement, builds := range groups {
@@ -196,6 +186,19 @@ func treeCommand(s *CommandSigns, f *meaning.File) {
 			s.addCode(statement.Lines(), builds, true)
 		}
 	}
+}
+
+func treeCommandFunc(s *CommandSigns, fn *meaning.Func) {
+	if fn.Body == nil {
+		return
+	}
+	runs := fn.Receiver != nil && runsCommand(fn.Name, treeSignature(fn.Signature))
+	if runs {
+		s.Runs++
+	}
+	s.addCode(fn.Lines(), treeCommandBuilds(fn), runs || slices.ContainsFunc(fn.Params, func(p *meaning.Param) bool {
+		return !p.Rest && isCommandParam(treePlainImported(treeDeref(p.Type)))
+	}))
 }
 
 func treeCommandBuilds(root meaning.Node) int {

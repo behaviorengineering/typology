@@ -33,27 +33,34 @@ func TestShape_goAdapterSigns(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			root := t.TempDir()
-			mustWriteTS(t, filepath.Join(root, "go.mod"), "module example.com/mill\n\ngo 1.22\n")
-			mustWriteTS(t, filepath.Join(root, "pkg", "pkg.go"), "package pkg\n\n"+tc.src)
-			idx, err := sourceindex.Build(root)
-			if err != nil {
-				t.Fatal(err)
+			n := goPackageNode(t, tc.src)
+			if tc.role == "" && n.Role == "adapter" || tc.role != "" && n.Role != tc.role || n.CandidateRole != tc.candidate {
+				t.Errorf("role = %q, candidate = %q, want %q and %q; evidence %v", n.Role, n.CandidateRole, tc.role, tc.candidate, n.Evidence)
 			}
-			graph, err := discover.ImportGraph(root)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, n := range sourceindex.BuildRoleTopology(idx, graph).Packages {
-				if n.Path != "pkg" {
-					continue
-				}
-				if tc.role == "" && n.Role == "adapter" || tc.role != "" && n.Role != tc.role || n.CandidateRole != tc.candidate {
-					t.Errorf("role = %q, candidate = %q, want %q and %q; evidence %v", n.Role, n.CandidateRole, tc.role, tc.candidate, n.Evidence)
-				}
-				return
-			}
-			t.Error("package missing")
 		})
 	}
+}
+
+// goPackageNode classifies a module with one package, whose file has src after
+// its package clause.
+func goPackageNode(t *testing.T, src string) sourceindex.RoleNode {
+	t.Helper()
+	root := t.TempDir()
+	mustWriteTS(t, filepath.Join(root, "go.mod"), "module example.com/mill\n\ngo 1.22\n")
+	mustWriteTS(t, filepath.Join(root, "pkg", "pkg.go"), "package pkg\n\n"+src)
+	idx, err := sourceindex.Build(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	graph, err := discover.ImportGraph(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range sourceindex.BuildRoleTopology(idx, graph).Packages {
+		if n.Path == "pkg" {
+			return n
+		}
+	}
+	t.Fatal("package missing")
+	return sourceindex.RoleNode{}
 }
