@@ -52,7 +52,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `load_save_exports` | Config load/save surface |
 | `exports_client_surface` | Thin external adapter |
 | `starts_goroutine` / `uses_channel` / `takes_context` / `calls:<package>.<name>` | Signs of real work in a Go package that otherwise looks like `dto` |
-| `handles_requests:<n>` / `weak_serving_calls:<n>` | Traces of serving in a Go package that otherwise only looks like a server |
+| `binds_routes:<n>` / `starts_listeners:<n>` / `handles_requests:<n>` / `weak_serving_calls:<n>` | Traces of serving in a Go package that otherwise only looks like a server |
 | `calls_out:<n>` / `mentions_http_client:<n>` / `uses_sdk:<n>` | Traces of reaching another system in a Go package that exports a client or a `New` function |
 | `builds_commands:<n>` | Commands that a Go package builds with a command-line library, plus its `Run(args []string) int` methods |
 | `reads_settings:<n>` | Places where a Go package takes settings from the environment, flags, a settings library or a decoded file |
@@ -70,21 +70,28 @@ if they were `dto`: read their code to settle the role.
 ## Go `server` roles
 
 HTTP names, embedded files and generated stubs also appear in shared code, so
-they do not make a Go package a `server`. Its hand-written code must bind a
-route path, register a gRPC service, build a Connect handler or start a
-listener, or at least half of its function lines must be request handlers. A
-call on a known router binds a route even when its path is not in sight.
+they do not make a Go package a `server`. Its hand-written code must do one of
+these:
+
+- register a gRPC service or build a Connect handler;
+- bind a route path or start a listener, with at least 20% of its function lines
+  in functions that serve requests;
+- handle requests in at least half of its function lines.
+
+A call on a known router binds a route even when its path is not in sight. A
+package whose every route is a metrics, profiling, health or version page is
+support code, not a `server`. If it also starts a listener, it is doubtful.
 
 Some code only looks as if it receives requests, and does not count: middleware,
 meaning a function or a struct that is given a handler and hands requests on to
 it; a file that starts an `httptest` server; and a function that offers another
 package's `Register...` function under the same name.
 
-A package with a weaker trace, such as one handler or a route call without a
-path or a known router in sight, is published as `role: unknown` and
-`candidate_role: server`, and `needsReview` marks it in the same way as a
-doubtful `dto`. A package with no trace gets the role its other evidence
-supports.
+A package with a weaker trace, such as a sign-in callback inside a client, one
+handler, or a route call without a path or a known router in sight, is published
+as `role: unknown` and `candidate_role: server`, and `needsReview` marks it in
+the same way as a doubtful `dto`. A package with no trace gets the role its
+other evidence supports.
 
 ## Go `adapter` roles
 
