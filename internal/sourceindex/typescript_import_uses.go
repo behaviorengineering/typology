@@ -3,26 +3,14 @@ package sourceindex
 import (
 	"strings"
 
-	gts "github.com/odvcencio/gotreesitter"
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
-// tsDefaultExport is the name a default import brings in.
-const tsDefaultExport = "default"
+// tsAllNames is the name of an import or export that takes every name.
+const tsAllNames = "*"
 
-// Tree-sitter node types the import reader matches.
-const (
-	tsExportStatement      = "export_statement"
-	tsPublicField          = "public_field_definition"
-	tsTypeIdentifier       = "type_identifier"
-	tsNestedTypeIdentifier = "nested_type_identifier"
-	tsMemberExpression     = "member_expression"
-	tsOptionalMember       = "optional_member_expression"
-	tsImportStatement      = "import_statement"
-)
-
-// tsTypeKeyword is the anonymous child that marks import type, export type
-// and type on one specifier.
-const tsTypeKeyword = "type"
+// tsThisName is the name of the object a method runs on.
+const tsThisName = "this"
 
 // tsBinding is one local name an import statement binds in a file.
 type tsBinding struct {
@@ -44,8 +32,6 @@ type tsImportedType struct {
 
 // tsFileUses reads what one file uses from each of its imports.
 type tsFileUses struct {
-	lang     *gts.Language
-	src      []byte
 	uses     map[string]*specUse
 	bindings map[string]*tsBinding
 	// locals and thisFields map parameters, variables and class fields to
@@ -54,30 +40,32 @@ type tsFileUses struct {
 	thisFields map[string]tsImportedType
 }
 
-// collectTSImportUses adds what the file at root uses from each import
-// specifier to uses. It reads static import statements and re-export
-// statements such as export { Runtime } from './runtime'. Names come from the syntax alone, so a local declaration that
-// shadows an import still counts as a use of it.
-func collectTSImportUses(root *gts.Node, lang *gts.Language, src []byte, uses map[string]*specUse) {
-	if root == nil {
-		return
-	}
+// collectTSImportUses adds what one file uses from each import specifier to
+// uses. It reads static import statements and re-export statements such as
+// export { Runtime } from './runtime'. Names go by spelling, so a use of a local
+// variable that shadows an import still counts as a use of the import.
+func collectTSImportUses(file *meaning.File, uses map[string]*specUse) {
 	f := &tsFileUses{
-		lang:       lang,
-		src:        src,
 		uses:       uses,
 		bindings:   map[string]*tsBinding{},
 		locals:     map[string]tsImportedType{},
 		thisFields: map[string]tsImportedType{},
 	}
-	for i := 0; i < root.NamedChildCount(); i++ {
-		f.readStatement(root.NamedChild(i))
+	for _, decl := range file.Decls {
+		switch v := decl.(type) {
+		case *meaning.Import:
+			f.readImport(v)
+		case *meaning.Export:
+			f.readExport(v)
+		}
 	}
 	if len(f.bindings) == 0 {
 		return
 	}
-	f.noteTypedDeclarations(root)
-	f.walk(root, false)
+	for _, decl := range file.Decls {
+		meaning.Walk(decl, f.noteTypedDeclaration)
+	}
+	f.walkAll(file.Decls, false)
 	for _, b := range f.bindings {
 		if b.namespace {
 			continue
@@ -102,276 +90,244 @@ func (f *tsFileUses) use(spec string) *specUse {
 	return u
 }
 
-// readStatement records the bindings of a top-level import statement, and
-// the names a re-export statement brings in.
-func (f *tsFileUses) readStatement(n *gts.Node) {
-	if n == nil {
+// readImport records the names an import statement binds.
+func (f *tsFileUses) readImport(imp *meaning.Import) {
+	if imp.Path == "" {
 		return
 	}
-	typ := n.Type(f.lang)
-	if typ != "import_statement" && typ != "export_statement" {
+	f.use(imp.Path)
+	if imp.Name != "" {
+		f.bindings[imp.Name] = &tsBinding{spec: imp.Path, namespace: true, typeOnly: imp.TypesOnly}
+	}
+	for _, m := range imp.Members {
+		f.bindings[m.Local] = &tsBinding{spec: imp.Path, name: m.Name, typeOnly: imp.TypesOnly || m.TypeOnly}
+	}
+}
+
+// readExport records the names a re-export statement brings in.
+func (f *tsFileUses) readExport(e *meaning.Export) {
+	if e.From == nil || e.From.Path == "" {
 		return
 	}
-	srcNode := n.ChildByFieldName("source", f.lang)
-	if srcNode == nil {
-		return
-	}
-	spec := unquoteTSString(srcNode.Text(f.src))
-	if spec == "" {
-		return
-	}
-	u := f.use(spec)
-	typeOnly := hasTSAnonChild(n, f.lang, tsTypeKeyword)
-	for i := 0; i < n.NamedChildCount(); i++ {
-		child := n.NamedChild(i)
-		switch child.Type(f.lang) {
-		case "import_clause":
-			f.readImportClause(child, spec, typeOnly)
-		case "export_clause":
-			for j := 0; j < child.NamedChildCount(); j++ {
-				es := child.NamedChild(j)
-				name := tsFieldName(es, f.lang, f.src)
-				if es.Type(f.lang) != "export_specifier" || name == "" {
-					continue
-				}
-				u.names[name] = struct{}{}
-				if typeOnly || hasTSAnonChild(es, f.lang, tsTypeKeyword) {
-					u.types[name] = struct{}{}
-				} else {
-					u.values[name] = struct{}{}
-				}
-			}
+	u := f.use(e.From.Path)
+	for _, m := range e.From.Members {
+		if m.Name == tsAllNames {
+			continue
+		}
+		u.names[m.Name] = struct{}{}
+		if e.From.TypesOnly || m.TypeOnly {
+			u.types[m.Name] = struct{}{}
+		} else {
+			u.values[m.Name] = struct{}{}
 		}
 	}
 }
 
-func (f *tsFileUses) readImportClause(clause *gts.Node, spec string, typeOnly bool) {
-	for i := 0; i < clause.NamedChildCount(); i++ {
-		child := clause.NamedChild(i)
-		switch child.Type(f.lang) {
-		case tsIdentifierNode:
-			f.bindings[child.Text(f.src)] = &tsBinding{spec: spec, name: tsDefaultExport, typeOnly: typeOnly}
-		case "namespace_import":
-			for j := 0; j < child.NamedChildCount(); j++ {
-				if id := child.NamedChild(j); id.Type(f.lang) == tsIdentifierNode {
-					f.bindings[id.Text(f.src)] = &tsBinding{spec: spec, namespace: true, typeOnly: typeOnly}
-				}
-			}
-		case "named_imports":
-			for j := 0; j < child.NamedChildCount(); j++ {
-				is := child.NamedChild(j)
-				if is.Type(f.lang) != "import_specifier" {
-					continue
-				}
-				name := tsFieldName(is, f.lang, f.src)
-				if name == "" {
-					continue
-				}
-				local := name
-				if alias := is.ChildByFieldName("alias", f.lang); alias != nil {
-					local = alias.Text(f.src)
-				}
-				f.bindings[local] = &tsBinding{
-					spec:     spec,
-					name:     name,
-					typeOnly: typeOnly || hasTSAnonChild(is, f.lang, tsTypeKeyword),
-				}
-			}
+// noteTypedDeclaration records parameters, variables and class fields
+// declared with an imported type, such as rt: Runtime. A constructor parameter
+// can also be a class field, read as this.rt.
+func (f *tsFileUses) noteTypedDeclaration(n meaning.Node) bool {
+	switch v := n.(type) {
+	case *meaning.Param:
+		t, ok := f.importedType(v.Type)
+		if !ok || v.Rest {
+			break
 		}
-	}
-}
-
-// noteTypedDeclarations records parameters, variables and class fields
-// declared with an imported type, such as rt: Runtime. A parameter with an
-// accessibility modifier or readonly is also a class field, read as this.rt.
-func (f *tsFileUses) noteTypedDeclarations(n *gts.Node) {
-	if n == nil {
-		return
-	}
-	switch n.Type(f.lang) {
-	case "required_parameter", "optional_parameter":
-		pattern := n.ChildByFieldName("pattern", f.lang)
-		if t, ok := f.importedType(n.ChildByFieldName("type", f.lang)); ok && pattern != nil && pattern.Type(f.lang) == tsIdentifierNode {
-			name := pattern.Text(f.src)
+		for _, name := range v.Names {
+			if name == tsThisName {
+				continue
+			}
 			f.locals[name] = t
-			if isTSParameterProperty(n, f.lang) {
+			if v.Keeps {
 				f.thisFields[name] = t
 			}
 		}
-	case tsVariableDeclarator:
-		name := n.ChildByFieldName("name", f.lang)
-		if t, ok := f.importedType(n.ChildByFieldName("type", f.lang)); ok && name != nil && name.Type(f.lang) == tsIdentifierNode {
-			f.locals[name.Text(f.src)] = t
+	case *meaning.Assign:
+		if name, ok := tsDeclaredName(v); ok {
+			if t, ok := f.importedType(v.Type); ok {
+				f.locals[name] = t
+			}
 		}
-	case tsPublicField:
-		if t, ok := f.importedType(n.ChildByFieldName("type", f.lang)); ok {
-			if name := tsFieldName(n, f.lang, f.src); name != "" {
-				f.thisFields[name] = t
+	case *meaning.TypeDef:
+		if v.Body == nil {
+			break
+		}
+		for _, member := range v.Body.Inner {
+			field, ok := member.(*meaning.Field)
+			if !ok {
+				continue
+			}
+			if t, ok := f.importedType(field.Type); ok {
+				for _, name := range field.Names {
+					f.thisFields[name] = t
+				}
 			}
 		}
 	}
-	for i := 0; i < n.NamedChildCount(); i++ {
-		f.noteTypedDeclarations(n.NamedChild(i))
-	}
+	return true
 }
 
-// importedType reports the imported type a type annotation names: Runtime,
+// importedType reports the imported type a written type names: Runtime,
 // Runtime<T> or rt.Runtime.
-func (f *tsFileUses) importedType(n *gts.Node) (tsImportedType, bool) {
-	for n != nil {
-		switch n.Type(f.lang) {
-		case "type_annotation":
-			n = n.NamedChild(0)
-		case "generic_type":
-			n = n.ChildByFieldName("name", f.lang)
-		case tsTypeIdentifier:
-			b, ok := f.bindings[n.Text(f.src)]
-			if !ok || b.namespace {
-				return tsImportedType{}, false
-			}
-			return tsImportedType{spec: b.spec, name: b.name}, true
-		case tsNestedTypeIdentifier:
-			return f.namespaceMember(n)
-		default:
-			return tsImportedType{}, false
-		}
+func (f *tsFileUses) importedType(n meaning.Node) (tsImportedType, bool) {
+	t, ok := n.(*meaning.Type)
+	if !ok || t.Form != meaning.FormNamed {
+		return tsImportedType{}, false
 	}
-	return tsImportedType{}, false
+	name := t.Name
+	if t.Package != nil {
+		name = t.Package.Text
+	}
+	b, ok := f.bindings[name]
+	if !ok || b.namespace != (t.Package != nil) {
+		return tsImportedType{}, false
+	}
+	if b.namespace {
+		return tsImportedType{spec: b.spec, name: t.Name}, true
+	}
+	return tsImportedType{spec: b.spec, name: b.name}, true
 }
 
-// namespaceMember reports rt.Runtime in a type, where rt is a namespace import.
-func (f *tsFileUses) namespaceMember(n *gts.Node) (tsImportedType, bool) {
-	module := n.ChildByFieldName("module", f.lang)
-	name := n.ChildByFieldName("name", f.lang)
-	if module == nil || name == nil || module.Type(f.lang) != tsIdentifierNode {
-		return tsImportedType{}, false
+func (f *tsFileUses) walkAll(list []meaning.Node, inTypeOf bool) {
+	for _, n := range list {
+		f.walk(n, inTypeOf)
 	}
-	b, ok := f.bindings[module.Text(f.src)]
-	if !ok || !b.namespace {
-		return tsImportedType{}, false
-	}
-	return tsImportedType{spec: b.spec, name: name.Text(f.src)}, true
 }
 
 // walk marks each binding the file uses as a value or as a type, and
-// records the members read on imported names. The flag inTypeQuery is set
+// records the members read on imported names. The flag inTypeOf is set
 // inside typeof in a type position, where a value name is used as a type.
-func (f *tsFileUses) walk(n *gts.Node, inTypeQuery bool) {
-	if n == nil {
+func (f *tsFileUses) walk(n meaning.Node, inTypeOf bool) {
+	switch v := n.(type) {
+	case nil:
+		return
+	case *meaning.Export:
+		if v.From != nil {
+			return
+		}
+		for _, m := range v.Members {
+			f.noteName(m.Name, inTypeOf)
+		}
+	case *meaning.Type:
+		f.noteType(v)
+		inTypeOf = inTypeOf || v.Form == meaning.FormOf
+	case *meaning.Name:
+		f.noteName(v.Text, inTypeOf)
+	case *meaning.Member:
+		f.readMember(v, inTypeOf)
+	case *meaning.Param:
+		f.walkAll(v.Decorators, inTypeOf)
+		f.walkDeclared(v.Pattern, inTypeOf)
+		f.walk(v.Type, inTypeOf)
+		f.walk(v.Default, inTypeOf)
+		return
+	case *meaning.Assign:
+		if v.Declares {
+			for _, target := range v.Targets {
+				f.walkDeclared(target, inTypeOf)
+			}
+			f.walk(v.Type, inTypeOf)
+			f.walkAll(v.Values, inTypeOf)
+			return
+		}
+	}
+	f.walkAll(n.Parts(), inTypeOf)
+}
+
+// walkDeclared walks what a declaration takes a value apart into. The names it
+// declares are no use of an import, but a default value or a computed key can be.
+func (f *tsFileUses) walkDeclared(n meaning.Node, inTypeOf bool) {
+	switch v := n.(type) {
+	case nil, *meaning.Name:
+	case *meaning.Collection:
+		for _, item := range v.Items {
+			f.walkDeclared(item, inTypeOf)
+		}
+	case *meaning.Pair:
+		f.walk(v.Key, inTypeOf)
+		f.walkDeclared(v.Value, inTypeOf)
+	case *meaning.Spread:
+		f.walkDeclared(v.Of, inTypeOf)
+	case *meaning.Assign:
+		for _, target := range v.Targets {
+			f.walkDeclared(target, inTypeOf)
+		}
+		f.walkAll(v.Values, inTypeOf)
+	default:
+		f.walk(n, inTypeOf)
+	}
+}
+
+func (f *tsFileUses) noteName(name string, inTypeOf bool) {
+	b, ok := f.bindings[name]
+	switch {
+	case !ok || b.namespace:
+	case inTypeOf:
+		b.typed = true
+	default:
+		b.value = true
+	}
+}
+
+// noteType records a type mentioned by name.
+func (f *tsFileUses) noteType(t *meaning.Type) {
+	if t.Form != meaning.FormNamed {
 		return
 	}
-	switch n.Type(f.lang) {
-	case tsImportStatement:
-		return
-	case tsExportStatement:
-		if n.ChildByFieldName("source", f.lang) != nil {
-			return
-		}
-	case "type_query":
-		inTypeQuery = true
-	case tsNestedTypeIdentifier:
-		if t, ok := f.namespaceMember(n); ok {
-			u := f.use(t.spec)
-			u.names[t.name] = struct{}{}
-			u.types[t.name] = struct{}{}
-			return
-		}
-		// A named import such as an enum, in Season.Spring, is a type use.
-		if module := n.ChildByFieldName("module", f.lang); module != nil && module.Type(f.lang) == tsIdentifierNode {
-			if b, ok := f.bindings[module.Text(f.src)]; ok && !b.namespace {
-				b.typed = true
-				return
-			}
-		}
-	case tsTypeIdentifier:
-		if b, ok := f.bindings[n.Text(f.src)]; ok && !b.namespace {
+	if t.Package == nil {
+		if b, ok := f.bindings[t.Name]; ok && !b.namespace {
 			b.typed = true
 		}
-	case tsIdentifierNode, "shorthand_property_identifier":
-		if b, ok := f.bindings[n.Text(f.src)]; ok && !b.namespace {
-			if inTypeQuery {
-				b.typed = true
-			} else {
-				b.value = true
-			}
-		}
-	case tsMemberExpression:
-		f.readMember(n, inTypeQuery)
+		return
 	}
-	for i := 0; i < n.NamedChildCount(); i++ {
-		f.walk(n.NamedChild(i), inTypeQuery)
+	if imported, ok := f.importedType(t); ok {
+		u := f.use(imported.spec)
+		u.names[imported.name] = struct{}{}
+		u.types[imported.name] = struct{}{}
+		return
 	}
+	// A named import such as an enum, in Season.Spring, is a type use. In
+	// Season.Spring.Month it still counts as a value.
+	first, _, deep := strings.Cut(t.Package.Text, ".")
+	f.noteName(first, !deep)
 }
 
 // readMember records obj.member where obj is an imported name, a member of
 // a namespace import, or a parameter, variable or this field of an
 // imported type.
-func (f *tsFileUses) readMember(n *gts.Node, inTypeQuery bool) {
-	obj := n.ChildByFieldName("object", f.lang)
-	prop := n.ChildByFieldName("property", f.lang)
-	if obj == nil || prop == nil {
-		return
-	}
-	member := prop.Text(f.src)
-	switch obj.Type(f.lang) {
-	case tsIdentifierNode:
-		name := obj.Text(f.src)
-		if b, ok := f.bindings[name]; ok {
+func (f *tsFileUses) readMember(m *meaning.Member, inTypeOf bool) {
+	switch of := m.Of.(type) {
+	case *meaning.Name:
+		if b, ok := f.bindings[of.Text]; ok {
 			u := f.use(b.spec)
 			if !b.namespace {
-				u.addField(b.name, member)
+				u.addField(b.name, m.Name)
 				return
 			}
-			u.names[member] = struct{}{}
-			if inTypeQuery {
-				u.types[member] = struct{}{}
+			u.names[m.Name] = struct{}{}
+			if inTypeOf {
+				u.types[m.Name] = struct{}{}
 			} else {
-				u.values[member] = struct{}{}
+				u.values[m.Name] = struct{}{}
 			}
 			return
 		}
-		if t, ok := f.locals[name]; ok {
-			f.use(t.spec).addField(t.name, member)
+		if t, ok := f.locals[of.Text]; ok {
+			f.use(t.spec).addField(t.name, m.Name)
 		}
-	case tsMemberExpression:
-		inner := obj.ChildByFieldName("object", f.lang)
-		innerProp := obj.ChildByFieldName("property", f.lang)
-		if inner == nil || innerProp == nil {
+	case *meaning.Member:
+		inner, ok := of.Of.(*meaning.Name)
+		if !ok {
 			return
 		}
-		field := innerProp.Text(f.src)
-		switch inner.Type(f.lang) {
-		case tsIdentifierNode:
-			if b, ok := f.bindings[inner.Text(f.src)]; ok && b.namespace {
-				f.use(b.spec).addField(field, member)
+		if inner.Text == tsThisName {
+			if t, ok := f.thisFields[of.Name]; ok {
+				f.use(t.spec).addField(t.name, m.Name)
 			}
-		case "this":
-			if t, ok := f.thisFields[field]; ok {
-				f.use(t.spec).addField(t.name, member)
-			}
+			return
+		}
+		if b, ok := f.bindings[inner.Text]; ok && b.namespace {
+			f.use(b.spec).addField(of.Name, m.Name)
 		}
 	}
-}
-
-// isTSParameterProperty reports a constructor parameter that is also a class
-// field: one with public, private, protected or readonly.
-func isTSParameterProperty(n *gts.Node, lang *gts.Language) bool {
-	for i := 0; i < n.ChildCount(); i++ {
-		switch n.Child(i).Type(lang) {
-		case "accessibility_modifier", "readonly":
-			return true
-		}
-	}
-	return false
-}
-
-// hasTSAnonChild reports a direct unnamed child token such as type.
-func hasTSAnonChild(n *gts.Node, lang *gts.Language, token string) bool {
-	for i := 0; i < n.ChildCount(); i++ {
-		child := n.Child(i)
-		if !child.IsNamed() && strings.TrimSpace(child.Type(lang)) == token {
-			return true
-		}
-	}
-	return false
 }

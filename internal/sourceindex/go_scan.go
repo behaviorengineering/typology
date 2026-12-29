@@ -274,11 +274,11 @@ func (s *goScan) addMethod(recv, name, body string, sig goSignature, names goFil
 	s.addHTTPSignature(sig, names.http)
 }
 
-// goMainName names both a program's package and the function that starts it.
-const goMainName = "main"
+// mainName names the function that starts a program, and in Go its package too.
+const mainName = "main"
 
 func (s *goScan) addFunc(name, body string, sig goSignature, names goFileNames) {
-	if name == goMainName && s.ev.Name == goMainName {
+	if name == mainName && s.ev.Name == mainName {
 		s.ev.HasMain = true
 	}
 	symbol := SymbolBody{Name: name, Kind: symbolBodyFunc, Source: truncateBody(body)}

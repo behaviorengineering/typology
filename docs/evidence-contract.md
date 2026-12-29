@@ -10,7 +10,7 @@ gates. Harvest is per language; file names and YAML fields stay stable.
 | `tmp/typology/package_roles.yaml` | Observed roles and labeled import edges |
 | `tmp/typology/package_contracts.md` | Public-contract summary for LLMs |
 | `tmp/typology/package_rlm_context.md` | Progressive AST context (bodies fenced per language) |
-| `tmp/typology/package_symbols.json` | TypeScript symbol facts (inject, implements, member access) |
+| `tmp/typology/package_symbols.json` | TypeScript symbol facts (inject, implements, member access). A JSX element such as `<Menu.Item>` counts once, not once per tag |
 
 Majordomo copies these under `evidence/typology/`.
 
@@ -153,7 +153,7 @@ Majordomo gates do not parse fences.
 |---|---|---|
 | Go | `go.mod` / `go.work` | Pure-Go gotreesitter v0.58.0, Go grammar, + `go list`; `go/parser` for files over 512 KiB and the few the grammar cannot read |
 | Python | `pyproject.toml`, `setup.cfg`, `setup.py` | Pure-Go gotreesitter v0.58.0, Python grammar (no CPython). A file the grammar cannot read in full, such as one with a `lazy import` from Python 3.15, counts as a parse failure |
-| TypeScript | `package.json`, `tsconfig.json` | Pure-Go [gotreesitter](https://github.com/odvcencio/gotreesitter) v0.58.0, TypeScript and TSX grammars |
+| TypeScript | `package.json`, `tsconfig.json` | Pure-Go [gotreesitter](https://github.com/odvcencio/gotreesitter) v0.58.0, TypeScript and TSX grammars. A file with a syntax error still gives the evidence the grammar could read |
 
 Harvests feed the same role classifier and writers. Mixed repos merge packages
 into one topology. A `package.json` without `.ts` / `.tsx` sources is ignored

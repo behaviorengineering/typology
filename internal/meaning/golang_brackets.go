@@ -14,7 +14,7 @@ func (l *goLowering) value(n *gts.Node) Node {
 		return &Group{}
 	}
 	switch n.Type(l.lang) {
-	case "type_identifier":
+	case grammarTypeName:
 		return &Name{Span: l.span(n), Text: l.text(n)}
 	case "qualified_type":
 		return l.member(n, l.field(n, "package"), l.field(n, "name"))
@@ -25,7 +25,7 @@ func (l *goLowering) value(n *gts.Node) Node {
 	case goGeneric:
 		parts := []*gts.Node{l.field(n, "type")}
 		return l.instance(n, append(parts, l.named(l.field(n, "type_arguments"))...))
-	case "parenthesized_type", "type_elem":
+	case grammarParensType, "type_elem":
 		if inner := l.named(n); len(inner) == 1 {
 			return l.value(inner[0])
 		}
@@ -36,7 +36,7 @@ func (l *goLowering) value(n *gts.Node) Node {
 // instance lowers x[y], or x[A, B], whose parts are x and what is in brackets.
 func (l *goLowering) instance(n *gts.Node, parts []*gts.Node) Node {
 	switch parts[0].Type(l.lang) {
-	case "map_type", "slice_type", "array_type", goChannel:
+	case "map_type", "slice_type", grammarArrayType, goChannel:
 		if t, ok := l.node(parts[0]).(*Type); ok {
 			l.giveTypeArgs(t, l.span(n), parts[1:])
 			return t
@@ -110,7 +110,7 @@ func (l *goLowering) asType(n *gts.Node) Node {
 		t.Name = l.text(l.field(n, "field"))
 		t.Package = &Name{Span: t.Span, Text: l.text(pkg), From: l.imports[l.text(pkg)]}
 		t.From = t.Package.From
-	case "unary_expression":
+	case grammarUnary:
 		target := l.asType(l.field(n, "operand"))
 		if target == nil || !l.hasToken(n, "*") {
 			return nil

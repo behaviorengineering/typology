@@ -8,6 +8,16 @@ const grammarComment = "comment"
 // grammarParens is what they call an expression in round brackets.
 const grammarParens = "parenthesized_expression"
 
+// Nodes that at least two grammars call the same.
+const (
+	grammarArrayType  = "array_type"
+	grammarIf         = "if_statement"
+	grammarParensType = "parenthesized_type"
+	grammarReturn     = "return_statement"
+	grammarTypeName   = "type_identifier"
+	grammarUnary      = "unary_expression"
+)
+
 // grammarSource reads the nodes a grammar made of one file.
 type grammarSource struct {
 	lang *gts.Language

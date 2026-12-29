@@ -6,10 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	gts "github.com/odvcencio/gotreesitter"
-	"github.com/odvcencio/gotreesitter/grammars/tsx"
-	"github.com/odvcencio/gotreesitter/grammars/typescript"
-
+	"github.com/behaviorengineering/typology/internal/meaning"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
 )
 
@@ -24,16 +21,11 @@ func TestScanTypeScriptPackage_fileBudgetFailClosed(t *testing.T) {
 	if err := os.WriteFile(path, []byte("export const n = 1234567890\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	tsLang := typescript.Language()
-	tsxLang := tsx.Language()
 	_, _, err := scanTypeScriptPackage(
 		context.Background(),
 		root,
 		typescriptPkg{RelPath: "src", AbsDir: src, Name: "src", Files: []string{"big.ts"}},
-		tsLang,
-		tsxLang,
-		gts.NewParser(tsLang),
-		gts.NewParser(tsxLang),
+		meaning.NewTypeScriptReader(),
 		false,
 		8,
 	)
