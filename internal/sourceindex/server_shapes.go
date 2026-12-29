@@ -28,6 +28,9 @@ type ownField struct{ owner, name string }
 type passingHandler struct {
 	to    []ownField
 	lines int
+	// serves sizes the function that holds the handler, or is zero when those
+	// lines are counted already.
+	serves int
 }
 
 func newServerShapes() *serverShapes {
@@ -76,6 +79,7 @@ func (s *serverShapes) result() *ServerSigns {
 		if answers {
 			s.signs.Handlers++
 			s.signs.HandlerLines += h.lines
+			s.signs.ServeLines += h.serves
 		}
 	}
 	s.passing = nil
@@ -141,6 +145,18 @@ func treeIsHandlerParam(n meaning.Node) bool {
 }
 
 func (s *serverShapes) addFunc(fn *meaning.Func) {
+	bound, handlers := s.signs.bound(), len(s.passing)
+	s.addServing(fn)
+	switch {
+	case s.signs.bound() > bound:
+		s.signs.ServeLines += fn.Lines()
+	case len(s.passing) > handlers:
+		s.passing[handlers].serves = fn.Lines()
+	}
+}
+
+// addServing counts what one function does to receive requests.
+func (s *serverShapes) addServing(fn *meaning.Func) {
 	handles, wraps := treeRequestParams(fn.Params)
 	if handles && !wraps {
 		s.addHandler(fn, fn.Body, fn.Lines())
@@ -160,7 +176,11 @@ func (s *serverShapes) addFunc(fn *meaning.Func) {
 			if name == fn.Name && fn.Receiver == nil && strings.HasPrefix(name, "Register") {
 				return true // offers another package's registration under its own name
 			}
+			routes := s.signs.Routes
 			s.signs.addNamedCall(name, method, len(v.Args), treeHasRoute(v) || treeOnRouter(v))
+			if s.signs.Routes > routes && isUpkeepRoute(treeRoutePath(v)) {
+				s.signs.Upkeep++
+			}
 		}
 		return true
 	})
@@ -181,6 +201,23 @@ func (s *serverShapes) addHandler(fn *meaning.Func, body *meaning.Group, lines i
 		})
 	}
 	s.passing = append(s.passing, h)
+}
+
+// treeRoutePath is the first text written in a route call's first two
+// arguments, or "" when none is in sight. A handler written in the call is not
+// searched.
+func treeRoutePath(call *meaning.Call) string {
+	path := ""
+	for _, arg := range call.Args[:min(len(call.Args), 2)] {
+		meaning.Walk(arg, func(n meaning.Node) bool {
+			if lit, ok := n.(*meaning.Literal); ok && lit.Kind == meaning.LiteralString && path == "" {
+				path = lit.Value
+			}
+			_, handler := n.(*meaning.Lambda)
+			return !handler && path == ""
+		})
+	}
+	return path
 }
 
 // treeReceiver names a method's type and the variable that holds it.

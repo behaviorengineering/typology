@@ -2,6 +2,7 @@ package sourceindex_test
 
 import (
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/behaviorengineering/typology/internal/discover"
@@ -14,6 +15,7 @@ func TestShape_goServerSigns(t *testing.T) {
 	t.Parallel()
 	const handler = "(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }"
 	const filler = "\nfunc Sum(xs []int) int {\n\tn := 0\n\tfor _, x := range xs {\n\t\tn += x\n\t}\n\treturn n\n}\n"
+	long := "func Long(n int) int {\n" + strings.Repeat("\tn++\n", 30) + "\treturn n\n}\n"
 	const http = "import \"net/http\"\n\n"
 	for name, tc := range map[string]struct {
 		src       string
@@ -21,7 +23,11 @@ func TestShape_goServerSigns(t *testing.T) {
 		candidate string
 	}{
 		"route":     {http + "func Handler() http.Handler {\n\tm := http.NewServeMux()\n\tm.HandleFunc(\"/a\", func" + handler + ")\n\treturn m\n}\n" + filler, "server", ""},
-		"listens":   {http + "func Handler() error { return http.ListenAndServe(\":80\", nil) }\n" + filler, "server", ""},
+		"listens":   {http + "func Handler() error {\n\treturn http.ListenAndServe(\":80\", nil)\n}\n" + filler, "server", ""},
+		"service":   {"import \"google.golang.org/grpc\"\n\ntype Server struct{}\n\nfunc Serve(s *grpc.Server, srv *Server) { pb.RegisterMillServer(s, srv) }\n" + long, "server", ""},
+		"callback":  {http + "func Handler() http.Handler {\n\tm := http.NewServeMux()\n\tm.HandleFunc(\"/a\", nil)\n\treturn m\n}\n" + long, "unknown", "server"},
+		"metrics":   {http + "func Handler(m *http.ServeMux) {\n\tm.Handle(\"/metrics\", nil)\n}\n", "", ""},
+		"start-up":  {http + "func Handler(m *http.ServeMux) error {\n\tm.Handle(\"/metrics\", nil)\n\treturn http.ListenAndServe(\":80\", m)\n}\n", "unknown", "server"},
 		"handlers":  {http + "type API struct{}\n\nfunc (API) ServeHTTP" + handler + "\n", "server", ""},
 		"trace":     {http + "type API struct{}\n\nfunc (API) ServeHTTP" + handler + "\n" + filler, "unknown", "server"},
 		"name only": {http + "type Handler interface{ Client() *http.Client }\n" + filler, "", ""},
