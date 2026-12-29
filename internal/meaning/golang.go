@@ -272,7 +272,7 @@ func (l *goLowering) statement(n *gts.Node) Node {
 	switch n.Type(l.lang) {
 	case "short_var_declaration", "assignment_statement", "range_clause", "receive_statement":
 		return l.assign(n)
-	case "return_statement":
+	case grammarReturn:
 		return &Return{Span: l.span(n), Values: l.nodes(n)}
 	case "expression_switch_statement", "type_switch_statement":
 		return l.branch(n)
@@ -286,7 +286,7 @@ func (l *goLowering) statement(n *gts.Node) Node {
 		return b
 	case "send_statement", "select_statement":
 		return &Channel{Span: l.span(n), Inner: l.nodes(n)}
-	case "unary_expression":
+	case grammarUnary:
 		return l.unary(n)
 	case "type_assertion_expression":
 		return &Assertion{Span: l.span(n), Value: l.optional(l.field(n, "operand")), Type: l.optional(l.field(n, "type"))}
@@ -304,7 +304,7 @@ func (l *goLowering) statement(n *gts.Node) Node {
 		return &Collection{Span: l.span(n), Items: l.nodes(n)}
 	case "keyed_element":
 		return &Pair{Span: l.span(n), Key: l.optional(l.field(n, "key")), Value: l.optional(l.field(n, "value"))}
-	case "block", "if_statement", "for_statement":
+	case "block", grammarIf, "for_statement":
 		g := l.group(n)
 		g.Scope = true
 		return g
@@ -530,7 +530,7 @@ func (l *goLowering) member(n, of, name *gts.Node) *Member {
 func (l *goLowering) typ(n *gts.Node) Node {
 	t := &Type{Span: l.span(n)}
 	switch n.Type(l.lang) {
-	case "type_identifier":
+	case grammarTypeName:
 		if l.text(n) == goNil { // a case of a type switch.
 			return l.literal(n, LiteralNull)
 		}
@@ -559,7 +559,7 @@ func (l *goLowering) typ(n *gts.Node) Node {
 	case "function_type":
 		sig := l.signature(n)
 		t.Inner = sig.appendTo(nil)
-	case "parenthesized_type", "type_elem", "type_constraint":
+	case grammarParensType, "type_elem", "type_constraint":
 		// One type inside is that type; several are a union.
 		if inner := l.named(n); len(inner) == 1 {
 			return l.node(inner[0])
@@ -572,7 +572,7 @@ func (l *goLowering) typ(n *gts.Node) Node {
 	case goChannel:
 		t.Inner = l.nodes(n)
 		l.settleArrow(t, l.field(n, "value"))
-	case "array_type", "implicit_length_array_type", "negated_type":
+	case grammarArrayType, "implicit_length_array_type", "negated_type":
 		t.Inner = l.nodes(n)
 	default:
 		return nil

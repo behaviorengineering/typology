@@ -182,7 +182,7 @@ func (l *pyLowering) statement(n *gts.Node) Node {
 		return l.asPattern(n)
 	case "for_in_clause":
 		return l.each(n)
-	case "return_statement":
+	case grammarReturn:
 		return &Return{Span: l.span(n), Values: l.nodes(n)}
 	case "global_statement", "nonlocal_statement":
 		o := &Outer{Span: l.span(n), Module: n.Type(l.lang) == "global_statement"}
@@ -190,7 +190,7 @@ func (l *pyLowering) statement(n *gts.Node) Node {
 			o.Names = append(o.Names, l.text(name))
 		}
 		return o
-	case "if_statement":
+	case grammarIf:
 		return l.condition(n)
 	case "match_statement":
 		return l.match(n)

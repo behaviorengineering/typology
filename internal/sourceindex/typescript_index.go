@@ -9,11 +9,9 @@ import (
 	"strings"
 
 	"github.com/behaviorengineering/typology/internal/gitignored"
+	"github.com/behaviorengineering/typology/internal/meaning"
 	"github.com/behaviorengineering/typology/internal/tsrepo"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
-	gts "github.com/odvcencio/gotreesitter"
-	"github.com/odvcencio/gotreesitter/grammars/tsx"
-	"github.com/odvcencio/gotreesitter/grammars/typescript"
 )
 
 const maxTypeScriptFileBytes int64 = 8 << 20
@@ -23,9 +21,6 @@ var tsSourceExts = []string{".ts", ".tsx", ".mts", ".cts"}
 
 // tsResolvableExts are the extensions tsc tries for an import with none.
 var tsResolvableExts = append(append([]string{}, tsSourceExts...), ".d.ts", ".js", ".jsx", ".mjs", ".cjs")
-
-// tsIdentifierNode is the tree-sitter node type of a plain name.
-const tsIdentifierNode = "identifier"
 
 type typescriptPkg struct {
 	RelPath string
@@ -76,11 +71,7 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 		return Index{Packages: map[string]PackageEvidence{}}, map[string][]string{}, nil
 	}
 
-	tsLang := typescript.Language()
-	tsxLang := tsx.Language()
-	tsParser := gts.NewParser(tsLang)
-	tsxParser := gts.NewParser(tsxLang)
-
+	reader := meaning.NewTypeScriptReader()
 	index := Index{Packages: make(map[string]PackageEvidence)}
 	pkgsByPath := map[string]typescriptPkg{}
 	nameToPath := map[string]string{}
@@ -94,7 +85,7 @@ func BuildTypeScriptContext(ctx context.Context, repoRoot string, roots []tsrepo
 			return Index{}, nil, err
 		}
 		for _, pkg := range pkgs {
-			ev, imports, err := scanTypeScriptPackage(ctx, absRepo, pkg, tsLang, tsxLang, tsParser, tsxParser, false, maxTypeScriptFileBytes)
+			ev, imports, err := scanTypeScriptPackage(ctx, absRepo, pkg, reader, false, maxTypeScriptFileBytes)
 			if err != nil {
 				return Index{}, nil, err
 			}
@@ -265,8 +256,7 @@ func scanTypeScriptPackage(
 	ctx context.Context,
 	absRepo string,
 	pkg typescriptPkg,
-	tsLang, tsxLang *gts.Language,
-	tsParser, tsxParser *gts.Parser,
+	reader *meaning.TypeScriptReader,
 	includeBodies bool,
 	fileBudget int64,
 ) (PackageEvidence, tsPackageImports, error) {
@@ -276,16 +266,7 @@ func scanTypeScriptPackage(
 		Language: LangTypeScript,
 		Files:    make([]string, 0, len(pkg.Files)),
 	}
-	exportedDecls := map[string]struct{}{}
-	exportedFuncs := map[string]struct{}{}
-	exportedMethods := map[string]struct{}{}
-	var exportedBodies []SymbolBody
-	var bodies *[]SymbolBody
-	if includeBodies {
-		bodies = &exportedBodies
-	}
-	var imports []string
-	seenImport := map[string]struct{}{}
+	shapes := newTSShapes(&ev, includeBodies)
 	uses := map[string]*specUse{}
 	accessors := map[string]struct{}{}
 	exportedVars := map[string]struct{}{}
@@ -318,39 +299,31 @@ func scanTypeScriptPackage(
 				With("file", abs)
 		}
 		contract.addGenerator(tsContractFile(abs, raw, pkg.codegen))
-		lang, parser := tsLang, tsParser
-		if strings.HasSuffix(file, ".tsx") {
-			lang, parser = tsxLang, tsxParser
-		}
-		tree, err := parser.Parse(raw)
+		tree, err := reader.Read(raw, strings.HasSuffix(file, ".tsx"))
 		if err != nil {
 			// Fail-closed on parse: skip file but keep inventory (syntax errors should not invent roles).
 			ev.ParseFailures++
 			continue
 		}
-		func() {
-			defer tree.Release()
-			root := tree.RootNode()
-			walkTSNode(root, lang, raw, false, "", &ev, exportedDecls, exportedFuncs, exportedMethods, bodies, &imports, seenImport)
-			collectTSImportUses(root, lang, raw, uses)
-			collectTSModuleBindings(root, lang, raw, exportedVars, accessors)
-			if tsDefaultExportsBehaviour(string(raw)) {
-				ev.DefaultExportsBehaviour = true
-			}
-			if hasNestModuleWiring(root, lang, raw) {
-				ev.NestModuleWiring = true
-			}
-			if hasTopLevelEntryCall(root, lang, raw) {
-				ev.HasMain = true
-			}
-			if symbolFactsByPkg != nil {
-				walkTSNodeSymbols(root, lang, raw, normalizePath(ev.Path), normalizePath(rel))
-			}
-		}()
+		shapes.add(tree, raw)
+		collectTSImportUses(tree, uses)
+		collectTSModuleBindings(tree, raw, exportedVars, accessors)
+		if tsDefaultExportsBehaviour(string(raw)) {
+			ev.DefaultExportsBehaviour = true
+		}
+		if hasNestModuleWiring(tree) {
+			ev.NestModuleWiring = true
+		}
+		if hasTopLevelEntryCall(tree) {
+			ev.HasMain = true
+		}
+		if symbolFactsByPkg != nil {
+			collectTSSymbols(tree, normalizePath(ev.Path), normalizePath(rel))
+		}
 	}
-	ev.ExportedDecls = sortedKeys(exportedDecls)
-	ev.ExportedFuncs = sortedKeys(exportedFuncs)
-	ev.ExportedMethods = sortedKeys(exportedMethods)
+	ev.ExportedDecls = sortedKeys(shapes.decls)
+	ev.ExportedFuncs = sortedKeys(shapes.funcs)
+	ev.ExportedMethods = sortedKeys(shapes.methods)
 	if len(accessors) > 0 {
 		ev.GlobalAccessors = sortedKeys(accessors)
 	}
@@ -360,11 +333,10 @@ func scanTypeScriptPackage(
 	ev.FrameworkUses = tsFrameworkUses(uses)
 	ev.GeneratedContract, ev.ContractGenerators = contract.result()
 	if includeBodies {
-		ev.ExportedBodies = exportedBodies
+		ev.ExportedBodies = shapes.bodies
 	}
 	ev.DeliveryHint = scriptDeliveryHint(ev)
-	sort.Strings(imports)
-	return ev, tsPackageImports{specs: imports, uses: uses}, nil
+	return ev, tsPackageImports{specs: sortedKeys(shapes.imports), uses: uses}, nil
 }
 
 // LoadTypeScriptPackageBodies re-parses a harvested package and returns full exported bodies.
@@ -380,16 +352,11 @@ func LoadTypeScriptPackageBodies(repoRoot string, ev PackageEvidence) (PackageEv
 			pkg.AbsDir = filepath.Join(absRepo, filepath.Dir(rel))
 		}
 	}
-	tsLang := typescript.Language()
-	tsxLang := tsx.Language()
 	loaded, _, err := scanTypeScriptPackage(
 		context.Background(),
 		absRepo,
 		pkg,
-		tsLang,
-		tsxLang,
-		gts.NewParser(tsLang),
-		gts.NewParser(tsxLang),
+		meaning.NewTypeScriptReader(),
 		true,
 		maxTypeScriptFileBytes,
 	)
@@ -398,285 +365,6 @@ func LoadTypeScriptPackageBodies(repoRoot string, ev PackageEvidence) (PackageEv
 	}
 	ev.ExportedBodies = loaded.ExportedBodies
 	return ev, nil
-}
-
-func walkTSNode(
-	n *gts.Node,
-	lang *gts.Language,
-	src []byte,
-	exported bool,
-	className string,
-	ev *PackageEvidence,
-	exportedDecls, exportedFuncs, exportedMethods map[string]struct{},
-	exportedBodies *[]SymbolBody,
-	imports *[]string,
-	seenImport map[string]struct{},
-) {
-	if n == nil {
-		return
-	}
-	// A block is a function, method or static body. Declarations inside it
-	// are local, even when the function or class around it is exported.
-	if n.Type(lang) == tsStatementBlock {
-		exported = false
-	}
-	if walkTSContainer(n, lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport) {
-		return
-	}
-	recordTSShape(n, lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
-	for i := 0; i < n.NamedChildCount(); i++ {
-		walkTSNode(n.NamedChild(i), lang, src, exported, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
-	}
-}
-
-func walkTSContainer(
-	n *gts.Node,
-	lang *gts.Language,
-	src []byte,
-	exported bool,
-	className string,
-	ev *PackageEvidence,
-	exportedDecls, exportedFuncs, exportedMethods map[string]struct{},
-	exportedBodies *[]SymbolBody,
-	imports *[]string,
-	seenImport map[string]struct{},
-) bool {
-	switch n.Type(lang) {
-	case tsExportStatement:
-		if srcNode := n.ChildByFieldName("source", lang); srcNode != nil {
-			recordTSImport(srcNode.Text(src), imports, seenImport)
-		}
-		for i := 0; i < n.NamedChildCount(); i++ {
-			walkTSNode(n.NamedChild(i), lang, src, true, className, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
-		}
-		return true
-	case tsImportStatement:
-		if srcNode := n.ChildByFieldName("source", lang); srcNode != nil {
-			recordTSImport(srcNode.Text(src), imports, seenImport)
-			markTypeScriptImport(ev, unquoteTSString(srcNode.Text(src)))
-		}
-		return true
-	case tsClassDeclaration, "abstract_class_declaration":
-		name := tsFieldName(n, lang, src)
-		nextClass := className
-		if name != "" {
-			nextClass = name
-			if exported {
-				exportedDecls[name] = struct{}{}
-				appendTSBody(exportedBodies, name, "type", src, n)
-			}
-			if name == "Client" || strings.HasSuffix(name, "Client") {
-				ev.ClientConstructor = true
-			}
-		}
-		for i := 0; i < n.NamedChildCount(); i++ {
-			walkTSNode(n.NamedChild(i), lang, src, exported, nextClass, ev, exportedDecls, exportedFuncs, exportedMethods, exportedBodies, imports, seenImport)
-		}
-		return true
-	default:
-		return false
-	}
-}
-
-func recordTSShape(
-	n *gts.Node,
-	lang *gts.Language,
-	src []byte,
-	exported bool,
-	className string,
-	ev *PackageEvidence,
-	exportedDecls, exportedFuncs, exportedMethods map[string]struct{},
-	exportedBodies *[]SymbolBody,
-	imports *[]string,
-	seenImport map[string]struct{},
-) {
-	typ := n.Type(lang)
-	switch typ {
-	case tsCallExpression:
-		inspectTSCall(n, lang, src, ev, imports, seenImport)
-	case "interface_declaration", "type_alias_declaration", "enum_declaration":
-		name := tsFieldName(n, lang, src)
-		if exported && name != "" {
-			exportedDecls[name] = struct{}{}
-			appendTSBody(exportedBodies, name, "type", src, n)
-		}
-		if (typ == "interface_declaration" || typ == "type_alias_declaration") &&
-			TypeScriptInterfaceLooksLikeData(n, lang) {
-			ev.JSONTags = true
-		}
-	case tsFunctionDeclaration, "generator_function_declaration":
-		name := tsFieldName(n, lang, src)
-		if exported && name != "" {
-			exportedFuncs[name] = struct{}{}
-			appendTSBody(exportedBodies, name, "func", src, n)
-			collectRoleFuncName(name, ev)
-		}
-	case "method_definition", tsPublicField, "abstract_method_signature":
-		name := tsFieldName(n, lang, src)
-		if exported && className != "" && name != "" {
-			exportedMethods[className+"."+name] = struct{}{}
-			collectRoleFuncName(name, ev)
-		}
-		if name == "main" && className == "" {
-			ev.HasMain = true
-		}
-	case tsLexicalDeclaration, tsVariableDeclaration:
-		if exported {
-			collectTSExportedBindings(n, lang, src, exportedDecls, exportedFuncs, exportedBodies)
-		}
-	case tsDecorator:
-		text := strings.ToLower(n.Text(src))
-		if strings.Contains(text, "get(") || strings.Contains(text, "post(") ||
-			strings.Contains(text, "controller(") || strings.Contains(text, "put(") ||
-			strings.Contains(text, "patch(") || strings.Contains(text, "delete(") {
-			ApplyTypeScriptHTTPCall(ev, "get")
-		}
-	}
-}
-
-func collectTSExportedBindings(
-	n *gts.Node,
-	lang *gts.Language,
-	src []byte,
-	exportedDecls, exportedFuncs map[string]struct{},
-	exportedBodies *[]SymbolBody,
-) {
-	for i := 0; i < n.NamedChildCount(); i++ {
-		child := n.NamedChild(i)
-		if child == nil || child.Type(lang) != tsVariableDeclarator {
-			continue
-		}
-		name := tsFieldName(child, lang, src)
-		if name == "" {
-			continue
-		}
-		value := child.ChildByFieldName("value", lang)
-		kind := "value"
-		if value != nil {
-			switch value.Type(lang) {
-			case tsArrowFunction, tsFunctionExpression, "generator_function":
-				kind = "func"
-				exportedFuncs[name] = struct{}{}
-			default:
-				exportedDecls[name] = struct{}{}
-			}
-		} else {
-			exportedDecls[name] = struct{}{}
-		}
-		appendTSBody(exportedBodies, name, kind, src, child)
-	}
-}
-
-func inspectTSCall(
-	n *gts.Node,
-	lang *gts.Language,
-	src []byte,
-	ev *PackageEvidence,
-	imports *[]string,
-	seenImport map[string]struct{},
-) {
-	fn := n.ChildByFieldName("function", lang)
-	if fn == nil {
-		return
-	}
-	fnType := fn.Type(lang)
-	if fnType == tsIdentifierNode && fn.Text(src) == "require" {
-		if spec := firstTSStringArg(n, lang, src); spec != "" {
-			recordTSImport(spec, imports, seenImport)
-			markTypeScriptImport(ev, spec)
-		}
-		return
-	}
-	if fnType == "import" {
-		if spec := firstTSStringArg(n, lang, src); spec != "" {
-			recordTSImport(spec, imports, seenImport)
-			markTypeScriptImport(ev, spec)
-		}
-		return
-	}
-	ApplyTypeScriptHTTPCall(ev, tsMemberTail(fn, lang, src))
-}
-
-func firstTSStringArg(call *gts.Node, lang *gts.Language, src []byte) string {
-	args := call.ChildByFieldName("arguments", lang)
-	if args == nil {
-		return ""
-	}
-	for i := 0; i < args.NamedChildCount(); i++ {
-		child := args.NamedChild(i)
-		if child == nil {
-			continue
-		}
-		switch child.Type(lang) {
-		case "string", "string_fragment":
-			return unquoteTSString(child.Text(src))
-		}
-	}
-	return ""
-}
-
-func tsMemberTail(n *gts.Node, lang *gts.Language, src []byte) string {
-	if n == nil {
-		return ""
-	}
-	switch n.Type(lang) {
-	case tsIdentifierNode, "property_identifier":
-		return n.Text(src)
-	case tsMemberExpression, tsOptionalMember:
-		if prop := n.ChildByFieldName("property", lang); prop != nil {
-			return prop.Text(src)
-		}
-	}
-	return ""
-}
-
-func tsFieldName(n *gts.Node, lang *gts.Language, src []byte) string {
-	if n == nil {
-		return ""
-	}
-	if name := n.ChildByFieldName("name", lang); name != nil {
-		return strings.TrimSpace(name.Text(src))
-	}
-	return ""
-}
-
-func appendTSBody(dst *[]SymbolBody, name, kind string, src []byte, n *gts.Node) {
-	if dst == nil || name == "" {
-		return
-	}
-	*dst = append(*dst, SymbolBody{Name: name, Kind: kind, Source: tsBodySource(src, n)})
-}
-
-func tsBodySource(src []byte, n *gts.Node) string {
-	if n == nil {
-		return ""
-	}
-	return n.Text(src)
-}
-
-func recordTSImport(raw string, imports *[]string, seen map[string]struct{}) {
-	spec := unquoteTSString(raw)
-	if spec == "" {
-		return
-	}
-	if _, ok := seen[spec]; ok {
-		return
-	}
-	seen[spec] = struct{}{}
-	*imports = append(*imports, spec)
-}
-
-func unquoteTSString(raw string) string {
-	s := strings.TrimSpace(raw)
-	if len(s) >= 2 {
-		switch s[0] {
-		case '"', '\'', '`':
-			if s[len(s)-1] == s[0] {
-				s = s[1 : len(s)-1]
-			}
-		}
-	}
-	return strings.TrimSpace(s)
 }
 
 func markTypeScriptImport(ev *PackageEvidence, spec string) {
@@ -716,47 +404,53 @@ var tsEntryCalls = map[string]struct{}{
 // function body, call main, bootstrap, start, run, serve or
 // NestFactory.create. The call may sit behind void or await, or start a
 // chain such as main().catch(...).
-func hasTopLevelEntryCall(root *gts.Node, lang *gts.Language, src []byte) bool {
-	for i := 0; i < root.NamedChildCount(); i++ {
-		stmt := root.NamedChild(i)
-		if stmt == nil || stmt.Type(lang) != "expression_statement" || stmt.NamedChildCount() == 0 {
-			continue
-		}
-		if isTSEntryCall(stmt.NamedChild(0), lang, src) {
+func hasTopLevelEntryCall(f *meaning.File) bool {
+	for _, stmt := range f.Decls {
+		if isTSEntryCall(stmt) {
 			return true
 		}
 	}
 	return false
 }
 
-func isTSEntryCall(expr *gts.Node, lang *gts.Language, src []byte) bool {
-	for expr != nil {
-		switch expr.Type(lang) {
-		case "await_expression", "unary_expression", "parenthesized_expression":
-			if expr.Type(lang) == "unary_expression" && !strings.HasPrefix(expr.Text(src), "void") {
+func isTSEntryCall(expr meaning.Node) bool {
+	for {
+		switch v := expr.(type) {
+		case *meaning.Operation:
+			if v.Op != "await" && v.Op != "void" || len(v.Operands) != 1 {
 				return false
 			}
-			if expr.NamedChildCount() == 0 {
+			expr = v.Operands[0]
+		case *meaning.Call:
+			if v.New {
 				return false
 			}
-			expr = expr.NamedChild(expr.NamedChildCount() - 1)
-		case tsCallExpression:
-			fn := expr.ChildByFieldName("function", lang)
-			if fn == nil {
-				return false
-			}
-			if _, ok := tsEntryCalls[strings.Join(strings.Fields(fn.Text(src)), "")]; ok {
+			if _, ok := tsEntryCalls[tsDottedName(v.Callee)]; ok {
 				return true
 			}
-			if fn.Type(lang) != "member_expression" {
+			fn, ok := v.Callee.(*meaning.Member)
+			if !ok {
 				return false
 			}
-			expr = fn.ChildByFieldName("object", lang)
+			expr = fn.Of
 		default:
 			return false
 		}
 	}
-	return false
+}
+
+// tsDottedName returns a name such as NestFactory.create, or "" for any other
+// expression.
+func tsDottedName(n meaning.Node) string {
+	switch v := n.(type) {
+	case *meaning.Name:
+		return v.Text
+	case *meaning.Member:
+		if of := tsDottedName(v.Of); of != "" {
+			return of + "." + v.Name
+		}
+	}
+	return ""
 }
 
 // markBinEntrypoints marks the package holding each source file that a

@@ -1,8 +1,6 @@
 package sourceindex
 
-import (
-	gts "github.com/odvcencio/gotreesitter"
-)
+import "github.com/behaviorengineering/typology/internal/meaning"
 
 // TypeScript dependency injection frameworks that the assembly graph draws
 // as one external container node each.
@@ -21,10 +19,6 @@ var tsFrameworkSpecs = map[string]string{
 	FrameworkInversify: FrameworkInversify,
 	FrameworkTsyringe:  FrameworkTsyringe,
 }
-
-// tsDecorator is the tree-sitter node type of a decorator such as
-// @Injectable().
-const tsDecorator = "decorator"
 
 // nestModuleDecorator is the NestJS decorator that declares a module.
 const nestModuleDecorator = "Module"
@@ -57,55 +51,69 @@ func tsFrameworkUses(uses map[string]*specUse) map[string]ImportUse {
 	return out
 }
 
+// tsDecorators returns the expressions applied to a definition, such as
+// Injectable() in @Injectable().
+func tsDecorators(n meaning.Node) []meaning.Node {
+	switch v := n.(type) {
+	case *meaning.TypeDef:
+		return v.Decorators
+	case *meaning.Func:
+		return v.Decorators
+	case *meaning.Field:
+		return v.Decorators
+	case *meaning.Param:
+		return v.Decorators
+	}
+	return nil
+}
+
+// tsDecoratorCall returns the call a decorator makes and the plain name it
+// calls, or nil for a decorator of another form.
+func tsDecoratorCall(decorator meaning.Node) (call *meaning.Call, name string) {
+	call, ok := decorator.(*meaning.Call)
+	if !ok {
+		return nil, ""
+	}
+	fn, ok := call.Callee.(*meaning.Name)
+	if !ok {
+		return nil, ""
+	}
+	return call, fn.Text
+}
+
 // hasNestModuleWiring reports a @Module decorator whose options list
 // providers or imports, such as @Module({ providers: [Oven] }).
-func hasNestModuleWiring(root *gts.Node, lang *gts.Language, src []byte) bool {
+func hasNestModuleWiring(f *meaning.File) bool {
 	found := false
-	var walk func(n *gts.Node)
-	walk = func(n *gts.Node) {
-		if n == nil || found {
-			return
-		}
-		if n.Type(lang) == tsDecorator && isNestModuleWiring(n, lang, src) {
-			found = true
-			return
-		}
-		for i := 0; i < n.NamedChildCount(); i++ {
-			walk(n.NamedChild(i))
-		}
+	for _, decl := range f.Decls {
+		meaning.Walk(decl, func(n meaning.Node) bool {
+			for _, d := range tsDecorators(n) {
+				found = found || isNestModuleWiring(d)
+			}
+			return !found
+		})
 	}
-	walk(root)
 	return found
 }
 
-func isNestModuleWiring(decorator *gts.Node, lang *gts.Language, src []byte) bool {
-	call := decorator.NamedChild(0)
-	if call == nil || call.Type(lang) != tsCallExpression {
+func isNestModuleWiring(decorator meaning.Node) bool {
+	call, name := tsDecoratorCall(decorator)
+	if name != nestModuleDecorator || len(call.Args) == 0 {
 		return false
 	}
-	fn := call.ChildByFieldName("function", lang)
-	if fn == nil || fn.Text(src) != nestModuleDecorator {
+	options, ok := call.Args[0].(*meaning.Collection)
+	if !ok {
 		return false
 	}
-	args := call.ChildByFieldName("arguments", lang)
-	if args == nil {
-		return false
-	}
-	options := args.NamedChild(0)
-	if options == nil || options.Type(lang) != "object" {
-		return false
-	}
-	for i := 0; i < options.NamedChildCount(); i++ {
-		prop := options.NamedChild(i)
-		key := prop
-		if prop.Type(lang) == "pair" {
-			key = prop.ChildByFieldName("key", lang)
-		}
-		if key == nil {
+	for _, item := range options.Items {
+		prop, ok := item.(*meaning.Pair)
+		if !ok {
 			continue
 		}
-		if _, ok := nestWiringKeys[key.Text(src)]; ok {
-			return true
+		if key, ok := prop.Key.(*meaning.Literal); ok {
+			if _, ok := nestWiringKeys[key.Value]; ok {
+				return true
+			}
 		}
 	}
 	return false

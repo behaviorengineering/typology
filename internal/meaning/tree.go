@@ -8,7 +8,7 @@
 // walk still reaches every shape nested inside it.
 package meaning
 
-// Node is one shape in the tree. The set of shapes is closed: Import, Func,
+// Node is one shape in the tree. The set of shapes is closed: Import, Export, Func,
 // Lambda, TypeDef, ValueDef, Param, Field, Type, Call, Member, Name, Literal,
 // Assign, Return, Switch, Case, Background, Channel, Pointer, Assertion,
 // Collection, Pair, Index, Operation, Spread, Outer and Group.
@@ -48,9 +48,9 @@ type File struct {
 	Clause Span
 	// Imports are all the imports in the file, wherever they are written.
 	Imports []*Import
-	// Decls are the top-level definitions, without the imports. A Python file
-	// runs as it loads, so there they are all its top-level statements, and an
-	// import stays where it is written.
+	// Decls are the top-level definitions, without the imports. A Python or
+	// TypeScript file runs as it loads, so there they are all its top-level
+	// statements, and an import stays where it is written.
 	Decls []Node
 	// Comments are the comments between definitions and inside grouped
 	// definitions, in source order. Those inside a function are left out.
@@ -90,8 +90,11 @@ type Import struct {
 	// importing package, 2 for the one around it, and so on.
 	Level int
 	// Members are the names the file takes out of the package, as in Python's
-	// from shop import cart. The name "*" takes all of them.
+	// from shop import cart. The name "*" takes all of them, and "default" is
+	// what a TypeScript file exports without a name.
 	Members []ImportMember
+	// TypesOnly reports an import that is gone once the types are checked.
+	TypesOnly bool
 }
 
 // ImportMember is one name taken out of a package.
@@ -99,6 +102,24 @@ type ImportMember struct {
 	Name string
 	// Local is what the file calls it, which is Name unless the file renames it.
 	Local string
+	// TypeOnly reports a name taken as a type only.
+	TypeOnly bool
+}
+
+// Export makes names available to other files where the source says so, as
+// TypeScript does. Go and Python decide it by the name's spelling instead.
+type Export struct {
+	Span
+	// Decls are the definitions exported where they are written, or the value
+	// of a default export.
+	Decls []Node
+	// Default reports the one export that other files take without a name.
+	Default bool
+	// Members are names of this file, each with the name others see as Local.
+	Members []ImportMember
+	// From is set when the names come straight from another file, or nil. Its
+	// Members then hold them.
+	From *Import
 }
 
 // Signature is what a function takes and returns.
@@ -110,6 +131,7 @@ type Signature struct {
 type Func struct {
 	Span
 	Signature
+	// Name keeps its quotes when the source writes a method's name as a string.
 	Name string
 	// Receiver is the value a method belongs to, or nil.
 	Receiver *Param
@@ -117,6 +139,11 @@ type Func struct {
 	TypeParams []*Param
 	// Decorators are the expressions applied to the function, outside its span.
 	Decorators []Node
+	// Computed is the expression that gives a method its name, or nil. Name is
+	// then that expression as written.
+	Computed Node
+	// Abstract reports a method that a class leaves to the classes built on it.
+	Abstract bool
 	// Body is nil when the function is only declared.
 	Body *Group
 }
@@ -125,12 +152,15 @@ type Func struct {
 type Lambda struct {
 	Span
 	Signature
-	Body *Group
+	// TypeParams are the types a generic function is written over.
+	TypeParams []*Param
+	Body       *Group
 }
 
 // TypeDef names a type: another type in Type, or a class, which has a Body.
 type TypeDef struct {
 	Span
+	// Name is "" for a class written as a value.
 	Name       string
 	TypeParams []*Param
 	Type       Node
@@ -165,18 +195,32 @@ type Param struct {
 	Type Node
 	// Default is the value of a parameter the caller leaves out, or nil.
 	Default Node
+	// Pattern takes the argument apart, or is nil. Names is then empty.
+	Pattern Node
+	// Decorators are the expressions applied to the parameter.
+	Decorators []Node
+	// Keeps reports a constructor's parameter that is a field of the class too.
+	Keeps bool
 	// Rest reports a parameter that takes all remaining arguments.
 	Rest bool
 }
 
-// Field is a field of a record type.
+// Field is a field of a record type or of a class.
 type Field struct {
 	Span
-	// Names is empty for an embedded field.
+	// Names is empty for an embedded field. A name written as a string keeps its
+	// quotes.
 	Names []string
 	Type  Node
 	// Tag is the text attached to the field for other tools, or nil.
 	Tag *Literal
+	// Value is what a class's field starts as, or nil.
+	Value Node
+	// Decorators are the expressions applied to a class's field.
+	Decorators []Node
+	// Computed is the expression that gives the field its name, or nil. Names
+	// then holds that expression as written.
+	Computed Node
 }
 
 // Embedded reports a field that brings in another type's members.
@@ -201,6 +245,8 @@ const (
 	FormList
 	// FormMap goes from the first type in Inner to the second.
 	FormMap
+	// FormOf is the type of the value in Inner, as in TypeScript's typeof.
+	FormOf
 )
 
 // Type is a mention of a type.
@@ -215,6 +261,8 @@ type Type struct {
 	// Package is the package name written before Name, or nil. It is no part
 	// of the type to a walk.
 	Package *Name
+	// BuiltIn reports a Name the language provides. It is filled for TypeScript only.
+	BuiltIn bool
 	// Inner holds a named type's arguments, a pointer's target, a record's
 	// fields, an interface's methods, or the types another form is built from.
 	Inner []Node
@@ -238,6 +286,8 @@ type Call struct {
 	// TypeArgs are types written between the callee and its arguments.
 	TypeArgs []Node
 	Args     []Node
+	// New reports a call that makes an object of the class it names.
+	New bool
 }
 
 // CalleeName returns the last part of the called name, and whether it was
@@ -298,10 +348,11 @@ type Literal struct {
 }
 
 // Assign puts values into targets. A form that also computes, such as +=, is
-// an Operation in Python and a Group in Go.
+// an Operation in Python and TypeScript and a Group in Go.
 //
-// In Python there is at most one value, and each target gets all of it: a
-// target that takes it apart is a Collection.
+// In Python and TypeScript there is at most one value, and each target gets all
+// of it: a target that takes it apart is a Collection. In TypeScript every
+// variable is declared by an Assign, and a part of a target with a default is one.
 type Assign struct {
 	Span
 	Targets, Values []Node
@@ -309,6 +360,9 @@ type Assign struct {
 	Type Node
 	// Declares reports targets that are new variables.
 	Declares bool
+	// Elsewhere reports a variable that only another file or program makes, as in
+	// TypeScript's declare const.
+	Elsewhere bool
 	// Each reports a loop that assigns every element of its one value in turn.
 	Each bool
 }
@@ -319,7 +373,7 @@ type Return struct {
 	Values []Node
 }
 
-// Switch branches on a value, or on its type. A Python if statement is one too,
+// Switch branches on a value, or on its type. A Python or TypeScript if statement is one too,
 // where each case is its own condition.
 type Switch struct {
 	Span
@@ -366,11 +420,14 @@ type Pointer struct {
 type Assertion struct {
 	Span
 	Value Node
-	// Type is nil when a Switch lists the types.
+	// Type is nil when a Switch lists the types, and when the source only says
+	// that the value is there or never changes, as in TypeScript's value!.
 	Type Node
 }
 
-// Collection is a value written as its parts: a record, a list or a map.
+// Collection is a value written as its parts: a record, a list or a map. A
+// TypeScript object can hold methods, and a JSX element is a Collection whose
+// Type is the component it names.
 type Collection struct {
 	Span
 	// Type is nil when the source leaves it out.
@@ -378,7 +435,8 @@ type Collection struct {
 	Items []Node
 }
 
-// Pair is a Collection's item with its key or field name.
+// Pair is a Collection's item with its key or field name. In TypeScript a key
+// that is only a name is a Literal, and { a } is the Pair of "a" and a.
 type Pair struct {
 	Span
 	Key, Value Node
@@ -424,7 +482,7 @@ type Group struct {
 	Span
 	Inner []Node
 	// Block reports a run of statements, such as the body of a function, a class
-	// or a loop. It is filled for Python only.
+	// or a loop. It is filled for Python and TypeScript only.
 	Block bool
 	// Scope reports that names declared inside end with the group.
 	Scope bool
@@ -433,10 +491,18 @@ type Group struct {
 // Parts returns nothing: an import holds no other shape.
 func (*Import) Parts() []Node { return nil }
 
-// Parts returns the decorators, receiver, type parameters, parameters, results
-// and body.
+// Parts returns what is defined or given, and the import the names come from.
+func (e *Export) Parts() []Node {
+	if e.From == nil {
+		return e.Decls
+	}
+	return append(append([]Node(nil), e.Decls...), e.From)
+}
+
+// Parts returns the decorators, computed name, receiver, type parameters,
+// parameters, results and body.
 func (f *Func) Parts() []Node {
-	out := append([]Node(nil), f.Decorators...)
+	out := appendNode(append([]Node(nil), f.Decorators...), f.Computed)
 	if f.Receiver != nil {
 		out = append(out, f.Receiver)
 	}
@@ -444,8 +510,10 @@ func (f *Func) Parts() []Node {
 	return appendBody(f.appendTo(out), f.Body)
 }
 
-// Parts returns the parameters, results and body.
-func (l *Lambda) Parts() []Node { return appendBody(l.appendTo(nil), l.Body) }
+// Parts returns the type parameters, parameters, results and body.
+func (l *Lambda) Parts() []Node {
+	return appendBody(l.appendTo(appendParams(nil, l.TypeParams)), l.Body)
+}
 
 // Parts returns the decorators, type parameters, bases, type and body.
 func (t *TypeDef) Parts() []Node {
@@ -456,16 +524,20 @@ func (t *TypeDef) Parts() []Node {
 // Parts returns the type and the values.
 func (v *ValueDef) Parts() []Node { return append(appendNode(nil, v.Type), v.Values...) }
 
-// Parts returns the type and the default.
-func (p *Param) Parts() []Node { return appendNode(appendNode(nil, p.Type), p.Default) }
+// Parts returns the decorators, pattern, type and default.
+func (p *Param) Parts() []Node {
+	out := appendNode(append([]Node(nil), p.Decorators...), p.Pattern)
+	return appendNode(appendNode(out, p.Type), p.Default)
+}
 
-// Parts returns the type and the tag.
+// Parts returns the decorators, computed name, type, tag and value.
 func (f *Field) Parts() []Node {
-	out := appendNode(nil, f.Type)
+	out := appendNode(append([]Node(nil), f.Decorators...), f.Computed)
+	out = appendNode(out, f.Type)
 	if f.Tag != nil {
 		out = append(out, f.Tag)
 	}
-	return out
+	return appendNode(out, f.Value)
 }
 
 // Parts returns the types, fields or methods inside.

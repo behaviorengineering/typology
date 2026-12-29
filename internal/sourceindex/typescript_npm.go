@@ -115,3 +115,16 @@ func NPMImportTop(spec string) string {
 	}
 	return spec
 }
+
+func unquoteTSString(raw string) string {
+	s := strings.TrimSpace(raw)
+	if len(s) >= 2 {
+		switch s[0] {
+		case '"', '\'', '`':
+			if s[len(s)-1] == s[0] {
+				s = s[1 : len(s)-1]
+			}
+		}
+	}
+	return strings.TrimSpace(s)
+}
