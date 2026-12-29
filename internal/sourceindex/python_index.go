@@ -9,13 +9,13 @@ import (
 	"unicode"
 
 	"github.com/behaviorengineering/typology/internal/gitignored"
+	"github.com/behaviorengineering/typology/internal/meaning"
 	"github.com/behaviorengineering/typology/internal/pyrepo"
 	terrors "github.com/behaviorengineering/typology/pkg/errors"
-	"github.com/tamnd/gopapy/v2/parser2"
 )
 
 // BuildPython scans Python packages under repoRoot and returns an Index plus
-// first-party import graph. Parsing uses pure-Go gopapy (no CPython).
+// first-party import graph. Files are read through the shared tree (no CPython).
 func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 	repo := strings.TrimSpace(repoRoot)
 	if repo == "" {
@@ -42,13 +42,14 @@ func BuildPython(repoRoot string) (Index, map[string][]string, error) {
 	imports := map[string][]pythonImport{} // package path -> imports its files make
 	uses := map[string]map[pyImportKey]*pyRawUse{}
 	modules := map[string]map[string]struct{}{}
+	reader := meaning.NewPythonReader()
 	for _, root := range roots {
 		pkgs, err := listPythonPackages(absRepo, root.Dir)
 		if err != nil {
 			return Index{}, nil, err
 		}
 		for _, pkg := range pkgs {
-			ev, imps, raw, err := scanPythonPackage(absRepo, pkg)
+			ev, imps, raw, err := scanPythonPackage(absRepo, pkg, reader)
 			if err != nil {
 				return Index{}, nil, err
 			}
@@ -289,7 +290,7 @@ func pythonImportName(search, dir string) (string, error) {
 	return strings.ReplaceAll(filepath.ToSlash(rel), "/", "."), nil
 }
 
-func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []pythonImport, map[pyImportKey]*pyRawUse, error) {
+func scanPythonPackage(absRepo string, pkg pythonPkg, reader *meaning.PythonReader) (PackageEvidence, []pythonImport, map[pyImportKey]*pyRawUse, error) {
 	ev := PackageEvidence{
 		Path:     pkg.RelPath,
 		Name:     pkg.Name,
@@ -331,8 +332,8 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 		}
 		src := string(raw)
 		contract.addGenerator(pythonContractGenerator(src))
-		mod, err := parser2.ParseFile(abs, src)
-		if err != nil || mod == nil {
+		mod, err := reader.Read(raw)
+		if err != nil {
 			// Fail-closed on parse: keep the file in the inventory and count it,
 			// because its declarations and imports are missing.
 			ev.ParseFailures++
@@ -344,10 +345,10 @@ func scanPythonPackage(absRepo string, pkg pythonPkg) (PackageEvidence, []python
 			}
 		}
 		w.src = src
-		w.walk(mod.Body)
-		collectPythonAccessors(mod.Body, accessors)
-		collectPythonContainerClasses(mod.Body, containerClasses)
-		collectPythonImportUses(mod, uses)
+		w.walk(mod.Decls)
+		collectPythonAccessors(mod.Decls, accessors)
+		collectPythonContainerClasses(mod.Decls, containerClasses)
+		collectPythonImportUses(mod.Decls, uses)
 	}
 	ev.ExportedDecls = sortedKeys(w.exportedDecls)
 	ev.ExportedFuncs = sortedKeys(w.exportedFuncs)
@@ -430,7 +431,7 @@ type pythonWalk struct {
 	depth int
 }
 
-func (w *pythonWalk) walk(stmts []parser2.Stmt) {
+func (w *pythonWalk) walk(stmts []meaning.Node) {
 	for _, st := range stmts {
 		w.stmt(st)
 	}
@@ -438,132 +439,117 @@ func (w *pythonWalk) walk(stmts []parser2.Stmt) {
 
 // nested walks the body of a def or class one level deeper, so nothing in it
 // exports. Imports and evidence inside it still count.
-func (w *pythonWalk) nested(stmts []parser2.Stmt) {
+func (w *pythonWalk) nested(stmts []meaning.Node) {
 	w.depth++
 	w.walk(stmts)
 	w.depth--
 }
 
-func (w *pythonWalk) stmt(st parser2.Stmt) {
+func (w *pythonWalk) stmt(st meaning.Node) {
 	switch n := st.(type) {
-	case *parser2.Import:
+	case *meaning.Import:
 		w.importStmt(n)
-	case *parser2.ImportFrom:
-		w.importFromStmt(n)
-	case *parser2.FunctionDef:
-		w.funcDef(n.Name, n.P, n.DecoratorList, n.Body)
-	case *parser2.AsyncFunctionDef:
-		w.funcDef(n.Name, n.P, n.DecoratorList, n.Body)
-	case *parser2.ClassDef:
-		w.classDef(n)
-	case *parser2.If:
-		w.ifStmt(n)
-	case *parser2.Assign:
-		inspectExpr(n.Value, w.ev)
+	case *meaning.Func:
+		w.funcDef(n)
+	case *meaning.TypeDef:
+		w.typeDef(n)
+	case *meaning.Assign:
+		value := pyOnly(n.Values)
+		inspectExpr(value, w.ev)
+		if n.Type != nil {
+			inspectExpr(n.Type, w.ev)
+		}
 		for _, t := range n.Targets {
-			inspectExpr(t, w.ev)
-			w.assign(t, n.Value, n.P)
+			if n.Type == nil {
+				inspectExpr(t, w.ev)
+			}
+			w.assign(t, value, n.Span)
+			if name, ok := t.(*meaning.Name); ok && pyLastName(n.Type) == pyTypeAliasAnnotation {
+				w.typeAliases[name.Text] = struct{}{}
+			}
 		}
-	case *parser2.ExprStmt:
-		inspectExpr(n.Value, w.ev)
-	case *parser2.AnnAssign:
-		inspectExpr(n.Value, w.ev)
-		inspectExpr(n.Annotation, w.ev)
-		w.assign(n.Target, n.Value, n.P)
-		if t, ok := n.Target.(*parser2.Name); ok && pyLastName(n.Annotation) == pyTypeAliasAnnotation {
-			w.typeAliases[t.Id] = struct{}{}
-		}
-	case *parser2.TypeAlias:
-		if n.Name != nil && w.depth == 0 && isPublicPythonName(n.Name.Id) {
-			w.exportedDecls[n.Name.Id] = struct{}{}
-			w.bodies = append(w.bodies, SymbolBody{Name: n.Name.Id, Kind: symbolBodyType, Source: snippetAround(w.src, n.P)})
-		}
+	case *meaning.Switch:
+		w.branches(n)
 	default:
-		for _, body := range nestedPythonBodies(st) {
+		inspectExpr(st, w.ev)
+		for _, body := range pyStatementBodies(st) {
 			w.walk(body)
 		}
 	}
 }
 
-func (w *pythonWalk) importStmt(n *parser2.Import) {
-	for _, a := range n.Names {
-		markPythonImport(w.ev, a.Name)
-		w.imports = append(w.imports, pythonImport{Module: strings.TrimSpace(a.Name), TypeOnly: w.typeOnly})
+func (w *pythonWalk) importStmt(n *meaning.Import) {
+	if n.Path != "" {
+		markPythonImport(w.ev, n.Path)
 	}
-}
-
-func (w *pythonWalk) importFromStmt(n *parser2.ImportFrom) {
-	mod := strings.TrimSpace(n.Module)
-	if mod != "" {
-		markPythonImport(w.ev, mod)
+	imp := pythonImport{Module: n.Path, Level: n.Level, TypeOnly: w.typeOnly}
+	for _, m := range n.Members {
+		imp.Names = append(imp.Names, m.Name)
 	}
-	names := make([]string, 0, len(n.Names))
-	for _, a := range n.Names {
-		names = append(names, a.Name)
-	}
-	w.imports = append(w.imports, pythonImport{Module: mod, Level: n.Level, Names: names, TypeOnly: w.typeOnly})
+	w.imports = append(w.imports, imp)
 }
 
 // assign records a module-level binding such as `container = Injector()` or
 // `timeout: int = 30` as a declaration. A tuple or list target binds each name
 // in it. For a single name bound to a call, declCalls keeps the called name, so
 // a later reader can tell an instance from a constant.
-func (w *pythonWalk) assign(target, value parser2.Expr, p parser2.Pos) {
+func (w *pythonWalk) assign(target, value meaning.Node, at meaning.Span) {
 	if w.depth != 0 {
 		return
 	}
 	switch t := target.(type) {
-	case *parser2.Name:
-		if !isPublicPythonName(t.Id) {
+	case *meaning.Name:
+		if !isPublicPythonName(t.Text) {
 			return
 		}
-		if _, seen := w.exportedDecls[t.Id]; !seen {
-			w.bodies = append(w.bodies, SymbolBody{Name: t.Id, Kind: symbolBodyValue, Source: snippetAround(w.src, p)})
+		if _, seen := w.exportedDecls[t.Text]; !seen {
+			w.bodies = append(w.bodies, SymbolBody{Name: t.Text, Kind: symbolBodyValue, Source: snippetAround(w.src, at)})
 		}
-		w.exportedDecls[t.Id] = struct{}{}
-		w.exportedVars[t.Id] = struct{}{}
+		w.exportedDecls[t.Text] = struct{}{}
+		w.exportedVars[t.Text] = struct{}{}
 		if isPyTypeAliasValue(value) {
-			w.typeAliases[t.Id] = struct{}{}
+			w.typeAliases[t.Text] = struct{}{}
 		}
-		if call, ok := value.(*parser2.Call); ok {
-			if name := exprName(call.Func); name != "" {
-				if _, seen := w.declCalls[t.Id]; !seen {
-					w.declCalls[t.Id] = name
+		if call, ok := value.(*meaning.Call); ok {
+			if name := exprName(call.Callee); name != "" {
+				if _, seen := w.declCalls[t.Text]; !seen {
+					w.declCalls[t.Text] = name
 				}
 			}
 		}
-	case *parser2.Tuple:
-		for _, e := range t.Elts {
-			w.assign(e, nil, p)
+	case *meaning.Collection:
+		for _, e := range t.Items {
+			w.assign(e, nil, at)
 		}
-	case *parser2.List:
-		for _, e := range t.Elts {
-			w.assign(e, nil, p)
-		}
-	case *parser2.Starred:
-		w.assign(t.Value, nil, p)
+	case *meaning.Spread:
+		w.assign(t.Of, nil, at)
 	}
 }
 
-func (w *pythonWalk) funcDef(name string, p parser2.Pos, decorators []parser2.Expr, body []parser2.Stmt) {
-	if w.depth == 0 && isPublicPythonName(name) {
-		w.exportedFuncs[name] = struct{}{}
-		w.bodies = append(w.bodies, SymbolBody{Name: name, Kind: symbolBodyFunc, Source: snippetAround(w.src, p)})
-		collectRoleFuncName(name, w.ev)
+func (w *pythonWalk) funcDef(n *meaning.Func) {
+	if w.depth == 0 && isPublicPythonName(n.Name) {
+		w.exportedFuncs[n.Name] = struct{}{}
+		w.bodies = append(w.bodies, SymbolBody{Name: n.Name, Kind: symbolBodyFunc, Source: snippetAround(w.src, n.Span)})
+		collectRoleFuncName(n.Name, w.ev)
 	}
-	inspectDecorators(decorators, w.ev)
-	w.nested(body)
+	inspectDecorators(n.Decorators, w.ev)
+	w.nested(n.Body.Inner)
 }
 
-// classDef records a module-level class and its public methods. A class
-// inside a def or another class exports nothing, though its bases and
-// decorators still count as evidence.
-func (w *pythonWalk) classDef(n *parser2.ClassDef) {
+// typeDef records a module-level class and its public methods, or a type
+// alias. A class inside a def or another class exports nothing, though its
+// bases and decorators still count as evidence.
+func (w *pythonWalk) typeDef(n *meaning.TypeDef) {
 	ev := w.ev
 	top := w.depth == 0
 	if top && isPublicPythonName(n.Name) {
 		w.exportedDecls[n.Name] = struct{}{}
-		w.bodies = append(w.bodies, SymbolBody{Name: n.Name, Kind: symbolBodyType, Source: snippetAround(w.src, n.P)})
+		w.bodies = append(w.bodies, SymbolBody{Name: n.Name, Kind: symbolBodyType, Source: snippetAround(w.src, n.Span)})
+	}
+	if n.Body == nil {
+		return
+	}
+	if top && isPublicPythonName(n.Name) {
 		if strings.HasSuffix(n.Name, pythonClientSuffix) {
 			ev.ClientConstructor = true
 		}
@@ -579,35 +565,23 @@ func (w *pythonWalk) classDef(n *parser2.ClassDef) {
 			ev.JSONTags = true
 		}
 	}
-	inspectDecorators(n.DecoratorList, ev)
-	for _, d := range n.DecoratorList {
-		if nameLooksLike(d, "dataclass") {
-			ev.JSONTags = true
-		}
-	}
+	inspectDecorators(n.Decorators, ev)
 	if top {
 		w.classMethods(n)
 	}
-	w.nested(n.Body)
+	w.nested(n.Body.Inner)
 }
 
 // classMethods records the public methods of a module-level class and the
 // job handler evidence their names give.
-func (w *pythonWalk) classMethods(n *parser2.ClassDef) {
+func (w *pythonWalk) classMethods(n *meaning.TypeDef) {
 	ev := w.ev
 	methods := map[string]bool{}
-	for _, bodyStmt := range n.Body {
-		var name string
-		switch fn := bodyStmt.(type) {
-		case *parser2.FunctionDef:
-			name = fn.Name
-		case *parser2.AsyncFunctionDef:
-			name = fn.Name
-		}
-		if name != "" && isPublicPythonName(name) {
-			w.exportedMethods[n.Name+"."+name] = struct{}{}
-			methods[name] = true
-			collectRoleName(name, ev)
+	for _, st := range n.Body.Inner {
+		if fn, ok := st.(*meaning.Func); ok && isPublicPythonName(fn.Name) {
+			w.exportedMethods[n.Name+"."+fn.Name] = struct{}{}
+			methods[fn.Name] = true
+			collectRoleName(fn.Name, ev)
 		}
 	}
 	if methods["Kind"] && methods["Validate"] && methods["Run"] {
@@ -619,53 +593,67 @@ func (w *pythonWalk) classMethods(n *parser2.ClassDef) {
 	}
 }
 
-// ifStmt walks both branches. The body of `if TYPE_CHECKING:` (or
-// `if typing.TYPE_CHECKING:`) marks its imports type-only; the else branch
-// runs at import time, so it does not.
-func (w *pythonWalk) ifStmt(n *parser2.If) {
-	if isDunderMainGuard(n.Test) {
-		w.ev.HasMain = true
-	}
+// branches walks every branch of an if or match statement. The body of
+// `if TYPE_CHECKING:` (or `if typing.TYPE_CHECKING:`) marks its imports
+// type-only; the other branches run at import time, so they do not.
+func (w *pythonWalk) branches(n *meaning.Switch) {
 	outer := w.typeOnly
-	w.typeOnly = outer || nameLooksLike(n.Test, "TYPE_CHECKING")
-	w.walk(n.Body)
-	w.typeOnly = outer
-	w.walk(n.Orelse)
+	for _, c := range n.Cases {
+		test := pyIfTest(n, c)
+		if isDunderMainGuard(test) {
+			w.ev.HasMain = true
+		}
+		w.typeOnly = outer || nameLooksLike(test, pyTypeChecking)
+		w.walk(c.Body)
+		w.typeOnly = outer
+	}
 }
 
-// nestedPythonBodies returns the statement lists inside a loop, with, try or
-// match block, so the walk reaches imports and declarations in each.
-func nestedPythonBodies(st parser2.Stmt) [][]parser2.Stmt {
-	switch n := st.(type) {
-	case *parser2.For:
-		return [][]parser2.Stmt{n.Body, n.Orelse}
-	case *parser2.AsyncFor:
-		return [][]parser2.Stmt{n.Body, n.Orelse}
-	case *parser2.While:
-		return [][]parser2.Stmt{n.Body, n.Orelse}
-	case *parser2.With:
-		return [][]parser2.Stmt{n.Body}
-	case *parser2.AsyncWith:
-		return [][]parser2.Stmt{n.Body}
-	case *parser2.Try:
-		out := [][]parser2.Stmt{n.Body, n.Orelse, n.Finalbody}
-		for _, h := range n.Handlers {
-			if h != nil {
-				out = append(out, h.Body)
-			}
-		}
-		return out
-	case *parser2.Match:
-		out := make([][]parser2.Stmt, 0, len(n.Cases))
-		for _, c := range n.Cases {
-			if c != nil {
-				out = append(out, c.Body)
-			}
-		}
-		return out
-	default:
+// pyIfTest returns the condition of one branch of an if statement, or nil for
+// an else branch and for a case of a match.
+func pyIfTest(n *meaning.Switch, c *meaning.Case) meaning.Node {
+	if n.On != nil {
 		return nil
 	}
+	return pyOnly(c.Values)
+}
+
+// pyOnly returns the one node in a list, or nil when there are none or several.
+func pyOnly(nodes []meaning.Node) meaning.Node {
+	if len(nodes) == 1 {
+		return nodes[0]
+	}
+	return nil
+}
+
+// pyStatementBodies returns the statement lists inside an if, loop, with, try
+// or match, so a walk reaches imports and declarations in each. What a try does
+// about an error comes last, so a name it also sets keeps its usual value. A
+// function or a class has none: what is inside it is not at the level of the
+// statement.
+func pyStatementBodies(st meaning.Node) [][]meaning.Node {
+	var out, onError [][]meaning.Node
+	switch n := st.(type) {
+	case *meaning.Switch:
+		for _, c := range n.Cases {
+			out = append(out, c.Body)
+		}
+	case *meaning.Group:
+		if n.Block {
+			return [][]meaning.Node{n.Inner}
+		}
+		for _, part := range n.Inner {
+			switch p := part.(type) {
+			case *meaning.Group:
+				if p.Block {
+					out = append(out, p.Inner)
+				}
+			case *meaning.Case:
+				onError = append(onError, p.Body)
+			}
+		}
+	}
+	return append(out, onError...)
 }
 
 // pythonRouteDecorators are decorators that register a route, such as
@@ -725,7 +713,7 @@ func markPythonImport(ev *PackageEvidence, mod string) {
 	}
 }
 
-func inspectDecorators(decorators []parser2.Expr, ev *PackageEvidence) {
+func inspectDecorators(decorators []meaning.Node, ev *PackageEvidence) {
 	for _, d := range decorators {
 		if nameLooksLike(d, pythonRouteDecorators...) {
 			ev.HTTPFrameworkRoute = true
@@ -745,78 +733,69 @@ func inspectDecorators(decorators []parser2.Expr, ev *PackageEvidence) {
 	}
 }
 
-func inspectExpr(expr parser2.Expr, ev *PackageEvidence) {
+// pythonDelay is the Celery method that puts a task on its queue.
+const pythonDelay = "delay"
+
+func inspectExpr(expr meaning.Node, ev *PackageEvidence) {
 	switch n := expr.(type) {
-	case *parser2.Call:
-		if nameLooksLike(n.Func, pythonServingCalls...) {
+	case *meaning.Call:
+		if nameLooksLike(n.Callee, pythonServingCalls...) {
 			ev.HTTPFrameworkRoute = true
 		}
-		if nameLooksLike(n.Func, "delay", "apply_async", "enqueue", "enqueue_job") {
+		if nameLooksLike(n.Callee, pythonDelay, "apply_async", "enqueue", "enqueue_job") {
 			ev.JobEnqueueExport = true
 		}
-		if nameLooksLike(n.Func, "ArgumentParser", "add_argument", "parse_args") {
+		if nameLooksLike(n.Callee, "ArgumentParser", "add_argument", "parse_args") {
 			ev.CLIFlagParse = true
 			ev.ImportsCLIFramework = true
 		}
-		if nameLooksLike(n.Func, "upsert_documents", "add_documents", "index_documents",
+		if nameLooksLike(n.Callee, "upsert_documents", "add_documents", "index_documents",
 			"delete_documents", "delete_all_documents", "chunk_files") {
 			ev.IngestIndexOps = true
 		}
-		if nameLooksLike(n.Func, "register", "register_module", "Register") {
+		if nameLooksLike(n.Callee, "register", "register_module", "Register") {
 			ev.PipelineRegisterExport = true
 			ev.JobRegisterCall = true
 		}
-		if nameLooksLike(n.Func, "GraphDatabase", "AsyncGraphDatabase", "Meilisearch", "Redis", "MongoClient") {
+		if nameLooksLike(n.Callee, "GraphDatabase", "AsyncGraphDatabase", "Meilisearch", "Redis", "MongoClient") {
 			ev.ImportsExternalDriver = true
 			ev.ClientConstructor = true
 		}
-		if nameLooksLike(n.Func, "run", "Popen", "call", "system") {
-			// Only count as exec when subprocess already imported; soft signal via ImportsOsExec already set.
-		}
-		inspectExpr(n.Func, ev)
+		inspectExpr(n.Callee, ev)
+		// An argument passed by name is a Pair, which is not looked into.
 		for _, a := range n.Args {
 			inspectExpr(a, ev)
 		}
-	case *parser2.Attribute:
-		if n.Attr == "delay" || n.Attr == "apply_async" {
+	case *meaning.Member:
+		if n.Name == pythonDelay || n.Name == "apply_async" {
 			ev.JobEnqueueExport = true
 		}
-		if n.Attr == "command" || n.Attr == "add_command" {
+		if n.Name == "command" || n.Name == "add_command" {
 			ev.CLISubcommand = true
 		}
-		if n.Attr == "write" || n.Attr == "write_text" || n.Attr == "dump" {
+		if n.Name == "write" || n.Name == "write_text" || n.Name == "dump" {
 			ev.ExportFileWrite = true
 		}
-		inspectExpr(n.Value, ev)
-	case *parser2.Name:
-		if n.Id == "TypedDict" {
+		inspectExpr(n.Of, ev)
+	case *meaning.Name:
+		if n.Text == "TypedDict" {
 			ev.JSONTags = true
 		}
 	}
 }
 
-func isDunderMainGuard(test parser2.Expr) bool {
-	// __name__ == "__main__"
-	cmp, ok := test.(*parser2.Compare)
-	if !ok || len(cmp.Ops) != 1 || len(cmp.Comparators) != 1 {
+// isDunderMainGuard reports the condition __name__ == "__main__".
+func isDunderMainGuard(test meaning.Node) bool {
+	cmp, ok := test.(*meaning.Operation)
+	if !ok || cmp.Op != "==" || len(cmp.Operands) != 2 {
 		return false
 	}
-	if cmp.Ops[0] != "Eq" && cmp.Ops[0] != "==" {
-		// gopapy may use Eq as op name
-		if !strings.EqualFold(cmp.Ops[0], "Eq") && cmp.Ops[0] != "==" {
-			return false
-		}
-	}
-	left, ok := cmp.Left.(*parser2.Name)
-	if !ok || left.Id != "__name__" {
+	left, ok := cmp.Operands[0].(*meaning.Name)
+	if !ok || left.Text != "__name__" {
 		return false
 	}
-	right, ok := cmp.Comparators[0].(*parser2.Constant)
-	if !ok {
-		return false
-	}
-	s, ok := right.Value.(string)
-	return ok && s == "__main__"
+	right, ok := cmp.Operands[1].(*meaning.Literal)
+	return ok && right.Kind == meaning.LiteralString && right.Value == "__main__"
 }
 
 // collectRoleFuncName records the role evidence a function name gives,
@@ -857,7 +836,7 @@ func isLocatorName(name string) bool {
 // module-level functions with those names mark a config or locator package.
 func collectRoleName(name string, ev *PackageEvidence) {
 	switch name {
-	case "enqueue", "submit", "delay":
+	case "enqueue", "submit", pythonDelay:
 		ev.JobEnqueueExport = true
 	case "register":
 		ev.JobRegisterExport = true
@@ -890,7 +869,7 @@ func collectRoleName(name string, ev *PackageEvidence) {
 	}
 }
 
-func nameLooksLike(expr parser2.Expr, names ...string) bool {
+func nameLooksLike(expr meaning.Node, names ...string) bool {
 	got := exprName(expr)
 	for _, want := range names {
 		if got == want || strings.HasSuffix(got, "."+want) {
@@ -900,18 +879,18 @@ func nameLooksLike(expr parser2.Expr, names ...string) bool {
 	return false
 }
 
-func exprName(expr parser2.Expr) string {
+func exprName(expr meaning.Node) string {
 	switch n := expr.(type) {
-	case *parser2.Name:
-		return n.Id
-	case *parser2.Attribute:
-		base := exprName(n.Value)
+	case *meaning.Name:
+		return n.Text
+	case *meaning.Member:
+		base := exprName(n.Of)
 		if base == "" {
-			return n.Attr
+			return n.Name
 		}
-		return base + "." + n.Attr
-	case *parser2.Call:
-		return exprName(n.Func)
+		return base + "." + n.Name
+	case *meaning.Call:
+		return exprName(n.Callee)
 	default:
 		return ""
 	}
@@ -933,20 +912,11 @@ func utf8First(s string) (rune, int) {
 	return 0, 0
 }
 
-func snippetAround(src string, p parser2.Pos) string {
+// snippetAround returns the line a definition starts on and those after it.
+func snippetAround(src string, at meaning.Span) string {
 	lines := strings.Split(src, "\n")
-	if p.Line <= 0 || p.Line > len(lines) {
-		if len(src) > 400 {
-			return src[:400]
-		}
-		return src
-	}
-	start := p.Line - 1
-	end := start + 12
-	if end > len(lines) {
-		end = len(lines)
-	}
-	return strings.Join(lines[start:end], "\n")
+	start := min(at.FirstLine-1, len(lines))
+	return strings.Join(lines[start:min(start+12, len(lines))], "\n")
 }
 
 // pythonPackageNames maps import names to first-party package paths.
@@ -1152,21 +1122,12 @@ func (n pythonPackageNames) longestPrefix(mod string) (string, bool) {
 	return target, ok
 }
 
-func extractPythonDocstring(mod *parser2.Module) string {
-	if mod == nil || len(mod.Body) == 0 {
+func extractPythonDocstring(mod *meaning.File) string {
+	if len(mod.Decls) == 0 {
 		return ""
 	}
-	exprStmt, ok := mod.Body[0].(*parser2.ExprStmt)
-	if !ok {
-		return ""
+	if doc, ok := mod.Decls[0].(*meaning.Literal); ok && doc.Kind == meaning.LiteralString {
+		return compactPackageDoc(doc.Value)
 	}
-	constExpr, ok := exprStmt.Value.(*parser2.Constant)
-	if !ok {
-		return ""
-	}
-	str, ok := constExpr.Value.(string)
-	if !ok {
-		return ""
-	}
-	return compactPackageDoc(str)
+	return ""
 }

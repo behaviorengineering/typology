@@ -116,7 +116,7 @@ func (l *goLowering) asType(n *gts.Node) Node {
 			return nil
 		}
 		t.Form, t.Inner = FormPointer, []Node{target}
-	case "parenthesized_expression":
+	case grammarParens:
 		if inner := l.named(n); len(inner) == 1 {
 			return l.asType(inner[0])
 		}

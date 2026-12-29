@@ -2,7 +2,7 @@
   "repo": "private-gpt",
   "commit": "80be96c32428589979426c3fc9322275777f7c03",
   "nodes": 139,
-  "edges": 798,
+  "edges": 815,
   "wrongWay": [
     {
       "id": "python:private_gpt__arq__chat__python:private_gpt__arq",
@@ -98,6 +98,10 @@
     },
     {
       "id": "python:private_gpt__components__streaming__tasks__python:private_gpt",
+      "reason": "unknown reads container get_global_injector()"
+    },
+    {
+      "id": "python:private_gpt__components__tabular__python:private_gpt",
       "reason": "unknown reads container get_global_injector()"
     },
     {

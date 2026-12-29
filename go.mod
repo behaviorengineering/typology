@@ -6,7 +6,6 @@ require (
 	charm.land/huh/v2 v2.0.3
 	github.com/BurntSushi/toml v1.6.0
 	github.com/odvcencio/gotreesitter v0.58.0
-	github.com/tamnd/gopapy/v2 v2.0.0
 	golang.org/x/term v0.47.0
 	golang.org/x/tools v0.52.0
 	gopkg.in/yaml.v3 v3.0.1
