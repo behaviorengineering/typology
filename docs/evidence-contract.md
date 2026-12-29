@@ -55,6 +55,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `handles_requests:<n>` / `weak_serving_calls:<n>` | Traces of serving in a Go package that otherwise only looks like a server |
 | `calls_out:<n>` / `mentions_http_client:<n>` / `uses_sdk:<n>` | Traces of reaching another system in a Go package that exports a client or a `New` function |
 | `builds_commands:<n>` | Commands that a Go package builds with a command-line library, plus its `Run(args []string) int` methods |
+| `reads_settings:<n>` | Places where a Go package takes settings from the environment, flags, a settings library or a decoded file |
 | `method:<Type>.<name>` / `func:<name>` | Signs of real work in a Python package that otherwise looks like `dto` |
 
 ## Doubtful `dto` roles
@@ -116,6 +117,22 @@ flags or subcommands.
 
 In the assembly graph `cli` sits in layer 1 beside `server`, in every language,
 so a command may start a server.
+
+## Go `config` roles
+
+Test cases, plugins and saved records are loaded too, so a function named `Load`
+beside a type named `Options` does not make a Go package `config`. Its
+hand-written code must also read settings: from the environment, flags, a
+settings library, or a file whose text it decodes. The functions that read them,
+or that take or return a settings type, must hold at least half of its function
+lines. A settings type is a struct that has settings tags such as `yaml` or
+`env`, that is used by a function reading settings, or that sits in a field of
+another settings type.
+
+A package that reads settings in the smaller part of its code is published as
+`role: unknown` and `candidate_role: config`, and `needsReview` marks it in the
+same way as a doubtful `dto`. A package that reads none gets the role its other
+evidence supports. Python and TypeScript packages keep their own rules.
 
 ## Contracts / RLM markdown
 

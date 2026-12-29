@@ -352,10 +352,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 		}
 	}
 	if looksLikeConfig(ev) && !looksLikeJobQueue(ev) && (internalOut <= 1 || hasConfigType(ev)) {
-		return RoleNode{
-			Path: path, Role: RoleConfig, Confidence: confidenceStage1,
-			Evidence: configEvidence(ev), InspectedStage: 1,
-		}
+		return settleConfig(path, ev)
 	}
 	if looksLikeLocator(ev) {
 		return RoleNode{
@@ -844,6 +841,9 @@ func looksLikeConfig(ev PackageEvidence) bool {
 	if ev.ImportsOTel || ev.ImportsPrometheus {
 		return false
 	}
+	if ev.ConfigSigns != nil && ev.ConfigSigns.judgeConfig() == configNo {
+		return false
+	}
 	hasLoad, hasSave := ev.ConfigSurface, false
 	for _, name := range ev.ExportedFuncs {
 		switch name {
@@ -1027,7 +1027,7 @@ func configEvidence(ev PackageEvidence) []string {
 			out = append(out, "config_type")
 		}
 	}
-	return out
+	return append(out, ev.ConfigSigns.evidence()...)
 }
 
 // looksLikeLocator reports path-helper packages (root finders, pii/enc mappers, matchers).

@@ -117,11 +117,24 @@ func Sync(ctx context.Context, cfg any, search Client, opts any) (int, error) {
 			files: map[string]string{
 				"cfg/cfg.go": `package cfg
 
+import (
+	"encoding/json"
+	"os"
+)
+
 type File struct {
 	Version int ` + "`json:\"version\"`" + `
 }
 
-func Load(path string) (*File, error) { return &File{}, nil }
+func Load(path string) (*File, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	f := &File{}
+	return f, json.Unmarshal(b, f)
+}
+
 func Save(path string, f *File) error { return nil }
 `,
 			},

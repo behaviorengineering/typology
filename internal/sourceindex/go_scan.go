@@ -187,7 +187,7 @@ func (s *goScan) addImport(path, alias string, names *goFileNames) {
 	case goHTTPImport:
 		ev.ImportsNetHTTP = true
 		names.http = alias
-	case "flag":
+	case goFlagImport:
 		names.flag = alias
 	case "os", "io/ioutil":
 		names.fileWrites[alias] = true

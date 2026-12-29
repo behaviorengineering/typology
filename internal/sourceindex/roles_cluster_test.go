@@ -740,6 +740,8 @@ func TestRoleModifiers_goTable(t *testing.T) {
 			files: map[string]string{
 				"flavour/flavour.go": `package flavour
 
+import "os"
+
 type Issue struct {
 	Message string
 }
@@ -757,7 +759,7 @@ func Validate(id string) (*Result, error) {
 }
 
 func Load(path string) (*Config, error) {
-	return &Config{}, nil
+	return &Config{Name: os.Getenv("NAME")}, nil
 }
 `,
 			},
@@ -1069,6 +1071,9 @@ type Service3 struct{}
 
 import (
 	"context"
+	"os"
+	"strconv"
+
 	"example.com/testcont/svc1"
 	"example.com/testcont/svc2"
 	"example.com/testcont/svc3"
@@ -1079,7 +1084,8 @@ type Config struct {
 }
 
 func Load(path string) (*Config, error) {
-	return &Config{}, nil
+	port, err := strconv.Atoi(os.Getenv("PORT"))
+	return &Config{Port: port}, err
 }
 
 type Container struct {
