@@ -10,7 +10,7 @@
     },
     {
       "id": "python:packages__cli__src__flux0_cli__cmds__python:packages__cli__src__flux0_cli",
-      "reason": "cli (layer 2) imports outer entrypoint (layer 0)"
+      "reason": "cli (layer 1) imports outer entrypoint (layer 0)"
     }
   ]
 }

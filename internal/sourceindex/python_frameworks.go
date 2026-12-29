@@ -3,7 +3,7 @@ package sourceindex
 import (
 	"strings"
 
-	"github.com/tamnd/gopapy/v2/parser2"
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 // Python dependency injection frameworks and framework globals that the
@@ -76,24 +76,21 @@ func pyFrameworkUses(raw map[pyImportKey]*pyRawUse, firstParty map[string]string
 // collectPythonContainerClasses adds to out the public module-level classes
 // of one file that subclass a dependency-injector container, such as
 // `class Container(containers.DeclarativeContainer):`.
-func collectPythonContainerClasses(body []parser2.Stmt, out map[string]struct{}) {
+func collectPythonContainerClasses(body []meaning.Node, out map[string]struct{}) {
 	for _, st := range body {
-		switch n := st.(type) {
-		case *parser2.ClassDef:
-			if !isPublicPythonName(n.Name) {
-				continue
-			}
-			for _, base := range n.Bases {
-				if hasName(pyDIContainerBases, pyLastName(base)) {
-					out[n.Name] = struct{}{}
-				}
-			}
-		case *parser2.If:
-			collectPythonContainerClasses(n.Body, out)
-			collectPythonContainerClasses(n.Orelse, out)
-		default:
-			for _, b := range nestedPythonBodies(st) {
+		class, ok := st.(*meaning.TypeDef)
+		if !ok {
+			for _, b := range pyStatementBodies(st) {
 				collectPythonContainerClasses(b, out)
+			}
+			continue
+		}
+		if !isPublicPythonName(class.Name) {
+			continue
+		}
+		for _, base := range class.Bases {
+			if hasName(pyDIContainerBases, pyLastName(base)) {
+				out[class.Name] = struct{}{}
 			}
 		}
 	}
@@ -101,12 +98,12 @@ func collectPythonContainerClasses(body []parser2.Stmt, out map[string]struct{})
 
 // pyLastName returns the last name of a name or attribute chain, such as
 // DeclarativeContainer in containers.DeclarativeContainer, or "".
-func pyLastName(e parser2.Expr) string {
-	switch n := e.(type) {
-	case *parser2.Name:
-		return n.Id
-	case *parser2.Attribute:
-		return n.Attr
+func pyLastName(n meaning.Node) string {
+	switch v := n.(type) {
+	case *meaning.Name:
+		return v.Text
+	case *meaning.Member:
+		return v.Name
 	}
 	return ""
 }

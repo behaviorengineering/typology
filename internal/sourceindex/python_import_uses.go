@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/tamnd/gopapy/v2/parser2"
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 // pyTypeChecking is the flag whose if block holds imports only the type
@@ -94,17 +94,14 @@ type pyFileUses struct {
 // imports to uses. It reads imports anywhere in the file, including inside
 // functions and under if TYPE_CHECKING:. Names come from the syntax alone,
 // so a local that shadows an import still counts as a use of it.
-func collectPythonImportUses(mod *parser2.Module, uses map[pyImportKey]*pyRawUse) {
-	if mod == nil {
-		return
-	}
+func collectPythonImportUses(body []meaning.Node, uses map[pyImportKey]*pyRawUse) {
 	f := &pyFileUses{
 		uses:      uses,
 		bindings:  map[string]*pyBinding{},
 		locals:    map[string]pyTypeRef{},
 		selfAttrs: map[string]pyTypeRef{},
 	}
-	f.bindStmts(mod.Body, false)
+	f.bindStmts(body, false)
 	if len(f.bindings) == 0 {
 		return
 	}
@@ -113,7 +110,7 @@ func collectPythonImportUses(mod *parser2.Module, uses map[pyImportKey]*pyRawUse
 			f.use(b.key).typeOnly = f.use(b.key).typeOnly || b.typeOnly
 		}
 	}
-	f.stmts(mod.Body)
+	f.stmts(body)
 }
 
 func (f *pyFileUses) use(key pyImportKey) *pyRawUse {
@@ -127,35 +124,30 @@ func (f *pyFileUses) use(key pyImportKey) *pyRawUse {
 
 // bindStmts records the bindings every import statement in stmts makes,
 // including those in nested blocks and definitions.
-func (f *pyFileUses) bindStmts(stmts []parser2.Stmt, typeOnly bool) {
+func (f *pyFileUses) bindStmts(stmts []meaning.Node, typeOnly bool) {
 	for _, st := range stmts {
 		switch n := st.(type) {
-		case *parser2.Import:
-			for _, a := range n.Names {
-				f.bindImport(strings.TrimSpace(a.Name), a.Asname, typeOnly)
+		case *meaning.Import:
+			if len(n.Members) == 0 {
+				f.bindImport(n, typeOnly)
 			}
-		case *parser2.ImportFrom:
-			for _, a := range n.Names {
-				if a.Name == "*" {
-					continue
+			for _, m := range n.Members {
+				if m.Name != "*" {
+					f.bindings[m.Local] = &pyBinding{key: pyImportKey{module: n.Path, level: n.Level, name: m.Name}, typeOnly: typeOnly}
 				}
-				local := a.Name
-				if a.Asname != "" {
-					local = a.Asname
-				}
-				f.bindings[local] = &pyBinding{key: pyImportKey{module: strings.TrimSpace(n.Module), level: n.Level, name: a.Name}, typeOnly: typeOnly}
 			}
-		case *parser2.If:
-			f.bindStmts(n.Body, typeOnly || nameLooksLike(n.Test, pyTypeChecking))
-			f.bindStmts(n.Orelse, typeOnly)
-		case *parser2.FunctionDef:
-			f.bindStmts(n.Body, typeOnly)
-		case *parser2.AsyncFunctionDef:
-			f.bindStmts(n.Body, typeOnly)
-		case *parser2.ClassDef:
-			f.bindStmts(n.Body, typeOnly)
+		case *meaning.Switch:
+			for _, c := range n.Cases {
+				f.bindStmts(c.Body, typeOnly || nameLooksLike(pyIfTest(n, c), pyTypeChecking))
+			}
+		case *meaning.Func:
+			f.bindStmts(n.Body.Inner, typeOnly)
+		case *meaning.TypeDef:
+			if n.Body != nil {
+				f.bindStmts(n.Body.Inner, typeOnly)
+			}
 		default:
-			for _, body := range nestedPythonBodies(st) {
+			for _, body := range pyStatementBodies(st) {
 				f.bindStmts(body, typeOnly)
 			}
 		}
@@ -163,163 +155,140 @@ func (f *pyFileUses) bindStmts(stmts []parser2.Stmt, typeOnly bool) {
 }
 
 // bindImport records `import a.b` under a, or `import a.b as m` under m.
-func (f *pyFileUses) bindImport(module, alias string, typeOnly bool) {
-	key := pyImportKey{module: module}
-	if alias != "" {
-		f.bindings[alias] = &pyBinding{key: key, typeOnly: typeOnly}
+func (f *pyFileUses) bindImport(n *meaning.Import, typeOnly bool) {
+	key := pyImportKey{module: n.Path}
+	if n.Alias {
+		f.bindings[n.Name] = &pyBinding{key: key, typeOnly: typeOnly}
 		f.use(key).typeOnly = f.use(key).typeOnly || typeOnly
 		return
 	}
-	first, _, _ := strings.Cut(module, ".")
-	b := f.bindings[first]
+	b := f.bindings[n.Name]
 	if b == nil || b.modules == nil {
 		b = &pyBinding{typeOnly: typeOnly}
-		f.bindings[first] = b
+		f.bindings[n.Name] = b
 	}
-	b.modules = append(b.modules, module)
+	b.modules = append(b.modules, n.Path)
 	f.use(key).typeOnly = f.use(key).typeOnly || typeOnly
 }
 
-func (f *pyFileUses) stmts(stmts []parser2.Stmt) {
+func (f *pyFileUses) stmts(stmts []meaning.Node) {
 	for _, st := range stmts {
 		f.stmt(st)
 	}
 }
 
-func (f *pyFileUses) stmt(st parser2.Stmt) {
+func (f *pyFileUses) stmt(st meaning.Node) {
 	switch n := st.(type) {
-	case *parser2.FunctionDef:
-		f.funcDef(n.DecoratorList, n.Args, n.Returns, n.Body)
-	case *parser2.AsyncFunctionDef:
-		f.funcDef(n.DecoratorList, n.Args, n.Returns, n.Body)
-	case *parser2.ClassDef:
-		f.exprs(n.DecoratorList, false)
-		f.exprs(n.Bases, false)
-		for _, kw := range n.Keywords {
-			f.expr(kw.Value, false)
+	case *meaning.Import:
+	case *meaning.Func:
+		f.funcDef(n)
+	case *meaning.TypeDef:
+		if n.Body != nil {
+			f.exprs(n.Decorators, false)
+			f.args(n.Bases)
+			f.stmts(n.Body.Inner)
 		}
-		f.stmts(n.Body)
-	case *parser2.AnnAssign:
-		f.expr(n.Annotation, true)
-		f.expr(n.Value, false)
-		f.noteCreated([]parser2.Expr{n.Target}, n.Value)
-		f.noteAnnotated(n.Target, n.Annotation)
-	case *parser2.Assign:
-		f.expr(n.Value, false)
-		f.targets(n.Targets)
-		f.noteSelfCopy(n.Targets, n.Value)
-		f.noteCreated(n.Targets, n.Value)
+	case *meaning.Assign:
+		f.assign(n)
+	case *meaning.Switch:
+		f.expr(n.On, false)
+		for _, c := range n.Cases {
+			f.expr(pyIfTest(n, c), false)
+			f.stmts(c.Body)
+		}
+	case *meaning.Group:
+		f.group(n)
 	default:
-		f.stmtExprs(st)
+		f.expr(st, false)
 	}
 }
 
-// stmtExprs walks the expressions and nested bodies of a statement that
-// binds nothing typology follows.
-func (f *pyFileUses) stmtExprs(st parser2.Stmt) {
-	switch n := st.(type) {
-	case *parser2.ExprStmt:
-		f.expr(n.Value, false)
-	case *parser2.AugAssign:
-		f.expr(n.Target, false)
-		f.expr(n.Value, false)
-	case *parser2.Return:
-		f.expr(n.Value, false)
-	case *parser2.Raise:
-		f.expr(n.Exc, false)
-		f.expr(n.Cause, false)
-	case *parser2.Assert:
-		f.expr(n.Test, false)
-		f.expr(n.Msg, false)
-	case *parser2.Delete:
-		f.exprs(n.Targets, false)
-	case *parser2.If:
-		f.expr(n.Test, false)
-		f.stmts(n.Body)
-		f.stmts(n.Orelse)
-	case *parser2.While:
-		f.expr(n.Test, false)
-	case *parser2.For:
-		f.expr(n.Target, false)
-		f.expr(n.Iter, false)
-	case *parser2.AsyncFor:
-		f.expr(n.Target, false)
-		f.expr(n.Iter, false)
-	case *parser2.With:
-		for _, item := range n.Items {
-			f.expr(item.ContextExpr, false)
+func (f *pyFileUses) assign(n *meaning.Assign) {
+	value := pyOnly(n.Values)
+	if n.Type != nil {
+		f.expr(n.Type, true)
+		f.expr(value, false)
+		f.noteCreated(n.Targets, value)
+		for _, t := range n.Targets {
+			f.noteAnnotated(t, n.Type)
 		}
-	case *parser2.AsyncWith:
-		for _, item := range n.Items {
-			f.expr(item.ContextExpr, false)
-		}
-	case *parser2.Try:
-		for _, h := range n.Handlers {
-			if h != nil {
-				f.expr(h.Type, false)
+		return
+	}
+	f.expr(value, false)
+	f.targets(n.Targets)
+	f.noteSelfCopy(n.Targets, value)
+	f.noteCreated(n.Targets, value)
+}
+
+// group walks a statement without a shape of its own, such as a loop: what it
+// starts with, then the statements inside.
+func (f *pyFileUses) group(g *meaning.Group) {
+	bodies := pyStatementBodies(g)
+	for _, part := range g.Inner {
+		switch p := part.(type) {
+		case *meaning.Case:
+			f.exprs(p.Values, false)
+			continue
+		case *meaning.Group:
+			if p.Block {
+				continue
+			}
+		case *meaning.Assign:
+			if p.Each && len(bodies) > 0 {
+				// A loop's own variable. One in a comprehension is not a read.
+				f.exprs(p.Targets, false)
 			}
 		}
-	case *parser2.Match:
-		f.expr(n.Subject, false)
+		f.expr(part, false)
 	}
-	for _, body := range nestedPythonBodies(st) {
+	for _, body := range bodies {
 		f.stmts(body)
 	}
 }
 
-func (f *pyFileUses) funcDef(decorators []parser2.Expr, args *parser2.Arguments, returns parser2.Expr, body []parser2.Stmt) {
-	f.exprs(decorators, false)
-	if args != nil {
-		for _, a := range pyArgs(args) {
-			f.expr(a.Annotation, true)
-			if ref, ok := f.typeRef(a.Annotation); ok {
-				f.locals[a.Name] = ref
+func (f *pyFileUses) funcDef(fn *meaning.Func) {
+	f.exprs(fn.Decorators, false)
+	for _, p := range fn.Params {
+		f.expr(p.Type, true)
+		if ref, ok := f.typeRef(p.Type); ok {
+			for _, name := range p.Names {
+				f.locals[name] = ref
 			}
 		}
-		f.exprs(args.Defaults, false)
-		f.exprs(args.KwOnlyDef, false)
 	}
-	f.expr(returns, true)
-	f.stmts(body)
-}
-
-func pyArgs(a *parser2.Arguments) []*parser2.Arg {
-	out := make([]*parser2.Arg, 0, len(a.PosOnly)+len(a.Args)+len(a.KwOnly)+2)
-	out = append(out, a.PosOnly...)
-	out = append(out, a.Args...)
-	out = append(out, a.KwOnly...)
-	for _, extra := range []*parser2.Arg{a.Vararg, a.Kwarg} {
-		if extra != nil {
-			out = append(out, extra)
-		}
+	for _, p := range fn.Params {
+		f.expr(p.Default, false)
 	}
-	return out
+	for _, r := range fn.Results {
+		f.expr(r.Type, true)
+	}
+	f.stmts(fn.Body.Inner)
 }
 
 // noteAnnotated records `x: Runtime = ...` and `self.rt: Runtime = ...`. A
 // bare name in a class body, such as `rt: Runtime`, is a field read later
 // as self.rt, so it goes in both maps.
-func (f *pyFileUses) noteAnnotated(target, annotation parser2.Expr) {
+func (f *pyFileUses) noteAnnotated(target, annotation meaning.Node) {
 	ref, ok := f.typeRef(annotation)
 	if !ok {
 		return
 	}
 	switch t := target.(type) {
-	case *parser2.Name:
-		f.locals[t.Id] = ref
-		f.selfAttrs[t.Id] = ref
-	case *parser2.Attribute:
-		if root, ok := t.Value.(*parser2.Name); ok && root.Id == pySelf {
-			f.selfAttrs[t.Attr] = ref
+	case *meaning.Name:
+		f.locals[t.Text] = ref
+		f.selfAttrs[t.Text] = ref
+	case *meaning.Member:
+		if root, ok := t.Of.(*meaning.Name); ok && root.Text == pySelf {
+			f.selfAttrs[t.Name] = ref
 		}
 	}
 }
 
 // targets walks the targets of an assignment. A subscript target such as
 // container[Db] = db reads __setitem__ on what it indexes.
-func (f *pyFileUses) targets(targets []parser2.Expr) {
+func (f *pyFileUses) targets(targets []meaning.Node) {
 	for _, t := range targets {
-		sub, ok := t.(*parser2.Subscript)
+		sub, ok := t.(*meaning.Index)
 		if !ok {
 			f.expr(t, false)
 			continue
@@ -338,20 +307,20 @@ const (
 // subscript records a subscript read or store on an instance: an imported
 // one, or a variable or self attribute of an imported type. The index is
 // walked as usual.
-func (f *pyFileUses) subscript(n *parser2.Subscript, member string) {
-	switch v := n.Value.(type) {
-	case *parser2.Name:
-		f.readInstance(v.Id, nil, member)
-	case *parser2.Attribute:
+func (f *pyFileUses) subscript(n *meaning.Index, member string) {
+	switch v := n.Of.(type) {
+	case *meaning.Name:
+		f.readInstance(v.Text, nil, member)
+	case *meaning.Member:
 		if root, attrs := pyChain(v); root != "" {
 			f.readInstance(root, attrs, member)
 		} else {
 			f.expr(v, false)
 		}
 	default:
-		f.expr(n.Value, false)
+		f.expr(n.Of, false)
 	}
-	f.expr(n.Slice, false)
+	f.exprs(n.At, false)
 }
 
 // readInstance records member on the instance root.attrs names: an entity a
@@ -384,22 +353,22 @@ func (f *pyFileUses) readInstance(root string, attrs []string, member string) {
 // Container is an imported class, so members read on c count as members of
 // Container. A callee counts as a class when its name starts with a capital
 // letter, which keeps a factory function's result out.
-func (f *pyFileUses) noteCreated(targets []parser2.Expr, value parser2.Expr) {
-	call, ok := value.(*parser2.Call)
-	if !ok || !pyLooksLikeClass(pyLastName(call.Func)) {
+func (f *pyFileUses) noteCreated(targets []meaning.Node, value meaning.Node) {
+	call, ok := value.(*meaning.Call)
+	if !ok || !pyLooksLikeClass(pyLastName(call.Callee)) {
 		return
 	}
-	ref, ok := f.typeRef(call.Func)
+	ref, ok := f.typeRef(call.Callee)
 	if !ok {
 		return
 	}
 	for _, t := range targets {
 		switch t := t.(type) {
-		case *parser2.Name:
-			f.locals[t.Id] = ref
-		case *parser2.Attribute:
-			if root, ok := t.Value.(*parser2.Name); ok && root.Id == pySelf {
-				f.selfAttrs[t.Attr] = ref
+		case *meaning.Name:
+			f.locals[t.Text] = ref
+		case *meaning.Member:
+			if root, ok := t.Of.(*meaning.Name); ok && root.Text == pySelf {
+				f.selfAttrs[t.Name] = ref
 			}
 		}
 	}
@@ -410,19 +379,19 @@ func pyLooksLikeClass(name string) bool {
 }
 
 // noteSelfCopy records `self.rt = rt` where rt is a typed parameter.
-func (f *pyFileUses) noteSelfCopy(targets []parser2.Expr, value parser2.Expr) {
-	src, ok := value.(*parser2.Name)
+func (f *pyFileUses) noteSelfCopy(targets []meaning.Node, value meaning.Node) {
+	src, ok := value.(*meaning.Name)
 	if !ok {
 		return
 	}
-	ref, ok := f.locals[src.Id]
+	ref, ok := f.locals[src.Text]
 	if !ok {
 		return
 	}
 	for _, t := range targets {
-		if a, ok := t.(*parser2.Attribute); ok {
-			if root, ok := a.Value.(*parser2.Name); ok && root.Id == pySelf {
-				f.selfAttrs[a.Attr] = ref
+		if a, ok := t.(*meaning.Member); ok {
+			if root, ok := a.Of.(*meaning.Name); ok && root.Text == pySelf {
+				f.selfAttrs[a.Name] = ref
 			}
 		}
 	}
@@ -430,31 +399,35 @@ func (f *pyFileUses) noteSelfCopy(targets []parser2.Expr, value parser2.Expr) {
 
 // typeRef finds the imported type an annotation names, through
 // Optional[T], T | None and a string such as "Runtime".
-func (f *pyFileUses) typeRef(annotation parser2.Expr) (pyTypeRef, bool) {
+func (f *pyFileUses) typeRef(annotation meaning.Node) (pyTypeRef, bool) {
 	switch a := annotation.(type) {
-	case *parser2.Name:
-		if b, ok := f.bindings[a.Id]; ok && b.key.name != "" {
+	case *meaning.Name:
+		if b, ok := f.bindings[a.Text]; ok && b.key.name != "" {
 			return pyTypeRef{key: b.key}, true
 		}
-	case *parser2.Attribute:
-		if root, ok := a.Value.(*parser2.Name); ok {
-			if b, ok := f.bindings[root.Id]; ok && b.modules == nil {
-				return pyTypeRef{key: b.key, attr: a.Attr}, true
+	case *meaning.Member:
+		if root, ok := a.Of.(*meaning.Name); ok {
+			if b, ok := f.bindings[root.Text]; ok && b.modules == nil {
+				return pyTypeRef{key: b.key, attr: a.Name}, true
 			}
 		}
 		return f.plainImportType(a)
-	case *parser2.Subscript:
-		if nameLooksLike(a.Value, "Optional") {
-			return f.typeRef(a.Slice)
+	case *meaning.Index:
+		if nameLooksLike(a.Of, "Optional") {
+			return f.typeRef(pyOnly(a.At))
 		}
-	case *parser2.BinOp:
-		if ref, ok := f.typeRef(a.Left); ok {
-			return ref, true
+	case *meaning.Operation:
+		if a.Op != pyUnion {
+			break
 		}
-		return f.typeRef(a.Right)
-	case *parser2.Constant:
-		if s, ok := a.Value.(string); ok {
-			if e := pyStringAnnotation(s); e != nil {
+		for _, side := range a.Operands {
+			if ref, ok := f.typeRef(side); ok {
+				return ref, true
+			}
+		}
+	case *meaning.Literal:
+		if a.Kind == meaning.LiteralString {
+			if e := pyStringAnnotation(a.Value); e != nil {
 				return f.typeRef(e)
 			}
 		}
@@ -464,7 +437,7 @@ func (f *pyFileUses) typeRef(annotation parser2.Expr) (pyTypeRef, bool) {
 
 // plainImportType finds the type a.b.Name names after `import a.b`, such as
 // punq.Container after `import punq`.
-func (f *pyFileUses) plainImportType(a *parser2.Attribute) (pyTypeRef, bool) {
+func (f *pyFileUses) plainImportType(a *meaning.Member) (pyTypeRef, bool) {
 	root, attrs := pyChain(a)
 	b, ok := f.bindings[root]
 	if !ok || b.modules == nil {
@@ -481,16 +454,16 @@ func (f *pyFileUses) plainImportType(a *parser2.Attribute) (pyTypeRef, bool) {
 
 // pyStringAnnotation turns a forward reference such as "Runtime" or
 // "rt.Runtime" into the expression it names, or nil for anything else.
-func pyStringAnnotation(s string) parser2.Expr {
+func pyStringAnnotation(s string) meaning.Node {
 	parts := strings.Split(strings.TrimSpace(s), ".")
 	for _, p := range parts {
 		if !isPythonIdentifier(p) {
 			return nil
 		}
 	}
-	var e parser2.Expr = &parser2.Name{Id: parts[0]}
+	var e meaning.Node = &meaning.Name{Text: parts[0]}
 	for _, p := range parts[1:] {
-		e = &parser2.Attribute{Value: e, Attr: p}
+		e = &meaning.Member{Of: e, Name: p}
 	}
 	return e
 }
@@ -508,58 +481,69 @@ func isPythonIdentifier(s string) bool {
 	return true
 }
 
-func (f *pyFileUses) exprs(list []parser2.Expr, typed bool) {
+func (f *pyFileUses) exprs(list []meaning.Node, typed bool) {
 	for _, e := range list {
 		f.expr(e, typed)
 	}
 }
 
+// args walks the arguments of a call or a class. The name one is passed by is
+// no use of anything here.
+func (f *pyFileUses) args(list []meaning.Node) {
+	for _, a := range list {
+		if named, ok := a.(*meaning.Pair); ok {
+			a = named.Value
+		}
+		f.expr(a, false)
+	}
+}
+
 // expr walks one expression. The flag typed marks an annotation, where every
 // name is a type use.
-func (f *pyFileUses) expr(e parser2.Expr, typed bool) {
+func (f *pyFileUses) expr(e meaning.Node, typed bool) {
 	switch n := e.(type) {
 	case nil:
-	case *parser2.Name:
-		f.readChain(n.Id, nil, typed)
-	case *parser2.Attribute:
+	case *meaning.Name:
+		f.readChain(n.Text, nil, typed)
+	case *meaning.Member:
 		root, attrs := pyChain(n)
 		if root == "" {
 			f.expr(pyChainBase(n), typed)
 			return
 		}
 		f.readChain(root, attrs, typed)
-	case *parser2.Constant:
-		if s, ok := n.Value.(string); ok && typed {
-			f.expr(pyStringAnnotation(s), true)
+	case *meaning.Literal:
+		if n.Kind == meaning.LiteralString && typed {
+			f.expr(pyStringAnnotation(n.Value), true)
 		}
-	case *parser2.Call:
-		f.expr(n.Func, false)
-		f.exprs(n.Args, false)
-		for _, kw := range n.Keywords {
-			f.expr(kw.Value, false)
-		}
-	case *parser2.Subscript:
+	case *meaning.Call:
+		f.expr(n.Callee, false)
+		f.args(n.Args)
+	case *meaning.Index:
 		switch {
 		case typed:
-			f.expr(n.Value, true)
-			f.expr(n.Slice, true)
-		case hasName(pyTypingGenerics, pyLastName(n.Value)):
+			f.expr(n.Of, true)
+			f.exprs(n.At, true)
+		case hasName(pyTypingGenerics, pyLastName(n.Of)):
 			// Callable[[Injector], Db] outside an annotation, such as in a
 			// type alias, is still a type expression.
-			f.expr(n.Value, false)
-			f.expr(n.Slice, true)
-		case f.isDIMarker(n.Value):
+			f.expr(n.Of, false)
+			f.exprs(n.At, true)
+		case f.isDIMarker(n.Of):
 			// Provide[Container.db] names a provider for the framework to
 			// inject, so the container is read the way a type is.
-			f.expr(n.Value, false)
-			f.expr(n.Slice, true)
+			f.expr(n.Of, false)
+			f.exprs(n.At, true)
 		default:
 			f.subscript(n, pyGetItem)
 		}
+	case *meaning.Assign:
+		// Inside an expression, the target is a new name and not a read.
+		f.exprs(n.Values, typed)
+	case *meaning.Lambda:
+		f.expr(n.Body, typed)
 	default:
-		for _, sub := range pySubExprs(e) {
-			f.expr(sub, typed)
-		}
+		f.exprs(e.Parts(), typed)
 	}
 }
 
@@ -654,16 +638,16 @@ var pyTypingGenerics = map[string]struct{}{
 
 // isDIMarker reports a dependency-injector marker such as Provide, or
 // wiring.Provide, imported from dependency_injector.
-func (f *pyFileUses) isDIMarker(e parser2.Expr) bool {
+func (f *pyFileUses) isDIMarker(e meaning.Node) bool {
 	name := pyLastName(e)
 	if !hasName(pyDIMarkers, name) {
 		return false
 	}
 	var root string
 	switch v := e.(type) {
-	case *parser2.Name:
-		root = v.Id
-	case *parser2.Attribute:
+	case *meaning.Name:
+		root = v.Text
+	case *meaning.Member:
 		root, _ = pyChain(v)
 	}
 	b, ok := f.bindings[root]
@@ -687,16 +671,16 @@ func mark(u *pyEntityUse, typed bool) {
 
 // pyChain splits a.b.c into a and [b c]. It returns an empty root when the
 // chain doesn't start at a name, such as f().b.
-func pyChain(a *parser2.Attribute) (string, []string) {
+func pyChain(a *meaning.Member) (string, []string) {
 	var attrs []string
-	var e parser2.Expr = a
+	var e meaning.Node = a
 	for {
 		switch n := e.(type) {
-		case *parser2.Attribute:
-			attrs = append([]string{n.Attr}, attrs...)
-			e = n.Value
-		case *parser2.Name:
-			return n.Id, attrs
+		case *meaning.Member:
+			attrs = append([]string{n.Name}, attrs...)
+			e = n.Of
+		case *meaning.Name:
+			return n.Text, attrs
 		default:
 			return "", nil
 		}
@@ -704,76 +688,15 @@ func pyChain(a *parser2.Attribute) (string, []string) {
 }
 
 // pyChainBase returns the expression an attribute chain starts from.
-func pyChainBase(a *parser2.Attribute) parser2.Expr {
-	var e parser2.Expr = a
+func pyChainBase(a *meaning.Member) meaning.Node {
+	var e meaning.Node = a
 	for {
-		n, ok := e.(*parser2.Attribute)
+		n, ok := e.(*meaning.Member)
 		if !ok {
 			return e
 		}
-		e = n.Value
+		e = n.Of
 	}
-}
-
-// pySubExprs returns the direct sub-expressions of the expressions expr
-// doesn't handle itself.
-func pySubExprs(e parser2.Expr) []parser2.Expr {
-	switch n := e.(type) {
-	case *parser2.BoolOp:
-		return n.Values
-	case *parser2.BinOp:
-		return []parser2.Expr{n.Left, n.Right}
-	case *parser2.UnaryOp:
-		return []parser2.Expr{n.Operand}
-	case *parser2.Compare:
-		return append([]parser2.Expr{n.Left}, n.Comparators...)
-	case *parser2.IfExp:
-		return []parser2.Expr{n.Test, n.Body, n.OrElse}
-	case *parser2.List:
-		return n.Elts
-	case *parser2.Tuple:
-		return n.Elts
-	case *parser2.Set:
-		return n.Elts
-	case *parser2.Dict:
-		return append(append([]parser2.Expr(nil), n.Keys...), n.Values...)
-	case *parser2.Starred:
-		return []parser2.Expr{n.Value}
-	case *parser2.Await:
-		return []parser2.Expr{n.Value}
-	case *parser2.Yield:
-		return []parser2.Expr{n.Value}
-	case *parser2.YieldFrom:
-		return []parser2.Expr{n.Value}
-	case *parser2.NamedExpr:
-		return []parser2.Expr{n.Value}
-	case *parser2.Lambda:
-		return []parser2.Expr{n.Body}
-	case *parser2.JoinedStr:
-		return n.Values
-	case *parser2.FormattedValue:
-		return []parser2.Expr{n.Value}
-	case *parser2.Slice:
-		return []parser2.Expr{n.Lower, n.Upper, n.Step}
-	case *parser2.ListComp:
-		return pyCompExprs(n.Gens, n.Elt)
-	case *parser2.SetComp:
-		return pyCompExprs(n.Gens, n.Elt)
-	case *parser2.GeneratorExp:
-		return pyCompExprs(n.Gens, n.Elt)
-	case *parser2.DictComp:
-		return pyCompExprs(n.Gens, n.Key, n.Value)
-	}
-	return nil
-}
-
-func pyCompExprs(gens []*parser2.Comprehension, elts ...parser2.Expr) []parser2.Expr {
-	out := append([]parser2.Expr(nil), elts...)
-	for _, g := range gens {
-		out = append(out, g.Iter)
-		out = append(out, g.Ifs...)
-	}
-	return out
 }
 
 // pythonImportUses turns each package's raw uses into an ImportUse per

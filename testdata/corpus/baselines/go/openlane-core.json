@@ -10,7 +10,7 @@
     },
     {
       "id": "go:internal__graphapi__go:internal__integrations__runtime",
-      "reason": "unknown calls container accessor Default"
+      "reason": "server calls container accessor Default"
     },
     {
       "id": "go:internal__workflows__engine__go:internal__integrations__runtime",

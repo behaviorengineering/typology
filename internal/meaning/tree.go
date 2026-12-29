@@ -2,6 +2,8 @@
 // into, so a rule can ask for a call, an import or a function without naming a
 // language's own syntax nodes.
 //
+// Some shapes and fields are filled for one language only so far, and say so.
+//
 // Syntax with no shape of its own becomes a Group that keeps its parts, so a
 // walk still reaches every shape nested inside it.
 package meaning
@@ -9,7 +11,7 @@ package meaning
 // Node is one shape in the tree. The set of shapes is closed: Import, Func,
 // Lambda, TypeDef, ValueDef, Param, Field, Type, Call, Member, Name, Literal,
 // Assign, Return, Switch, Case, Background, Channel, Pointer, Assertion,
-// Collection, Pair and Group.
+// Collection, Pair, Index, Operation, Spread, Outer and Group.
 type Node interface {
 	// Source is the text the node was read from.
 	Source() Span
@@ -32,6 +34,7 @@ func (s Span) Source() Span { return s }
 func (s Span) Lines() int { return s.LastLine - s.FirstLine + 1 }
 
 // File is one lowered source file, with the facts that sit beside the tree.
+// Package, Generated, Clause and Comments are filled for Go only.
 type File struct {
 	// Package is the name the file declares for its package, if any.
 	Package string
@@ -42,9 +45,12 @@ type File struct {
 	// decide from their absence.
 	Incomplete bool
 	// Clause is where the file declares its package.
-	Clause  Span
+	Clause Span
+	// Imports are all the imports in the file, wherever they are written.
 	Imports []*Import
-	// Decls are the top-level definitions, without the imports.
+	// Decls are the top-level definitions, without the imports. A Python file
+	// runs as it loads, so there they are all its top-level statements, and an
+	// import stays where it is written.
 	Decls []Node
 	// Comments are the comments between definitions and inside grouped
 	// definitions, in source order. Those inside a function are left out.
@@ -75,10 +81,24 @@ type Import struct {
 	Span
 	Path string
 	// Name is what the file calls the package. Without an alias it is guessed
-	// from the path, because only the package itself declares its name.
+	// from the path, because only the package itself declares its name. It is
+	// "" when the import takes only Members.
 	Name string
 	// Alias reports that the file chose Name.
 	Alias bool
+	// Level counts the packages Path starts from: 0 for a full path, 1 for the
+	// importing package, 2 for the one around it, and so on.
+	Level int
+	// Members are the names the file takes out of the package, as in Python's
+	// from shop import cart. The name "*" takes all of them.
+	Members []ImportMember
+}
+
+// ImportMember is one name taken out of a package.
+type ImportMember struct {
+	Name string
+	// Local is what the file calls it, which is Name unless the file renames it.
+	Local string
 }
 
 // Signature is what a function takes and returns.
@@ -95,6 +115,8 @@ type Func struct {
 	Receiver *Param
 	// TypeParams are the types a generic function is written over.
 	TypeParams []*Param
+	// Decorators are the expressions applied to the function, outside its span.
+	Decorators []Node
 	// Body is nil when the function is only declared.
 	Body *Group
 }
@@ -106,12 +128,18 @@ type Lambda struct {
 	Body *Group
 }
 
-// TypeDef names a type.
+// TypeDef names a type: another type in Type, or a class, which has a Body.
 type TypeDef struct {
 	Span
 	Name       string
 	TypeParams []*Param
 	Type       Node
+	// Decorators are the expressions applied to a class, outside its span.
+	Decorators []Node
+	// Bases are what a class is built from, with keyword arguments as Pairs.
+	Bases []Node
+	// Body holds a class's statements, its methods among them, or is nil.
+	Body *Group
 	// Statement is the whole statement, which can define several types.
 	Statement Span
 }
@@ -132,7 +160,11 @@ type ValueDef struct {
 type Param struct {
 	Span
 	Names []string
-	Type  Node
+	// Type is nil when the source leaves it out. Python writes a type as an
+	// expression, which can be a string, so there it is one here too.
+	Type Node
+	// Default is the value of a parameter the caller leaves out, or nil.
+	Default Node
 	// Rest reports a parameter that takes all remaining arguments.
 	Rest bool
 }
@@ -199,7 +231,7 @@ func (t *Type) Deref() *Type {
 }
 
 // Call calls a function or method, or converts a value to a type: syntax alone
-// cannot always tell those apart.
+// cannot always tell those apart. An argument passed by name is a Pair.
 type Call struct {
 	Span
 	Callee Node
@@ -239,6 +271,7 @@ type Name struct {
 	// Assign, a ValueDef, a TypeDef or a Func. It is nil for an import, a name
 	// from another file, and a name the language provides. A Pair's key goes by
 	// spelling, because only the type tells a field's name from a variable.
+	// From and Decl are filled for Go only.
 	Decl Node
 }
 
@@ -252,6 +285,8 @@ const (
 	LiteralNumber
 	LiteralBool
 	LiteralNull
+	// LiteralBytes is a string of raw bytes. Its Value keeps the escapes.
+	LiteralBytes
 )
 
 // Literal is a value written in the source.
@@ -262,10 +297,16 @@ type Literal struct {
 	Value string
 }
 
-// Assign puts values into targets. A form that also computes, such as +=, is a Group.
+// Assign puts values into targets. A form that also computes, such as +=, is
+// an Operation in Python and a Group in Go.
+//
+// In Python there is at most one value, and each target gets all of it: a
+// target that takes it apart is a Collection.
 type Assign struct {
 	Span
 	Targets, Values []Node
+	// Type is the type written beside the target, or nil.
+	Type Node
 	// Declares reports targets that are new variables.
 	Declares bool
 	// Each reports a loop that assigns every element of its one value in turn.
@@ -278,7 +319,8 @@ type Return struct {
 	Values []Node
 }
 
-// Switch branches on a value, or on its type.
+// Switch branches on a value, or on its type. A Python if statement is one too,
+// where each case is its own condition.
 type Switch struct {
 	Span
 	// Init is a statement run first, or nil.
@@ -290,10 +332,12 @@ type Switch struct {
 	Cases []*Case
 }
 
-// Case is one branch of a Switch, or of a Channel that waits for several.
+// Case is one branch of a Switch, or of a Channel that waits for several, or what
+// a try statement does about an error.
 type Case struct {
 	Span
-	// Values are what the branch matches; the default branch has none.
+	// Values are what the branch matches, then the extra condition it sets, if
+	// any; the default branch has none.
 	Values []Node
 	Body   []Node
 }
@@ -340,10 +384,48 @@ type Pair struct {
 	Key, Value Node
 }
 
+// Index picks an element or a stretch of a value, or gives a generic type its
+// arguments. In Go both are still Groups.
+type Index struct {
+	Span
+	Of Node
+	At []Node
+}
+
+// Operation computes a value from others. In Go it is still a Group.
+type Operation struct {
+	Span
+	// Op is the operator as written. A chain of comparisons gives them all,
+	// with a space between.
+	Op       string
+	Operands []Node
+	// Stores reports an operator that puts its result in the first operand, as
+	// += does.
+	Stores bool
+}
+
+// Spread passes on or takes the parts of a value one by one, as in *args.
+type Spread struct {
+	Span
+	Of Node
+}
+
+// Outer lists variables that a function takes from outside instead of making
+// its own.
+type Outer struct {
+	Span
+	Names []string
+	// Module reports the file's own variables, not those of a function around.
+	Module bool
+}
+
 // Group is syntax with no shape of its own, such as a block or an operator.
 type Group struct {
 	Span
 	Inner []Node
+	// Block reports a run of statements, such as the body of a function, a class
+	// or a loop. It is filled for Python only.
+	Block bool
 	// Scope reports that names declared inside end with the group.
 	Scope bool
 }
@@ -351,9 +433,10 @@ type Group struct {
 // Parts returns nothing: an import holds no other shape.
 func (*Import) Parts() []Node { return nil }
 
-// Parts returns the receiver, type parameters, parameters, results and body.
+// Parts returns the decorators, receiver, type parameters, parameters, results
+// and body.
 func (f *Func) Parts() []Node {
-	var out []Node
+	out := append([]Node(nil), f.Decorators...)
 	if f.Receiver != nil {
 		out = append(out, f.Receiver)
 	}
@@ -364,14 +447,17 @@ func (f *Func) Parts() []Node {
 // Parts returns the parameters, results and body.
 func (l *Lambda) Parts() []Node { return appendBody(l.appendTo(nil), l.Body) }
 
-// Parts returns the type parameters and the type.
-func (t *TypeDef) Parts() []Node { return appendNode(appendParams(nil, t.TypeParams), t.Type) }
+// Parts returns the decorators, type parameters, bases, type and body.
+func (t *TypeDef) Parts() []Node {
+	out := appendParams(append([]Node(nil), t.Decorators...), t.TypeParams)
+	return appendBody(appendNode(append(out, t.Bases...), t.Type), t.Body)
+}
 
 // Parts returns the type and the values.
 func (v *ValueDef) Parts() []Node { return append(appendNode(nil, v.Type), v.Values...) }
 
-// Parts returns the type.
-func (p *Param) Parts() []Node { return appendNode(nil, p.Type) }
+// Parts returns the type and the default.
+func (p *Param) Parts() []Node { return appendNode(appendNode(nil, p.Type), p.Default) }
 
 // Parts returns the type and the tag.
 func (f *Field) Parts() []Node {
@@ -399,8 +485,10 @@ func (*Name) Parts() []Node { return nil }
 // Parts returns nothing: a literal holds no other shape.
 func (*Literal) Parts() []Node { return nil }
 
-// Parts returns the targets and the values.
-func (a *Assign) Parts() []Node { return joinNodes(a.Targets, a.Values) }
+// Parts returns the targets, the type and the values.
+func (a *Assign) Parts() []Node {
+	return append(appendNode(joinNodes(a.Targets, nil), a.Type), a.Values...)
+}
 
 // Parts returns the values.
 func (r *Return) Parts() []Node { return r.Values }
@@ -434,6 +522,18 @@ func (c *Collection) Parts() []Node { return append(appendNode(nil, c.Type), c.I
 
 // Parts returns the key and the value.
 func (p *Pair) Parts() []Node { return appendNode(appendNode(nil, p.Key), p.Value) }
+
+// Parts returns the value and what picks from it.
+func (i *Index) Parts() []Node { return append(appendNode(nil, i.Of), i.At...) }
+
+// Parts returns the operands.
+func (o *Operation) Parts() []Node { return o.Operands }
+
+// Parts returns the value.
+func (s *Spread) Parts() []Node { return appendNode(nil, s.Of) }
+
+// Parts returns nothing: the names hold no other shape.
+func (*Outer) Parts() []Node { return nil }
 
 // Parts returns the shapes inside.
 func (g *Group) Parts() []Node { return g.Inner }

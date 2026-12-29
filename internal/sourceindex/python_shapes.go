@@ -3,7 +3,7 @@ package sourceindex
 import (
 	"strings"
 
-	"github.com/tamnd/gopapy/v2/parser2"
+	"github.com/behaviorengineering/typology/internal/meaning"
 )
 
 // pyTypeAliasAnnotation marks an explicit type alias, X: TypeAlias = ...
@@ -30,28 +30,31 @@ var pyTypeFactories = map[string]struct{}{
 // isPyTypeAliasValue reports a module-level value that names a type: a
 // generic such as Callable[[Settings], Factory] or Literal["a", "b"], a
 // union such as Chunk | Website, or a type factory such as NewType.
-func isPyTypeAliasValue(e parser2.Expr) bool {
-	switch v := e.(type) {
-	case *parser2.Subscript:
-		return hasName(pyTypeAliasGenerics, pyLastName(v.Value))
-	case *parser2.BinOp:
-		return isPyUnionMember(v.Left) && isPyUnionMember(v.Right)
-	case *parser2.Call:
-		return hasName(pyTypeFactories, pyLastName(v.Func))
+func isPyTypeAliasValue(n meaning.Node) bool {
+	switch v := n.(type) {
+	case *meaning.Index:
+		return hasName(pyTypeAliasGenerics, pyLastName(v.Of))
+	case *meaning.Operation:
+		return v.Op == pyUnion && len(v.Operands) == 2 && isPyUnionMember(v.Operands[0]) && isPyUnionMember(v.Operands[1])
+	case *meaning.Call:
+		return hasName(pyTypeFactories, pyLastName(v.Callee))
 	}
 	return false
 }
 
+// pyUnion is the operator between the types of a union.
+const pyUnion = "|"
+
 // isPyUnionMember reports one side of a union type: a class-like name, None,
 // a generic, or another union.
-func isPyUnionMember(e parser2.Expr) bool {
-	switch v := e.(type) {
-	case *parser2.Name, *parser2.Attribute:
+func isPyUnionMember(n meaning.Node) bool {
+	switch v := n.(type) {
+	case *meaning.Name, *meaning.Member:
 		return pyLooksLikeClassName(pyLastName(v))
-	case *parser2.Constant:
-		return v.Value == nil
+	case *meaning.Literal:
+		return v.Kind == meaning.LiteralNull
 	}
-	return isPyTypeAliasValue(e)
+	return isPyTypeAliasValue(n)
 }
 
 // pyLooksLikeClassName reports a CapWords name such as Chunk, which a

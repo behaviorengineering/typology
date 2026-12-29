@@ -57,7 +57,7 @@ func (r *GoReader) readTree(src []byte) *File {
 	if err != nil || tree.RootNode() == nil {
 		return nil
 	}
-	l := goLowering{lang: r.lang, src: src, imports: map[string]string{}}
+	l := goLowering{grammarSource: grammarSource{lang: r.lang, src: src}, imports: map[string]string{}}
 	f := l.file(tree.RootNode())
 	linkGoNames(f)
 	return f
@@ -66,7 +66,6 @@ func (r *GoReader) readTree(src []byte) *File {
 // Grammar nodes that several lowerings ask for.
 const (
 	goRestParam = "variadic_parameter_declaration" // a parameter written with "...".
-	goComment   = "comment"
 
 	goIdentifier = "identifier"
 	goIndex      = "index_expression"
@@ -85,8 +84,7 @@ const (
 // goLowering turns the Go grammar's nodes into shapes. Every name of a Go
 // grammar node stays in this file and golang_brackets.go.
 type goLowering struct {
-	lang    *gts.Language
-	src     []byte
+	grammarSource
 	imports map[string]string // name in the file to import path
 }
 
@@ -103,7 +101,7 @@ func (l *goLowering) file(root *gts.Node) *File {
 			}
 			break
 		}
-		if n.Type(l.lang) == goComment && isGoGeneratedHeader(l.text(n)) {
+		if n.Type(l.lang) == grammarComment && isGoGeneratedHeader(l.text(n)) {
 			f.Generated = true
 		}
 	}
@@ -136,7 +134,7 @@ func (l *goLowering) comments(n *gts.Node, runs *goCommentRuns) {
 		switch c.Type(l.lang) {
 		case "const_declaration", "var_declaration", "type_declaration", "var_spec_list":
 			l.comments(c, runs)
-		case goComment:
+		case grammarComment:
 			runs.add(l.span(c), l.text(c))
 		}
 	}
@@ -242,7 +240,7 @@ func (l *goLowering) node(n *gts.Node) Node {
 		return l.call(n)
 	case "selector_expression":
 		return l.member(n, l.field(n, "operand"), l.field(n, "field"))
-	case "parenthesized_expression", "variadic_argument", "literal_element", "expression_statement":
+	case grammarParens, "variadic_argument", "literal_element", "expression_statement":
 		// These only wrap an expression.
 		if inner := l.named(n); len(inner) == 1 {
 			return l.node(inner[0])
@@ -374,7 +372,7 @@ func (l *goLowering) branchCase(n *gts.Node) *Case {
 		if part.Type(l.lang) == ":" {
 			c.endWith(l.span(part))
 		}
-		if !part.IsNamed() || part.Type(l.lang) == goComment {
+		if !part.IsNamed() || part.Type(l.lang) == grammarComment {
 			continue
 		}
 		switch n.FieldNameForChild(i, l.lang) {
@@ -685,17 +683,6 @@ func (l *goLowering) optional(n *gts.Node) Node {
 	return l.node(n)
 }
 
-// named returns the children that carry meaning: no punctuation, no comments.
-func (l *goLowering) named(n *gts.Node) []*gts.Node {
-	var out []*gts.Node
-	for i := range n.ChildCount() {
-		if c := n.Child(i); c.IsNamed() && c.Type(l.lang) != goComment {
-			out = append(out, c)
-		}
-	}
-	return out
-}
-
 func (l *goLowering) names(n *gts.Node) []string {
 	var out []string
 	for i := range n.ChildCount() {
@@ -704,31 +691,4 @@ func (l *goLowering) names(n *gts.Node) []string {
 		}
 	}
 	return out
-}
-
-func (l *goLowering) hasToken(n *gts.Node, token string) bool {
-	for i := range n.ChildCount() {
-		if c := n.Child(i); !c.IsNamed() && c.Type(l.lang) == token {
-			return true
-		}
-	}
-	return false
-}
-
-func (l *goLowering) field(n *gts.Node, name string) *gts.Node {
-	return n.ChildByFieldName(name, l.lang)
-}
-
-func (l *goLowering) text(n *gts.Node) string {
-	if n == nil {
-		return ""
-	}
-	return n.Text(l.src)
-}
-
-func (l *goLowering) span(n *gts.Node) Span {
-	return Span{
-		Start: int(n.StartByte()), End: int(n.EndByte()),
-		FirstLine: int(n.StartPoint().Row) + 1, LastLine: int(n.EndPoint().Row) + 1,
-	}
 }
