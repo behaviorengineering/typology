@@ -2,6 +2,7 @@ package assemblygraph
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -93,6 +94,41 @@ func judgeContainerUse(use sourceindex.ImportUse, accessors []string) containerJ
 	return containerJudgement{}
 }
 
+// judgeGoContainerUse judges a Go importer of a first-party container. When
+// the container's package keeps a framework container, an accessor counts only
+// if it hands out the container or its services, and handing over the bare
+// container doesn't count in code that only registers services in it.
+func judgeGoContainerUse(use sourceindex.ImportUse, tgt sourceindex.PackageEvidence) containerJudgement {
+	if tgt.ContainerSigns == nil {
+		return judgeContainerUse(use, tgt.GlobalAccessors)
+	}
+	var accessors []string
+	registers := false
+	for _, name := range tgt.GlobalAccessors {
+		switch tgt.ContainerSigns.Accessors[name] {
+		case sourceindex.HandsOutOther:
+			continue
+		case sourceindex.HandsOutContainer:
+			if slices.Contains(use.WiresOnly, name) {
+				registers = true
+				continue
+			}
+		}
+		accessors = append(accessors, name)
+	}
+	j := judgeContainerUse(use, accessors)
+	if registers && j.Case != CaseLocator {
+		return containerJudgement{Case: CaseRoot}
+	}
+	return j
+}
+
+// startsGoProgram reports a Go package that starts the program: an entrypoint
+// or a command.
+func startsGoProgram(role string) bool {
+	return role == sourceindex.RoleEntrypoint || role == sourceindex.RoleCLI
+}
+
 // isCreator reports Init, New, SetDefault, Boot, Bootstrap, and New followed
 // by an exported name, such as NewRuntime.
 func isCreator(name string) bool {
@@ -143,8 +179,8 @@ type containerEdge struct {
 
 // judgeContainerEdge judges an edge from a Go, Python or TypeScript importer
 // into a container by how the importer uses it. Only a locator edge counts
-// as wrong-way, whatever the layers of its ends, and never when either end
-// is unknown or a contract. It returns judged false when the importer's
+// as wrong-way, whatever the layers of its ends. The caller leaves out an edge
+// with a contract at either end or an unknown container. It returns judged false when the importer's
 // names can't be read: a dot import, or an import the evidence did not
 // record.
 func judgeContainerEdge(src sourceindex.PackageEvidence, srcRole, dest string, tgt sourceindex.PackageEvidence) containerEdge {
@@ -156,7 +192,12 @@ func judgeContainerEdge(src sourceindex.PackageEvidence, srcRole, dest string, t
 	reads := "reads container"
 	switch src.Language {
 	case sourceindex.LangGo:
-		j = judgeContainerUse(use, tgt.GlobalAccessors)
+		j = judgeGoContainerUse(use, tgt)
+		if j.Case == CaseLocator && startsGoProgram(srcRole) {
+			// Start-up code takes the finished application out of the
+			// container, which is what a composition root is for.
+			j = containerJudgement{Case: CaseRoot}
+		}
 		reads = "calls container accessor"
 	case sourceindex.LangTypeScript:
 		j = judgeTSContainerUse(use, tgt)

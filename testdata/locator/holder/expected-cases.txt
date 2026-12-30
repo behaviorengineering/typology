@@ -1,0 +1,7 @@
+# source -> target: case [fields]
+clock -> yard: none
+cmd/mill -> yard: root
+press -> yard: root
+scale -> yard: locator
+sieve -> yard: locator
+yard -> go.uber.org/dig: root

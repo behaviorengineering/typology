@@ -96,6 +96,9 @@ func (r *treeGoReader) finish(ev *PackageEvidence) {
 	ev.TelemetryServesOnly, ev.TelemetryWrapsOnly = r.telemetry.result()
 	ev.importUses = r.uses
 	ev.GlobalAccessors = r.accessors.result()
+	if ev.HoldsDIContainer {
+		ev.ContainerSigns = containerSignsOf(r.uses.trees, ev.GlobalAccessors)
+	}
 	ev.ServerSigns = r.server.result()
 	ev.ConfigSigns = r.config.result()
 }
