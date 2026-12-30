@@ -56,6 +56,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `calls_out:<n>` / `mentions_http_client:<n>` / `uses_sdk:<n>` | Traces of reaching another system in a Go package that exports a client or a `New` function |
 | `builds_commands:<n>` | Commands that a Go package builds with a command-line library, plus its `Run(args []string) int` methods |
 | `reads_settings:<n>` | Places where a Go package takes settings from the environment, flags, a settings library or a decoded file |
+| `container_lines:<n>/<total>` | How many function lines of a Go package that keeps a framework container touch it |
 | `method:<Type>.<name>` / `func:<name>` | Signs of real work in a Python package that otherwise looks like `dto` |
 
 ## Doubtful `dto` roles
@@ -140,6 +141,31 @@ A package that reads settings in the smaller part of its code is published as
 `role: unknown` and `candidate_role: config`, and `needsReview` marks it in the
 same way as a doubtful `dto`. A package that reads none gets the role its other
 evidence supports. Python and TypeScript packages keep their own rules.
+
+## Go `container` roles and lookups
+
+A Go package is a `container` when it keeps a dig, fx or do container that it
+creates, or exports a bag of services from three or more first-party packages.
+Ordinary code can keep a framework container too. When a package's accessors
+hand out its own type and never the framework container or a service by type,
+and fewer than 20% of its function lines touch the container, it is published
+as `role: unknown` and `candidate_role: container`. `needsReview` marks it when
+another package looks services up in it.
+
+In the assembly graph, importing a container is wrong-way only when the importer
+looks its services up there (`containerCase: locator`). Not every call to a
+container is a lookup:
+
+- an `entrypoint` or `cli` package is start-up code, so its cable is `root`;
+- code that only registers services in the framework container it gets, or is
+  itself registered and takes nothing out, is `root`;
+- an accessor that returns something else, such as a start time, does not count;
+- a package that is handed a `*dig.Container` as an argument is a `parameter`;
+  it is a lookup only when the package keeps the container in a field or
+  variable and invokes it outside the code that registers services.
+
+The second and third apply to packages that keep a framework container. An
+accessor of a hand-written bag of services always counts.
 
 ## Contracts / RLM markdown
 

@@ -8,6 +8,12 @@ const (
 	FrameworkWire = "github.com/google/wire"
 )
 
+// Names of dig's container and of the call that takes services out of one.
+const (
+	digContainerType = "Container"
+	nameInvoke       = "Invoke"
+)
+
 // frameworkPackageNames maps each framework import path to its package name,
 // which is the qualifier a file uses unless it renames the import.
 var frameworkPackageNames = map[string]string{

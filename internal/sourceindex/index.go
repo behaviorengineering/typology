@@ -168,6 +168,9 @@ type PackageEvidence struct {
 	// HoldsDIContainer marks a package that creates a DI framework container
 	// (dig, fx or do) and keeps it in a package-level variable or a field.
 	HoldsDIContainer bool `json:"holdsDIContainer,omitempty"`
+	// ContainerSigns says what that package's accessors hand out and how much
+	// of it is about the container. Go only.
+	ContainerSigns *ContainerSigns `json:"containerSigns,omitempty"`
 	// ServiceBagTypes are exported container-named structs whose fields hold
 	// types from three or more other first-party packages.
 	ServiceBagTypes []string `json:"serviceBagTypes,omitempty"`

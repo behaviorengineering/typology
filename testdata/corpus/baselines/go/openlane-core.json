@@ -3,18 +3,5 @@
   "commit": "cd9349504cce6512af2a24de5040cc79d9c97dc0",
   "nodes": 347,
   "edges": 1976,
-  "wrongWay": [
-    {
-      "id": "go:internal__ent__hooks__go:internal__integrations__runtime",
-      "reason": "unknown calls container accessor Default"
-    },
-    {
-      "id": "go:internal__graphapi__go:internal__integrations__runtime",
-      "reason": "unknown calls container accessor Default"
-    },
-    {
-      "id": "go:internal__workflows__engine__go:internal__integrations__runtime",
-      "reason": "unknown calls container accessor Default"
-    }
-  ]
+  "wrongWay": []
 }

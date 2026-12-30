@@ -121,9 +121,9 @@ type Node struct {
 	// CandidateRole is the role typology suspects but did not publish, because
 	// the evidence conflicts. Role is then unknown.
 	CandidateRole string `json:"candidateRole,omitempty"`
-	// NeedsReview marks a suspected dto, server or adapter with a cable that
-	// would be wrong-way if the role were right. A reader of the code should
-	// settle the role; the conflicting signs are in Evidence.
+	// NeedsReview marks a package with a CandidateRole and a cable that would
+	// be wrong-way if the role were right. A reader of the code should settle
+	// the role; the conflicting signs are in Evidence.
 	NeedsReview   bool     `json:"needsReview,omitempty"`
 	Modifiers     []string `json:"modifiers,omitempty"`
 	Layer         int      `json:"layer"`
@@ -371,6 +371,7 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 		}
 	}
 	markReviews(nodes, edges)
+	markContainerReviews(nodes, evByID)
 	nodes, edges = addFrameworkNodes(nodes, edges, evByID, keyByID)
 	sort.Slice(edges, func(i, j int) bool { return edges[i].ID < edges[j].ID })
 	return Graph{Nodes: nodes, Edges: edges, Unread: countUnread(idx)}
@@ -404,6 +405,27 @@ func markReviews(nodes []Node, edges []Edge) {
 		}
 		if tgtOK {
 			nodes[tgt].NeedsReview = true
+		}
+	}
+}
+
+// markContainerReviews sets NeedsReview on each suspected Go container that
+// another package looks services up in. Cables into a container are judged by
+// how the importer uses it, not by layer, so markReviews leaves these alone.
+func markContainerReviews(nodes []Node, evByID map[string]sourceindex.PackageEvidence) {
+	suspect := map[string]int{}
+	for i, n := range nodes {
+		if isUnknown(n.Role) && n.CandidateRole == sourceindex.RoleContainer && evByID[n.ID].Language == sourceindex.LangGo {
+			suspect[n.ID] = i
+		}
+	}
+	for _, n := range nodes {
+		for _, dest := range n.Imports {
+			id := NormalizeID(dest)
+			i, ok := suspect[id]
+			if ok && !isContract(n.Role) && judgeContainerEdge(evByID[n.ID], n.Role, dest, evByID[id]).wrongWay {
+				nodes[i].NeedsReview = true
+			}
 		}
 	}
 }

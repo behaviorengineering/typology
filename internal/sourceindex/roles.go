@@ -346,10 +346,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 		}
 	}
 	if looksLikeContainer(ev, internalOut) {
-		return RoleNode{
-			Path: path, Role: RoleContainer, Confidence: confidenceStage1,
-			Evidence: containerEvidence(ev), InspectedStage: 1,
-		}
+		return settleContainer(path, ev)
 	}
 	if looksLikeConfig(ev) && !looksLikeJobQueue(ev) && (internalOut <= 1 || hasConfigType(ev)) {
 		return settleConfig(path, ev)

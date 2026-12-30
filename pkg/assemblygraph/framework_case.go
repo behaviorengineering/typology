@@ -8,8 +8,7 @@ import (
 	"github.com/behaviorengineering/typology/internal/sourceindex"
 )
 
-// digContainerType is dig's container type. A package that holds one it
-// didn't create and calls its methods is a service locator.
+// digContainerType is dig's container type.
 const digContainerType = "Container"
 
 // frameworkWiring maps each framework to the calls that wire a container:
@@ -29,8 +28,9 @@ var frameworkWiring = map[string]map[string]struct{}{
 }
 
 // judgeFrameworkUse gives an edge into a framework its case. A wiring call
-// makes it a root. For dig, holding a *dig.Container and calling its methods
-// makes it a locator. Any other use of the framework's types, such as fx.In
+// makes it a root. For dig, keeping a *dig.Container and invoking it outside
+// the code that registers services makes it a locator; a package that is only
+// handed one is a parameter. Any other use of the framework's types, such as fx.In
 // or an fx.Lifecycle argument, makes it a parameter. Framework parameters
 // carry no advisory: a package that receives fx.In receives only the
 // services it names, which is what the advisory asks for.
@@ -41,7 +41,7 @@ func judgeFrameworkUse(framework string, use sourceindex.ImportUse) containerJud
 			return containerJudgement{Case: CaseRoot}
 		}
 	}
-	if framework == sourceindex.FrameworkDig {
+	if framework == sourceindex.FrameworkDig && use.StoredFetch {
 		if methods := use.Fields[digContainerType]; len(methods) > 0 {
 			called := append([]string(nil), methods...)
 			sort.Strings(called)
@@ -56,7 +56,7 @@ func judgeFrameworkUse(framework string, use sourceindex.ImportUse) containerJud
 
 // frameworkEdge judges an edge from a Go, Python or TypeScript package into
 // a framework node. A Python or TypeScript entrypoint that looks services up
-// is a root. Only a locator counts as wrong-way, and never from an unknown
+// is a root, and so is a Go entrypoint or command. Only a locator counts as wrong-way, and never from an unknown
 // or contract package.
 func frameworkEdge(framework string, src sourceindex.PackageEvidence, srcRole string, use sourceindex.ImportUse) containerEdge {
 	j := judgeFrameworkUse(framework, use)
@@ -73,6 +73,10 @@ func frameworkEdge(framework string, src sourceindex.PackageEvidence, srcRole st
 			// An entrypoint that resolves its services is the composition
 			// root: tsyringe and injector resolve injectable classes nobody
 			// registered.
+			j = containerJudgement{Case: CaseRoot}
+		}
+	default:
+		if j.Case == CaseLocator && startsGoProgram(srcRole) {
 			j = containerJudgement{Case: CaseRoot}
 		}
 	}

@@ -14,7 +14,7 @@ import (
 // dig locator counts as wrong-way, and never from an unknown package.
 func TestFromHarvest_frameworkNodes(t *testing.T) {
 	t.Parallel()
-	dig := sourceindex.ImportUse{Names: []string{"Container"}, Types: []string{"Container"}, Fields: map[string][]string{"Container": {"Invoke"}}}
+	dig := sourceindex.ImportUse{Names: []string{"Container"}, Types: []string{"Container"}, Fields: map[string][]string{"Container": {"Invoke"}}, StoredFetch: true}
 	h := evidence.Result{
 		Graph: map[string][]string{"go:internal/feeder": {"go:internal/misc"}, "go:internal/misc": {}},
 		Topo: sourceindex.RoleTopology{Packages: []sourceindex.RoleNode{
