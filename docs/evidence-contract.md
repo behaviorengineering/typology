@@ -56,6 +56,7 @@ Harvests map language-specific AST signals onto shared evidence tokens and
 | `calls_out:<n>` / `mentions_http_client:<n>` / `uses_sdk:<n>` | Traces of reaching another system in a Go package that exports a client or a `New` function |
 | `builds_commands:<n>` | Commands that a Go package builds with a command-line library, plus its `Run(args []string) int` methods |
 | `reads_settings:<n>` | Places where a Go package takes settings from the environment, flags, a settings library or a decoded file |
+| `telemetry_lines:<n>/<total>` | How many function and variable lines of a Go package that imports a telemetry library use it |
 | `container_lines:<n>/<total>` | How many function lines of a Go package that keeps a framework container touch it |
 | `method:<Type>.<name>` / `func:<name>` | Signs of real work in a Python package that otherwise looks like `dto` |
 
@@ -141,6 +142,29 @@ A package that reads settings in the smaller part of its code is published as
 `role: unknown` and `candidate_role: config`, and `needsReview` marks it in the
 same way as a doubtful `dto`. A package that reads none gets the role its other
 evidence supports. Python and TypeScript packages keep their own rules.
+
+## Go `observability` roles
+
+Most packages of an instrumented program import OpenTelemetry or the Prometheus
+client to report on themselves, so the import does not make a Go package
+`observability`. It must also do one of these:
+
+- build or set the program's tracing, metrics or logging provider;
+- return a type from a telemetry library in at least 20% of its exported
+  functions and methods;
+- use telemetry in at least half of its function and variable lines.
+
+A line uses telemetry when it is in a statement that names the library or a
+value that came from it. A statement that holds a function is judged by the
+statements inside that function. The OpenTelemetry Collector does not count: in
+a package built on it, trace data is the product.
+
+A package that uses telemetry in 20% to 50% of its lines is published as
+`role: unknown` and `candidate_role: observability`, and `needsReview` marks it
+in the same way as a doubtful `dto`. A package with less gets the role its other
+evidence supports. A logging package that rarely touches a telemetry library
+leaves too little trace, so it is not labelled. Python and TypeScript packages
+keep their own rules.
 
 ## Go `container` roles and lookups
 

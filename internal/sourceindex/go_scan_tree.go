@@ -94,6 +94,9 @@ func (r *treeGoReader) read(file string, src []byte, scan *goScan) error {
 func (r *treeGoReader) finish(ev *PackageEvidence) {
 	ev.HoldsDIContainer, ev.serviceBagImports = r.containers.result()
 	ev.TelemetryServesOnly, ev.TelemetryWrapsOnly = r.telemetry.result()
+	if ev.ImportsOTel || ev.ImportsPrometheus {
+		ev.TelemetrySigns = telemetrySignsOf(r.uses.trees)
+	}
 	ev.importUses = r.uses
 	ev.GlobalAccessors = r.accessors.result()
 	if ev.HoldsDIContainer {

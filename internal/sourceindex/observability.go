@@ -5,7 +5,7 @@ package sourceindex
 // telemetry package reads its own settings, such as exporter endpoints, so
 // its imports of config packages do not count toward the cap. The package
 // is classified again without them, and keeps its first role unless that
-// gives observability.
+// gives observability, for certain or in doubt.
 func markConfiguredTelemetry(paths []string, nodes []RoleNode, byPath map[string]RoleNode, idx Index, importGraph map[string][]string) {
 	keyOf := packageKeys(paths, idx)
 	roleOf := make(map[string]string, len(paths))
@@ -14,7 +14,7 @@ func markConfiguredTelemetry(paths []string, nodes []RoleNode, byPath map[string
 	}
 	for i, p := range paths {
 		ev := idx.Packages[p]
-		if nodes[i].Role == RoleObservability || !hasObservabilitySignal(ev) {
+		if isTelemetryNode(nodes[i]) || !hasObservabilitySignal(ev) {
 			continue
 		}
 		configOut := 0
@@ -27,11 +27,16 @@ func markConfiguredTelemetry(paths []string, nodes []RoleNode, byPath map[string
 			continue
 		}
 		node := classifyPackage(ev, countInternalImports(p, importGraph)-configOut)
-		if node.Role != RoleObservability {
+		if !isTelemetryNode(node) {
 			continue
 		}
 		node.Evidence = append(node.Evidence, "config_imports_uncounted")
 		nodes[i] = node
 		indexRoleNode(byPath, p, ev, node)
 	}
+}
+
+// isTelemetryNode reports a package labelled observability, or suspected of it.
+func isTelemetryNode(n RoleNode) bool {
+	return n.Role == RoleObservability || n.CandidateRole == RoleObservability
 }
