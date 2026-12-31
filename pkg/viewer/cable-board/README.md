@@ -3,7 +3,7 @@
 Interactive ComfyUI-style board for the portable cable board JSON produced by
 `typology assembly-graph` / `typology boards register`.
 
-This viewer is the human surface for the [cable-board skill](../../ai-copilots/skills/cable-board/SKILL.md).
+This viewer is the human surface for the [cable-board skill](../../../.agents/skills/cable-board/SKILL.md).
 It is product-neutral: any consumer repo can harvest a graph and open this UI.
 
 ## Run
