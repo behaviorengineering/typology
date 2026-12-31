@@ -109,6 +109,12 @@ or too small a share, is published as `role: unknown` and
 doubtful `dto`. A package with no trace gets the role its other evidence
 supports. Calls made through a library typology does not know leave no trace.
 
+A package can also call out while it answers requests, as a login hook does. When
+the functions that take a request and its response hold more lines than the
+functions that call out, and at least a quarter of all function lines, the
+package is doubtful in the same way, and `handles_requests` in its evidence says
+why. Middleware does not count as answering a request.
+
 ## Go `cli` roles
 
 Helpers and templates also import a command-line library or call a method named

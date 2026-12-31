@@ -430,7 +430,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 	}
 
 	node := publishNode(path, candidates)
-	if node.Role == RoleAdapter && ev.AdapterSigns.judgeAdapter() == adapterDoubt {
+	if node.Role == RoleAdapter && (ev.AdapterSigns.judgeAdapter() == adapterDoubt || ev.AdapterSigns.mostlyAnswers(ev.ServerSigns)) {
 		// Published as unknown, so no cable is judged on a doubtful role.
 		node.Role, node.CandidateRole, node.Confidence = RoleUnknown, RoleAdapter, confidenceConflict
 	}
@@ -1309,7 +1309,7 @@ func adapterEvidence(ev PackageEvidence) []string {
 	if ev.ClientConstructor {
 		out = append(out, "client_constructor")
 	}
-	return append(out, ev.AdapterSigns.evidence()...)
+	return append(out, ev.AdapterSigns.evidence(ev.ServerSigns)...)
 }
 
 func pipelineEvidence(ev PackageEvidence) []string {
