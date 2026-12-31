@@ -11,8 +11,8 @@ ROLE & BOUNDARIES
   owns catalog math, emit, and validation.
 
 AGENT OPERATING GUIDE
-  Read AGENTS.md and ai-copilots/ in this module before rewriting catalogs.
-  Operator skill: ai-copilots/skills/typology-cli/SKILL.md (wire per BOOTSTRAP.md)
+  Read AGENTS.md and .agents/ in this module before rewriting catalogs.
+  Operator skill: .agents/skills/cli/SKILL.md (wire per BOOTSTRAP.md)
   Flow: discover draft → validate → emit → boards refresh.
 
 COMMANDS BY RISK & LIFECYCLE

@@ -10,7 +10,7 @@ alwaysApply: false
 
 **Moral:** Name the work the way a cold reader thinks about teaching slices, not the way the first implementation nicknamed the LLM tasks.
 
-This rule lives in Typology `ai-copilots/`. Hosts link it into `.cursor/rules/` via BOOTSTRAP. MUST NOT copy it into cursor-packs.
+This rule lives in Typology `.agents/`. Hosts link it into `.cursor/rules/` via BOOTSTRAP. MUST NOT copy it into cursor-packs.
 
 ## Locked vocabulary
 

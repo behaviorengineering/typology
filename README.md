@@ -4,7 +4,7 @@ Portable Go library and CLI to **discover** bounded contexts, **write** the map 
 
 **Module:** [`github.com/behaviorengineering/typology`](https://github.com/behaviorengineering/typology)
 
-Agents: start at [AGENTS.md](AGENTS.md). Skills live in [ai-copilots/skills/](ai-copilots/skills/) (any agent; wire with [ai-copilots/BOOTSTRAP.md](ai-copilots/BOOTSTRAP.md)).
+Agents: start at [AGENTS.md](AGENTS.md). Skills live in [.agents/skills/](.agents/skills/) (any agent; wire with [.agents/BOOTSTRAP.md](.agents/BOOTSTRAP.md)).
 
 ## Install
 
@@ -115,7 +115,7 @@ Day-to-day in a consumer: update the catalog first, implement code to match it, 
 
 ## Workflow
 
-First map in a new repo: load [ai-copilots/skills/journey/SKILL.md](ai-copilots/skills/journey/SKILL.md) (plan file `.typology/typology-journey.md`, discover to a draft, walk slices, emit, then fill DocPages with [ai-copilots/skills/docs/SKILL.md](ai-copilots/skills/docs/SKILL.md)).
+First map in a new repo: load [.agents/skills/journey/SKILL.md](.agents/skills/journey/SKILL.md) (plan file `.typology/typology-journey.md`, discover to a draft, walk slices, emit, then fill DocPages with [.agents/skills/docs/SKILL.md](.agents/skills/docs/SKILL.md)).
 
 1. `typology discover` on a repo (draft; writes to `tmp/typology/typology.yaml` by default). Use `--module` when a multi-module Go workspace has no catalog scope yet. Python and TypeScript package harvests merge when those roots exist.
 2. Human confirms slice names and bindings.
@@ -124,7 +124,7 @@ First map in a new repo: load [ai-copilots/skills/journey/SKILL.md](ai-copilots/
 5. Cable board:
    - Machine checks: `typology assembly-graph REPO` writes JSON (`tmp/typology/assembly-graph.json` by default). With `--slice` or `--all-slices`, each board is one bounded context plus boundary stubs. Advisory fields on Go parameter cables come from the type checker by default (`precision: typed`); a package that does not type-check, or has files only another platform builds, keeps the syntax result, and the command says how many did. `boards register` does the same, so the viewer shows the same fields. `--precision syntax` skips the type check on very large repositories.
    - Human viewer: from inside the consumer repo run `typology boards register` (TTY wizard), or for CI `typology boards register REPO BOARD_ID --viewer PUBLIC_DIR` / `--all-slices --prefix PREFIX`. That harvests into XDG, upserts `boards.yaml`, and materializes board JSON. Then `typology boards serve` opens the embedded SPA (no local npm). While editing the React app, use `typology boards serve --dev` or `make cable-board-dev` for Vite HMR against the same XDG boards. Multi-repo boards MUST use `--prefix` so ids and localStorage keys stay unique.
-   - Agents load [ai-copilots/skills/cable-board/SKILL.md](ai-copilots/skills/cable-board/SKILL.md).
+   - Agents load [.agents/skills/cable-board/SKILL.md](.agents/skills/cable-board/SKILL.md).
 6. An agent or architect fixes each finding or records the boundary debt in the journey file.
 7. `typology validate` fails closed on missing paths, bindings, DocPages, or program leaves.
 8. `typology remediate REPO SLICE` returns agent-scoped violations for one slice.
@@ -133,7 +133,7 @@ First map in a new repo: load [ai-copilots/skills/journey/SKILL.md](ai-copilots/
 
 ```text
 AGENTS.md             Pointer for coding agents
-ai-copilots/          Portable agent pack (BOOTSTRAP + skills: journey, docs, catalog, CLI, cable-board)
+.agents/          Portable agent pack (BOOTSTRAP + skills: journey, docs, catalog, CLI, cable-board)
 pkg/catalog/          Typology model + YAML I/O
 pkg/architecture/     Human-readable catalog and topology reports
 pkg/assemblygraph/    Cable board JSON (portable package wiring)

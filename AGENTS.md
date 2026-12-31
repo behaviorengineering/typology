@@ -8,12 +8,12 @@ One repository owns one Typology catalog and its architecture documentation. In 
 
 **Load these skills before you write a catalog, call the library, or run the CLI:**
 
-1. [ai-copilots/skills/README.md](ai-copilots/skills/README.md) (index)
-2. [ai-copilots/skills/journey/SKILL.md](ai-copilots/skills/journey/SKILL.md) (first map, onboard, resume `.typology/typology-journey.md`)
-3. [ai-copilots/skills/docs/SKILL.md](ai-copilots/skills/docs/SKILL.md) (fill and evaluate develop DocPages and program leaves)
-4. [ai-copilots/skills/catalog/SKILL.md](ai-copilots/skills/catalog/SKILL.md) (model and YAML/Go catalog)
-5. [ai-copilots/skills/cli/SKILL.md](ai-copilots/skills/cli/SKILL.md) (discover, emit, boards, validate, remediate)
-6. [ai-copilots/skills/cable-board/SKILL.md](ai-copilots/skills/cable-board/SKILL.md) (cable board: `assembly-graph` / `boards register`, viewer, wrong-way cables)
+1. [.agents/skills/README.md](.agents/skills/README.md) (index)
+2. [.agents/skills/journey/SKILL.md](.agents/skills/journey/SKILL.md) (first map, onboard, resume `.typology/typology-journey.md`)
+3. [.agents/skills/docs/SKILL.md](.agents/skills/docs/SKILL.md) (fill and evaluate develop DocPages and program leaves)
+4. [.agents/skills/catalog/SKILL.md](.agents/skills/catalog/SKILL.md) (model and YAML/Go catalog)
+5. [.agents/skills/cli/SKILL.md](.agents/skills/cli/SKILL.md) (discover, emit, boards, validate, remediate)
+6. [.agents/skills/cable-board/SKILL.md](.agents/skills/cable-board/SKILL.md) (cable board: `assembly-graph` / `boards register`, viewer, wrong-way cables)
 
 Worked catalog: [testdata/tiny-module/.typology/typology.yaml](testdata/tiny-module/.typology/typology.yaml). Types: [pkg/catalog/types.go](pkg/catalog/types.go).
 
@@ -48,30 +48,11 @@ After emit, agents in that repo start at `AGENTS.md` â†’ `.typology/README.md` â
 
 This repository holds no missions. They are kept elsewhere, in a private repository. Before you start, continue or record a mission, find where they live in the mission hosts index in your Claude config. If this repository is not listed, invoke the run-mission skill, which asks where the missions live and adds the entry.
 
-## Wire host discovery
+## Where agents find the skills
 
-Skills ship under [ai-copilots/](ai-copilots/). They are not bound to any one agent product. Execute [ai-copilots/BOOTSTRAP.md](ai-copilots/BOOTSTRAP.md) in **wire mode** to symlink into `.cursor/skills`, `.github/skills`, `.claude/skills`, or `.codex/skills`.
+Skills live in `.agents/skills/`. Cursor and Codex read that folder themselves, and Claude Code finds each skill through a link in `.claude/skills/`. A project that uses this module links them once with [.agents/BOOTSTRAP.md](.agents/BOOTSTRAP.md). It also links the Cursor rule.
 
-Resolve the module root when Typology is only a Go dependency:
-
-```bash
-go list -m -f '{{.Dir}}' github.com/behaviorengineering/typology
-```
-
-Manual symlink recipe (same paths BOOTSTRAP uses):
-
-```bash
-MOD="$(go list -m -f '{{.Dir}}' github.com/behaviorengineering/typology)"
-mkdir -p "$HOST_SKILLS" "$HOST_RULES"
-ln -snf "$MOD/ai-copilots/skills/catalog" "$HOST_SKILLS/typology-catalog"
-ln -snf "$MOD/ai-copilots/skills/cli" "$HOST_SKILLS/typology-cli"
-ln -snf "$MOD/ai-copilots/skills/journey" "$HOST_SKILLS/typology-journey"
-ln -snf "$MOD/ai-copilots/skills/docs" "$HOST_SKILLS/typology-docs"
-ln -snf "$MOD/ai-copilots/skills/cable-board" "$HOST_SKILLS/typology-cable-board"
-ln -snf "$MOD/ai-copilots/rules/slice-domain.mdc" "$HOST_RULES/typology-slice-domain.mdc"
-```
-
-`$HOST_SKILLS` is whatever that host already uses (for example `.cursor/skills`, `.claude/skills`, `.codex/skills`). `$HOST_RULES` is the host rules folder when the IDE supports it (for example `.cursor/rules`). MUST keep the link pointing at this module's `ai-copilots/` tree so updates follow the pin. MUST NOT copy the files into the host tree unless the host cannot follow symlinks. MUST NOT paste Typology operator content into cursor-packs.
+Links MUST point at this module's `.agents/` tree, so updates follow the version in use. MUST NOT copy the files into a project unless links do not work there. MUST NOT paste Typology operator content into cursor-packs.
 
 You MAY skip linking and Read the `SKILL.md` files in place from this file.
 

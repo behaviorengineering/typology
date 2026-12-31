@@ -573,7 +573,7 @@ Before you change this catalog or the code it describes, load these skills:
 - ` + "`typology-docs`" + ` — fill and evaluate develop DocPages
 - ` + "`typology-cable-board`" + ` — cable board: package wiring graph, ` + "`boards register`" + ` wizard/viewer, wrong-way cables, implement against imports
 
-If your host does not have these skills, install the Typology module and symlink the skills from ` + "`$TYPOLOGY_ROOT/ai-copilots/skills/`" + ` into your host skills directory (see the Typology module ` + "`AGENTS.md`" + ` and ` + "`ai-copilots/BOOTSTRAP.md`" + `).
+If your host does not have these skills, install the Typology module and symlink the skills from ` + "`$TYPOLOGY_ROOT/.agents/skills/`" + ` into your host skills directory (see the Typology module ` + "`AGENTS.md`" + ` and ` + "`.agents/BOOTSTRAP.md`" + `).
 
 ## Consumer bootstrap
 
