@@ -43,6 +43,10 @@ const (
 // in so many, that must sit in functions that reach out.
 const adapterMinShare = 25
 
+// answersMinShare is the part of a package's function lines, as one in so
+// many, that must handle requests before they can put an adapter in doubt.
+const answersMinShare = 4
+
 func (s *AdapterSigns) calls() int { return s.Sends + s.Opens + s.Queries + s.Clients }
 
 // judgeAdapter decides whether a package that looks like an adapter is one. A
@@ -62,8 +66,21 @@ func (s *AdapterSigns) judgeAdapter() adapterCall {
 	}
 }
 
-// evidence lists the traces found.
-func (s *AdapterSigns) evidence() []string {
+// mostlyAnswers reports whether a package handles requests in more of its code
+// than it reaches out in, and in a fair part of the whole. That puts an adapter
+// in doubt however much it calls out.
+//
+// Of 13 open-source packages read that this puts in doubt, 9 are not adapters
+// and 4 both answer requests and keep their own store. Middleware has no
+// handler lines, so an adapter label on it stands.
+func (s *AdapterSigns) mostlyAnswers(server *ServerSigns) bool {
+	return s != nil && server != nil && server.HandlerLines > s.CallLines &&
+		server.HandlerLines*answersMinShare >= s.FuncLines
+}
+
+// evidence lists the traces found, and the request handlers when they put the
+// package in doubt.
+func (s *AdapterSigns) evidence(server *ServerSigns) []string {
 	if s == nil {
 		return nil
 	}
@@ -79,6 +96,9 @@ func (s *AdapterSigns) evidence() []string {
 		if sign.count > 0 {
 			out = append(out, sign.name+":"+strconv.Itoa(sign.count))
 		}
+	}
+	if s.mostlyAnswers(server) {
+		out = append(out, "handles_requests:"+strconv.Itoa(server.Handlers))
 	}
 	return out
 }
