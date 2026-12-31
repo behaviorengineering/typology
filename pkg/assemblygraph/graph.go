@@ -377,9 +377,10 @@ func fromSummary(summary discover.GraphSummary, topo sourceindex.RoleTopology, i
 	return Graph{Nodes: nodes, Edges: edges, Unread: countUnread(idx)}
 }
 
-// markReviews sets NeedsReview on each suspected dto, server, adapter or cli
-// with a cable that would be wrong-way if every suspicion were right. The rest
-// can wait: settling their role would report nothing new.
+// markReviews sets NeedsReview on each suspected dto, server, adapter,
+// cli, config or observability with a cable that would be wrong-way if every
+// suspicion were right. The rest can wait: settling their role would report
+// nothing new.
 func markReviews(nodes []Node, edges []Edge) {
 	suspect := map[string]int{}
 	role := map[string]string{}
@@ -434,7 +435,8 @@ func markContainerReviews(nodes []Node, evByID map[string]sourceindex.PackageEvi
 // package's code does not settle it.
 func isReviewable(role string) bool {
 	switch role {
-	case sourceindex.RoleDTO, sourceindex.RoleHTTPSurface, sourceindex.RoleAdapter, sourceindex.RoleCLI, sourceindex.RoleConfig:
+	case sourceindex.RoleDTO, sourceindex.RoleHTTPSurface, sourceindex.RoleAdapter, sourceindex.RoleCLI, sourceindex.RoleConfig,
+		sourceindex.RoleObservability:
 		return true
 	}
 	return false

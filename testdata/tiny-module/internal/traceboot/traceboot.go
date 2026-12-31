@@ -5,5 +5,6 @@ import "go.opentelemetry.io/otel"
 
 // Init installs a tracer provider using the otel API.
 func Init(service string) {
+	otel.SetTracerProvider(struct{}{})
 	_ = otel.Tracer(service)
 }

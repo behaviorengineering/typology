@@ -78,6 +78,9 @@ type PackageEvidence struct {
 	// ConfigSigns are what a Go package's bodies do with settings, or nil when
 	// they were not read.
 	ConfigSigns *ConfigSigns `json:"configSigns,omitempty"`
+	// TelemetrySigns are how much of a Go package is telemetry, or nil when it
+	// imports no telemetry library or was not read.
+	TelemetrySigns *TelemetrySigns `json:"telemetrySigns,omitempty"`
 	// DefaultExportsBehaviour marks a TypeScript package with a file whose
 	// default export is a function, a class or a component.
 	DefaultExportsBehaviour bool `json:"defaultExportsBehaviour,omitempty"`

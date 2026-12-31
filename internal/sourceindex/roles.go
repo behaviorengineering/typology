@@ -254,10 +254,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 	// Telemetry plumbing: HTTP that only serves or wraps telemetry is
 	// observability, whatever its first-party import count.
 	if isTelemetryPlumbing(ev) {
-		return RoleNode{
-			Path: path, Role: RoleObservability, Confidence: confidenceStage1,
-			Evidence: telemetryPlumbingEvidence(ev), InspectedStage: 1,
-		}
+		return settleTelemetry(ev, telemetryPlumbingEvidence(ev))
 	}
 	if ev.EmbedsStatic || looksLikeHTTPServer(ev, false) {
 		evidence := []string{"delivery:http"}
@@ -306,7 +303,8 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 			Evidence: evidence, InspectedStage: 1,
 		}
 	}
-	// After delivery surfaces: otel/prometheus boot packages are observability.
+	// After delivery surfaces: packages whose code is mostly otel or prometheus
+	// are observability.
 	// HTTP/gRPC above already win when the same package also delivers.
 	if looksLikeObservability(ev, internalOut) {
 		evidence := []string{}
@@ -316,10 +314,7 @@ func classifyPackageBase(ev PackageEvidence, internalOut int) RoleNode {
 		if ev.ImportsPrometheus {
 			evidence = append(evidence, "imports_prometheus")
 		}
-		return RoleNode{
-			Path: path, Role: RoleObservability, Confidence: confidenceStage1,
-			Evidence: evidence, InspectedStage: 1,
-		}
+		return settleTelemetry(ev, evidence)
 	}
 	if looksLikeWorker(ev) {
 		return RoleNode{
@@ -602,7 +597,7 @@ func hasIngestSignal(ev PackageEvidence) bool {
 // only wraps traffic with otelhttp and starts no server of its own. A package
 // that embeds a UI or serves gRPC stays a server.
 func isTelemetryPlumbing(ev PackageEvidence) bool {
-	if !hasObservabilitySignal(ev) || ev.EmbedsStatic || (ev.ImportsGRPC && ev.GRPCServerIdent) {
+	if !hasObservabilitySignal(ev) || ev.TelemetrySigns.judgeTelemetry() == telemetryNo || ev.EmbedsStatic || (ev.ImportsGRPC && ev.GRPCServerIdent) {
 		return false
 	}
 	return ev.TelemetryServesOnly || (ev.TelemetryWrapsOnly && !ev.HTTPListenServe)
@@ -638,7 +633,8 @@ func hasObservabilitySignal(ev PackageEvidence) bool {
 const maxObservabilityInternalImports = 2
 
 func looksLikeObservability(ev PackageEvidence, internalOut int) bool {
-	return hasObservabilitySignal(ev) && internalOut <= maxObservabilityInternalImports
+	return hasObservabilitySignal(ev) && internalOut <= maxObservabilityInternalImports &&
+		ev.TelemetrySigns.judgeTelemetry() != telemetryNo
 }
 
 func hasExecRunnerSignal(ev PackageEvidence) bool {

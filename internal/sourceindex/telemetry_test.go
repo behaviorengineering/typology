@@ -192,13 +192,15 @@ func Serve(addr string, h http.Handler) error {
 			}
 			node := findRoleNode(t, h.Topo, pkg)
 			plumbing := slices.Contains(node.Evidence, "telemetry_plumbing")
+			// The share of telemetry lines settles the label, and is tested apart.
+			suspected := node.Role == sourceindex.RoleObservability || node.CandidateRole == sourceindex.RoleObservability
 			if tc.wantPlumbing == "" {
-				if plumbing || node.Role == sourceindex.RoleObservability {
+				if plumbing || suspected {
 					t.Fatalf("%s: role %q evidence %v, want no telemetry plumbing", pkg, node.Role, node.Evidence)
 				}
 				return
 			}
-			if node.Role != sourceindex.RoleObservability || !plumbing || !slices.Contains(node.Evidence, tc.wantPlumbing) {
+			if !suspected || !plumbing || !slices.Contains(node.Evidence, tc.wantPlumbing) {
 				t.Fatalf("%s: role %q evidence %v, want observability with %s", pkg, node.Role, node.Evidence, tc.wantPlumbing)
 			}
 		})
