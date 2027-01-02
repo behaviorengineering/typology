@@ -121,7 +121,8 @@ Helpers and templates also import a command-line library or call a method named
 `Execute`, so neither makes a Go package a `cli`. Its hand-written code must
 build a command, and the functions that build one or are handed one must hold
 at least 20% of its function lines. A package that other evidence gives a role
-keeps that role.
+keeps that role, except `exec_runner`: a command that starts a program imports
+`os/exec` and has a `Run` method too, so command code decides.
 
 A package that builds a command in a smaller part of its code is published as
 `role: unknown` and `candidate_role: cli`, and `needsReview` marks it in the
