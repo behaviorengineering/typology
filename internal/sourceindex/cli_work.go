@@ -58,12 +58,17 @@ func (s *CommandSigns) evidence() []string {
 }
 
 // settleCommands gives Go packages the cli role by what their code does. A
-// package whose other evidence settled another role keeps it. A doubtful one is
-// published as unknown, so no cable is judged on it.
+// package whose other evidence settled another role keeps it, unless that role
+// is exec_runner: a command that starts a program also imports os/exec and has
+// a Run method. A doubtful one is published as unknown, so no cable is judged
+// on it.
 func settleCommands(paths []string, nodes []RoleNode, byPath map[string]RoleNode, idx Index) {
 	for i, p := range paths {
 		ev, node := idx.Packages[p], nodes[i]
-		if node.Language != LangGo || ev.CommandSigns == nil || node.Role != RoleCLI && node.Role != RoleUnknown {
+		if node.Language != LangGo || ev.CommandSigns == nil {
+			continue
+		}
+		if node.Role != RoleCLI && node.Role != RoleUnknown && node.Role != RoleExecRunner {
 			continue
 		}
 		switch ev.CommandSigns.judgeCommand() {
